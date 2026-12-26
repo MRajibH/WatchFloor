@@ -1,0 +1,59 @@
+{
+  "name": "watchfloor",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A cybersecurity course that takes a complete beginner to job-ready.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "content": "node scripts/build-content.ts",
+    "vendor": "node scripts/copy-vendor.ts",
+    "predev": "npm run content && npm run vendor",
+    "dev": "next dev --port 3000",
+    "prebuild": "npm run content && npm run vendor",
+    "build": "next build && node scripts/postbuild.ts",
+    "serve": "node scripts/serve.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "check": "npm run content && node scripts/check-all.ts"
+  },
+  "dependencies": {
+    "motion": "15.0.3",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "ts-fsrs": "5.4.2",
+    "zod": "4.6.7",
+    "zustand": "5.1.1"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@mdx-js/loader": "3.1.1",
+    "@mdx-js/react": "3.1.1",
+    "@next/mdx": "16.5.3",
+    "@playwright/test": "1.66.1",
+    "@shikijs/rehype": "4.8.2",
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/mdx": "2.0.14",
+    "@types/node": "22.20.8",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.5.3",
+    "pagefind": "1.6.0",
+    "pyodide": "314.0.8",
+    "rehype-slug": "6.0.0",
+    "remark-frontmatter": "5.0.0",
+    "remark-gfm": "4.0.1",
+    "shiki": "4.8.2",
+    "sql.js": "1.17.0",
+    "tailwindcss": "4.3.5",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2",
+    "yaml": "2.9.1"
+  }
+}
