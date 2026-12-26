@@ -1,0 +1,200 @@
+---
+title: "KQL: asking logs a question"
+summary: Learn the query language of Microsoft Sentinel and Defender in a working console, and hunt down a password attack in six questions.
+minutes: 80
+objectives:
+  - Read a KQL query from top to bottom as a sentence
+  - Filter, count, and sort with where, summarize, and sort
+  - Tell a forgotten password apart from password spraying
+  - Turn a suspicion into a query, and a result into a decision
+scene: kql-pipeline
+lab: first-hunt
+secplus: ["4.monitoring", "4.investigation", "2.indicators"]
+quiz:
+  - q: "What does the | sign do in KQL?"
+    right: "It hands the rows from one step to the next | Read it as “and then”."
+    wrong:
+      - "It means “or” | For that, KQL has the word or."
+      - "It ends the query | A query ends when there are no more steps."
+  - q: "You want to know how many different users one address tried. Which function?"
+    right: "`dcount(User)` | It counts different values. count() would count every attempt."
+    wrong:
+      - "`count()` | This counts rows, including repeated users."
+      - "`sum(User)` | You cannot add up names."
+  - q: "`where User == \"L.Moreau\"` finds nothing, although l.moreau is in the table. Why?"
+    right: "== cares about capital letters. Use =~ to ignore them | A very common reason for an empty result."
+    wrong:
+      - "The user was deleted | The rows are still there."
+      - "Names with a dot are not allowed | They are."
+  - q: "Your query shows no rows. What should you conclude?"
+    right: "Nothing yet. First check that the query and the time range could find something at all | “I found nothing” and “there is nothing” are two different sentences."
+    wrong:
+      - "There was no attack | Perhaps the log was never collected, or there is a typing mistake."
+      - "The SIEM is broken | Possible, but check your own query first."
+  - q: "One address failed once for each of 37 users, a minute apart. Why did no account get locked?"
+    right: "Lockout rules count failures for each account, and every account had only one | That is exactly why attackers spray."
+    wrong:
+      - "The attacker switched the rule off | Nothing suggests that, and it was not needed."
+      - "The address was from the office | It was an outside address."
+interview:
+  q: "How would you detect password spraying in a SIEM?"
+  a: "I would not count failures per user, because in spraying each user has only one or two. I group failed sign-ins by source address over a time window and count the different users with dcount. An address that fails for more than, say, ten different users in an hour is worth an alert. Then I join that with successes from the same address, because a success after the spraying makes it urgent. I would tune the limit against normal data first, since a shared office address or a proxy can look similar, and I would keep in mind that careful attackers spread the attempts over many addresses."
+  points:
+    - "You group by address and count different users"
+    - "You look for a success from the same source"
+    - "You think about tuning, and about how attackers get around the rule"
+cards:
+  - "What does where do in KQL? | It keeps only the rows that match."
+  - "What does summarize count() by Address do? | It makes one row for each address, with the number of rows."
+  - "count() or dcount(): which counts different values? | dcount()"
+  - "What does project do? | It chooses which columns to show."
+  - "What is the difference between == and =~ ? | == cares about capital letters. =~ does not."
+  - "What does ago(1h) mean? | The time one hour before now."
+  - "How do you spot password spraying? | Count different users with failures for each source address."
+checked: 2026-12-26
+sources:
+  - "Microsoft Learn: Kusto Query Language overview | https://learn.microsoft.com/en-us/kusto/query/"
+  - "Microsoft Learn: Sentinel in the Defender portal | https://learn.microsoft.com/en-us/azure/sentinel/microsoft-sentinel-defender-portal"
+  - "MITRE ATT&CK: Password Spraying | https://attack.mitre.org/techniques/T1110/003/"
+---
+
+<Callout kind="tip" title="This is a preview from later in the course">
+
+In the finished module, three lessons come before this one, about life in a SOC, log sources, and how a SIEM works. You already met the basic idea in [Your first alert](/learn/start-here/first-alert/).
+
+</Callout>
+
+<Moment>
+
+Lucas cannot find a file, and Priya has a bad feeling. “Forget the file for a moment,” she says, and opens a console with an empty box in it. “Ask the logs who else has been Lucas today.”
+
+</Moment>
+
+A <Term id="siem">SIEM</Term> holds more events than anyone could ever read. You get answers by asking good questions in its <Term id="query">query</Term> language. Microsoft Sentinel and Defender use <Term id="kql">KQL</Term>. Splunk and Elastic have their own languages, but the way of thinking is the same. Learn it once, and the next language takes a week.
+
+## A query is a row of small steps
+
+<Scene id="kql-pipeline" />
+
+Read `|` as **“and then”**:
+
+```kusto
+SigninEvents
+| where Result == "failure"
+| summarize count() by Address
+| sort by count_ desc
+```
+
+*Take the sign-ins, and then keep the failures, and then count them for each address, and then put the biggest first.*
+
+## The steps you need today
+
+| Step | What it does | Example |
+|---|---|---|
+| `where` | Keeps the rows that match | `where App == "VPN"` |
+| `project` | Chooses columns | `project Time, User` |
+| `summarize` | Groups and counts | `summarize count() by User` |
+| `sort by` | Puts rows in order | `sort by Time asc` |
+| `distinct` | Shows each combination once | `distinct User, Device` |
+| `take` | Shows only a few rows | `take 10` |
+| `count` | Gives only the number of rows | `count` |
+
+Start every search with `take 10`. It shows you what the columns look like, and you avoid guessing:
+
+```kusto
+SigninEvents
+| take 10
+```
+
+### Comparing text
+
+| Write | Meaning |
+|---|---|
+| `==` | Exactly the same, including capital letters |
+| `=~` | The same, ignoring capital letters |
+| `has` | Contains this whole word. Fast |
+| `contains` | Contains these letters anywhere. Slower |
+| `startswith` | Begins with |
+| `!=`, `!has`, `!contains` | The opposite |
+
+### Comparing time
+
+```kusto
+SigninEvents
+| where Time between (datetime(2027-01-20 03:00) .. datetime(2027-01-20 04:00))
+| count
+```
+
+In real life you will often use `ago()`: `where Time > ago(24h)`. Always set a time range. Without one, the search is slow and expensive, and you drown in old events.
+
+<Predict ask="You search for failures and get zero rows. What do you check first?">
+
+Whether the query *could* find something. Remove the last `where` and look at the values: is it `failure`, `Failure`, or `Failed`? Is the time range right? Does this log even arrive? “My search found nothing” is a statement about your search.
+
+</Predict>
+
+## Count the right thing
+
+Here are two ways to look at the same failures. The first counts per user:
+
+```kusto
+SigninEvents
+| where Result == "failure"
+| summarize Failures = count() by User
+| top 5 by Failures
+```
+
+Farhan is at the top with ten failures. He forgot a new password, and it is harmless. The attack is *invisible* here, because every victim has only one or two failures.
+
+Now count different users for each address:
+
+```kusto
+SigninEvents
+| where Result == "failure"
+| summarize Users = dcount(User), Failures = count() by Address
+| top 5 by Users
+```
+
+One address tried 37 people. The same data, one different word, and the attack is obvious. Remember this moment: **a good analyst does not only know the commands. They know what to count.**
+
+## Hunt
+
+<Lab id="first-hunt" />
+
+## From result to decision
+
+You know what happened. Write it as you learned in [Reading real traffic](/learn/networks/reading-traffic/): fact, evidence, confidence, next step.
+
+> **The account l.moreau was taken over.** On 20 January between 03:10 and 03:47 UTC, 192.0.2.150 tried 38 accounts, once each (password spraying). The attempt for l.moreau succeeded. The same address then opened Mail and, twice, Files. Lucas always signs in from LF-WS-018. Confidence: high. **Next: end all sessions, reset the password, turn on MFA for the VPN, and check what was opened in Files.**
+
+This query could also become a <Term id="detection">detection rule</Term>, so that next time you get an alert at 03:20 and not at noon:
+
+```kusto
+SigninEvents
+| where Result == "failure"
+| summarize Users = dcount(User), First = min(Time), Last = max(Time) by Address
+| where Users >= 10
+```
+
+<CheckTheAI
+  asked="Write KQL that finds password spraying."
+  claims={[
+    { text: '`where Result == "failure"` keeps the failed sign-ins.', why: 'Correct for this table.' },
+    { text: '`summarize count() by User | where count_ > 10` then finds the attack.', wrong: true, why: 'This finds users with many failures, which is brute force or a forgotten password. In spraying, each user has only one or two. Group by Address and count different users with dcount(User).' },
+    { text: 'You should also check whether the same address had a successful sign-in.', why: 'Yes. That decides whether it is an attempt or a break-in.' },
+    { text: 'The limit has to be adjusted to your own environment.', why: 'Right. A shared proxy address can look like spraying.' },
+  ]}
+/>
+
+<Callout kind="job" title="Tools move. The thinking stays">
+
+Microsoft is moving Sentinel from the Azure portal to the Defender portal during 2027, so the menus in older videos will look different. The queries are the same. That is a good reason to learn the language and not the buttons.
+
+</Callout>
+
+## What to remember
+
+- Read `|` as “and then”.
+- `take 10` first, then filter, then count.
+- What you count decides what you can see. For spraying, count different users for each address.
+- No rows means that your *search* found nothing. Check the search before you relax.

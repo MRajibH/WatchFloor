@@ -1,16 +1,23 @@
 import { readdirSync } from 'node:fs';
+import initSqlJs from 'sql.js';
 import { describe, expect, it } from 'vitest';
 import type { Lab } from '@content/labs/types.ts';
 import { decoders } from '@/lib/engines/encode.ts';
 import { runKql, sameResult } from '@/lib/engines/kql/run.ts';
 import { compileFilter } from '@/lib/engines/packets.ts';
 import { runLine } from '@/lib/engines/shell/run.ts';
+import { safeQuery, seedSql, unsafeQuery } from '@/lib/engines/sql-login.ts';
 
 const files = readdirSync(new URL('../../content/labs/', import.meta.url)).filter((f) => f.endsWith('.ts') && f !== 'types.ts');
 const labs = await Promise.all(files.map(async (f) => ((await import(`../../content/labs/${f.slice(0, -3)}.ts`)) as { default: Lab }).default));
 
 /** Every lab must be solvable by a learner who follows its last hints. */
 describe.each(labs.map((l) => [l.id, l] as const))('%s', (_, lab) => {
+  it('explains itself', () => {
+    expect(lab.debrief.length).toBeGreaterThan(80);
+    expect(lab.goals.length).toBeGreaterThan(0);
+    expect(lab.minutes).toBeGreaterThan(0);
+  });
   if (lab.engine === 'sort') {
     it('has one right place for every item, and a fair pass mark', () => {
       if (lab.mode === 'groups') {
@@ -95,4 +102,23 @@ describe.each(labs.map((l) => [l.id, l] as const))('%s', (_, lab) => {
       }
     });
   }
+});
+
+describe('the SQL sandbox, with a real database', async () => {
+  const SQL = await initSqlJs();
+  const fresh = () => { const db = new SQL.Database(); db.run(seedSql); return db; };
+  const trick = "admin' -- ";
+  it('refuses a wrong password and breaks on a single quote', () => {
+    expect(fresh().exec(unsafeQuery('admin', 'guess'))).toEqual([]);
+    expect(() => fresh().exec(unsafeQuery("'", 'x'))).toThrow();
+  });
+  it('lets the trick in, and the repair keeps it out', () => {
+    expect(fresh().exec(unsafeQuery(trick, 'anything'))[0]?.values).toEqual([['admin', 'administrator']]);
+    const safe = fresh().prepare(safeQuery);
+    safe.bind([trick, 'anything']);
+    expect(safe.step()).toBe(false);
+    const honest = fresh().prepare(safeQuery);
+    honest.bind(['s.ito', 'wQ4-something-else']);
+    expect(honest.step()).toBe(true);
+  });
 });

@@ -1,0 +1,63 @@
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import type { Lab, PythonLab, SiemLab } from '@content/labs/types.ts';
+import { labWorld } from '@content/datasets/lab-world.ts';
+import { runKql } from '@/lib/engines/kql/run.ts';
+import { commands, runLine } from '@/lib/engines/shell/run.ts';
+
+/** Code that a learner reads must work. Every sample in every lesson is run here. */
+const content = new URL('../../content/', import.meta.url).pathname;
+const lessons = readdirSync(content).filter((d) => /^(m|t)\d\d-/.test(d)).flatMap((d) => readdirSync(join(content, d)).filter((f) => f.endsWith('.mdx')).map((f) => {
+  const text = readFileSync(join(content, d, f), 'utf8');
+  const blocks = [...text.matchAll(/^```(\w+)\n([\s\S]*?)^```/gm)].map((m) => ({ lang: m[1]!, code: m[2]! }));
+  return { name: `${d}/${f}`, lab: /^lab: (.+)$/m.exec(text)![1]!, blocks };
+}));
+const labOf = async (id: string) => ((await import(join(content, 'labs', `${id}.ts`))) as { default: Lab }).default;
+
+function python(files: Record<string, string>, code: string): string {
+  const dir = mkdtempSync(join(tmpdir(), 'wf-'));
+  for (const [name, text] of Object.entries(files)) writeFileSync(join(dir, name), text);
+  return execFileSync('python3', ['-I', '-c', code], { cwd: dir, encoding: 'utf8', timeout: 20_000 });
+}
+
+for (const lesson of lessons) {
+  const of = (lang: string) => lesson.blocks.filter((b) => b.lang === lang).map((b) => b.code);
+  if (of('kusto').length) it(`KQL in ${lesson.name}`, async () => {
+    const data = ((await labOf(lesson.lab)) as SiemLab).tables();
+    for (const code of of('kusto')) expect(runKql(code, data).rows.length, code).toBeGreaterThan(0);
+  });
+  if (of('python').length) it(`Python in ${lesson.name}`, async () => {
+    const lab = await labOf(lesson.lab);
+    const files = lab.engine === 'python' ? lab.files() : {};
+    // Samples build on each other, as they do for a reader. Fragments that need a web form get one.
+    expect(() => python(files, `username = "x"\n${of('python').join('\n')}`)).not.toThrow();
+  });
+  const shell = of('bash').flatMap((c) => c.trim().split('\n')).map((l) => l.replace(/\s+#.*$/, '')).filter((l) => l.split(' ')[0]! in commands && !/^sudo apt/.test(l));
+  if (shell.length) it(`commands in ${lesson.name}`, () => { for (const line of shell) expect(runLine(line, labWorld()).code, line).toBe(0); });
+}
+
+describe('Python labs', async () => {
+  const labs = (await Promise.all(readdirSync(join(content, 'labs')).filter((f) => f !== 'types.ts').map((f) => labOf(f.slice(0, -3))))).filter((l): l is PythonLab => l.engine === 'python');
+  it.each(labs.map((l) => [l.id, l] as const))('%s: the solution passes, the starting code does not', (_, lab) => {
+    const judge = (code: string) => JSON.parse(python({ ...lab.files(), 'main.py': code, 'check.py': lab.check }, `
+import ast, json
+scope = {"__name__": "__main__"}
+import io, contextlib
+out = io.StringIO()
+with contextlib.redirect_stdout(out):
+    exec(compile(open("main.py").read(), "main.py", "exec"), scope)
+scope["_output"] = out.getvalue()
+tree = ast.parse(open("check.py").read())
+last = ast.Expression(tree.body.pop().value)
+exec(compile(tree, "check.py", "exec"), scope)
+print(json.dumps(eval(compile(last, "check.py", "eval"), scope)))`)) as Record<string, boolean>;
+    const goals = lab.goals.map((g) => g.id).sort();
+    const solved = judge(lab.solution);
+    expect(Object.keys(solved).sort()).toEqual(goals);
+    expect(Object.values(solved).every(Boolean), JSON.stringify(solved)).toBe(true);
+    expect(Object.values(judge(lab.starter)).some(Boolean)).toBe(false);
+  });
+});

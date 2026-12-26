@@ -3,15 +3,12 @@
 import { useEffect, useId, useState } from 'react';
 import type { WebLab } from '@content/labs/types.ts';
 import { Icon } from '@/components/ui/icons';
+import { safeQuery, seedSql, unsafeQuery } from '@/lib/engines/sql-login';
 import { Job } from '@/lib/worker';
 import { Colour, type EngineProps } from '../shared';
 
 type Reply = { type: 'done'; rows: (string | number | null)[][]; columns: string[]; error?: string };
 type Entry = { user: string; pass: string; sql: string; safe: boolean; outcome: 'in' | 'refused' | 'crashed'; detail: string };
-
-const seedSql = `
-create table drivers (id integer primary key, username text, password text, role text);
-insert into drivers values (1,'admin','k9!vTz-not-guessable','administrator'),(2,'l.moreau','Pd7#x-also-long','coordinator'),(3,'s.ito','wQ4-something-else','driver');`;
 
 const code = {
   unsafe: `sql = "SELECT username, role FROM drivers WHERE username = '" + username\n    + "' AND password = '" + password + "'"\nrow = db.execute(sql).fetchone()`,
@@ -40,12 +37,12 @@ export default function WebEngine({ lab, meet }: EngineProps<WebLab>) {
     return () => { live = false; db.stop(); };
   }, [db]);
 
-  const built = `SELECT username, role FROM drivers WHERE username = '${user}' AND password = '${pass}'`;
+  const built = unsafeQuery(user, pass);
   const attack = (e: Entry) => e.outcome === 'in' && !e.safe;
 
   const signIn = async () => {
     const reply = safe
-      ? await db.ask({ op: 'query', sql: 'SELECT username, role FROM drivers WHERE username = ? AND password = ?', params: [user, pass] }, 5000)
+      ? await db.ask({ op: 'query', sql: safeQuery, params: [user, pass] }, 5000)
       : await db.ask({ op: 'query', sql: built }, 5000);
     const row = reply.rows[0];
     const entry: Entry = { user, pass, safe, sql: safe ? 'SELECT … WHERE username = ? AND password = ?' : built, outcome: reply.error ? 'crashed' : row ? 'in' : 'refused', detail: reply.error ?? (row ? `Signed in as ${row[0]} (${row[1]})` : 'Wrong username or password') };
@@ -78,7 +75,7 @@ export default function WebEngine({ lab, meet }: EngineProps<WebLab>) {
         </div>
         <div>
           <h4 className="mb-2 text-lg">What the database receives</h4>
-          <pre tabIndex={0} aria-live="off" className="overflow-x-auto rounded-sm border border-line bg-ink-0 p-3 text-[0.85rem] whitespace-pre-wrap">{safe ? <><Colour text="SELECT username, role FROM drivers WHERE username = ? AND password = ?" lang="sql" />{'\n'}<span className="text-text-2">value 1: {JSON.stringify(user)}{'\n'}value 2: {JSON.stringify(pass)}</span></> : <Colour text={built} lang="sql" />}</pre>
+          <pre tabIndex={0} aria-live="off" className="overflow-x-auto rounded-sm border border-line bg-ink-0 p-3 text-[0.85rem] whitespace-pre-wrap">{safe ? <><Colour text={safeQuery} lang="sql" />{'\n'}<span className="text-text-2">value 1: {JSON.stringify(user)}{'\n'}value 2: {JSON.stringify(pass)}</span></> : <Colour text={built} lang="sql" />}</pre>
           <p className="mt-1.5 text-[0.95rem] text-text-2">{safe ? 'The question and the values travel separately, so a value can never become part of the question.' : 'Your typing is pasted straight into the question. Watch it change as you type.'}</p>
         </div>
         <div>

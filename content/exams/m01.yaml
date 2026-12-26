@@ -1,0 +1,52 @@
+questions:
+  - q: "A suspicious computer is still running. Which evidence is lost if somebody switches it off?"
+    right: "Running processes and open connections | They exist only in memory."
+    wrong:
+      - "The files on the disk | They stay."
+      - "The logs on the central log server | They are stored elsewhere."
+  - q: "What is the hex value `1f` as a normal number?"
+    right: "31 | 1 times 16, plus 15."
+    wrong:
+      - "16 | That would be 10 in hex."
+      - "115 | Hex digits are not simply written side by side."
+      - "25 | f is 15, not 9."
+  - q: "A file named report.pdf starts with the bytes `50 4b`. What is it?"
+    right: "A zip file, or an Office document, and not a PDF | A PDF starts with 25 50 44 46."
+    wrong:
+      - "A normal PDF | The first bytes do not fit."
+      - "A Windows program | Those start with 4d 5a."
+  - q: "Which combination is the most suspicious?"
+    right: "A spreadsheet program starts a command tool, which runs a file from a temporary folder | An odd parent and an odd place, together."
+    wrong:
+      - "The desktop starts a browser | This happens all day."
+      - "A service starts when the computer starts | That is what services do."
+  - q: "What does `chmod 750 backup.sh` allow?"
+    right: "The owner everything, the group read and run, others nothing | 7 = 4+2+1, 5 = 4+1, 0 = nothing."
+    wrong:
+      - "Everyone may run it | The last digit is 0."
+      - "The group may change it | 5 has no write."
+  - q: "A download comes with a valid signature. Which risk remains?"
+    right: "The maker itself may have been compromised | Then the bad version is signed as well."
+    wrong:
+      - "Someone may have changed the file on the way | The signature would no longer match."
+      - "None | A signature is not a promise of quality."
+  - q: "Which command shows the permissions of all files, including the hidden ones?"
+    right: "`ls -la` | -l for details, -a for all."
+    wrong:
+      - "`cat -la` | cat prints the content of files."
+      - "`ps aux` | This shows processes."
+  - q: "Why is running a container as privileged a risk?"
+    right: "It removes most of the wall between the container and the host | A break-in there can quickly reach everything."
+    wrong:
+      - "It makes the container slower | Speed is not the issue."
+      - "It hides the container from the administrator | It stays visible."
+  - q: "What is a baseline?"
+    right: "A picture of what is normal, to compare against | Without it, you cannot say what is unusual."
+    wrong:
+      - "The oldest log file | Age does not make it a baseline."
+      - "A list of all known malware | That is a set of signatures."
+  - q: "Your lab machine can open a website, although you chose “internal network”. What now?"
+    right: "Stop, fix the setting, and test again before you use the machine | The test did its job."
+    wrong:
+      - "Continue, but be careful | Malware is not careful."
+      - "Delete the browser in the machine | The network is still open for every other program."

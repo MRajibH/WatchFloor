@@ -1,0 +1,57 @@
+questions:
+  - q: "A laptop shows the address 169.254.33.7. What is the most likely problem?"
+    right: "It got no answer from a DHCP server | It gave itself an address that works only locally."
+    wrong:
+      - "It has been hacked | This range is a normal fallback."
+      - "The website is down | The problem is before any website."
+  - q: "How many devices fit in a /27 network?"
+    right: "30 | 5 bits give 32 addresses, minus 2."
+    wrong:
+      - "32 | Two addresses are reserved."
+      - "27 | That is the number of fixed bits."
+      - "62 | That is a /26."
+  - q: "Are 10.20.30.126 and 10.20.30.129 in the same /25 network?"
+    right: "No | The border runs between 127 and 128."
+    wrong:
+      - "Yes | They are only three apart, but on different sides of the border."
+      - "Only over Wi-Fi | The type of connection does not matter."
+  - q: "You see one host answer SYN with RST on 998 ports and with SYN, ACK on two. What did you look at?"
+    right: "A port scan of a machine with two open ports | RST means closed, SYN and ACK means open."
+    wrong:
+      - "A video call | No one needs 1,000 ports for that."
+      - "A broken cable | Then there would be no answers."
+  - q: "Which record would you check to see which servers may send mail for a domain?"
+    right: "TXT, where the SPF rule is stored | It begins with v=spf1."
+    wrong:
+      - "MX | It names the server that receives mail."
+      - "AAAA | It gives an IPv6 address."
+  - q: "Who controls the site `https://lanternfish.example.account-check.test/login`?"
+    right: "The owner of account-check.test | Read from the right: the ending, and the word in front of it."
+    wrong:
+      - "Lanternfish | The name on the left was chosen freely."
+      - "Nobody, because the address is not valid | It is perfectly valid."
+  - q: "A web log shows 60 answers with status 401 from one address, and then one 200. What does it suggest?"
+    right: "Somebody guessed passwords, and one of them worked | Check that account now."
+    wrong:
+      - "The server was restarted | That would look different."
+      - "60 pages were missing | That would be 404."
+  - q: "Your firewall log and the partner's log disagree by exactly one hour. What is the likely reason?"
+    right: "Different time zones, or summer time | Convert both to UTC and compare again."
+    wrong:
+      - "One of the logs is forged | Check the simple explanation first."
+      - "The packets needed an hour | They need milliseconds."
+  - q: "Which finding is written best?"
+    right: "“LF-WH-003 contacted 198.51.100.66 every 300 s between 01:00 and 01:25. Confidence: high. Please isolate it.” | Fact, evidence, confidence, action."
+    wrong:
+      - "“LF-WH-003 is acting weird, someone should look.” | Nobody knows what to do."
+      - "“A state group attacked our warehouse.” | A big claim with no evidence."
+  - q: "What can you still learn from traffic that is encrypted with TLS?"
+    right: "Who talks to whom, when, how often, and how much | Enough to find a beacon."
+    wrong:
+      - "The password that was typed | It is encrypted."
+      - "Nothing useful | Patterns are very useful."
+  - q: "Two MAC addresses claim the IP address of the router. Where is the attacker?"
+    right: "Inside the same local network | ARP does not cross routers."
+    wrong:
+      - "Anywhere on the internet | ARP cannot reach you from there."
+      - "At the internet provider | Also outside your local network."

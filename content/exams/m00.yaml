@@ -1,0 +1,51 @@
+questions:
+  - q: "It is 03:00. You see an alert, and the evidence is unclear. What is the best choice?"
+    right: "Write down what you know and pass it to the person on call | Asking for help early is a strength. Say what you checked and what is still open."
+    wrong:
+      - "Close it, because nobody is awake | The attacker may be."
+      - "Wait for the morning without a note | The next shift starts from zero, and hours are lost."
+  - q: "A colleague reports that they typed their password into a strange page ten minutes ago. What do you do first?"
+    right: "Thank them, reset the password, and end all open sessions | Ten minutes is early. Fast and kind is the right combination."
+    wrong:
+      - "Ask why they were so careless | They will not report the next one."
+      - "Scan their laptop for viruses first | The password is the problem right now."
+  - q: "Which sentence belongs in a professional note?"
+    right: "“At 08:47 the account signed in from 198.51.100.23, a device not seen before.” | Time, fact, source."
+    wrong:
+      - "“Amara messed up again.” | A judgement about a person, with no fact in it."
+      - "“Probably hackers from abroad.” | A guess without evidence."
+  - q: "What is the last stage of the ransomware attack in lesson 3?"
+    right: "Encrypting the files and asking for money | It comes last because it is loud."
+    wrong:
+      - "Reading the company website | That is the first stage."
+      - "Copying the customer files | That happens before the locking."
+  - q: "Your friend runs a small web shop and says on the phone: “Sure, try to hack it.” The shop is hosted by a large provider. What is missing?"
+    right: "Written permission, and a check that the provider's rules allow it | The server belongs to the provider, so your friend alone may not be able to agree."
+    wrong:
+      - "Nothing, the owner agreed | A phone call is hard to prove, and the server has another owner."
+      - "A better tool | Tools do not solve the question of permission."
+  - q: "Which statement about entry-level security jobs is true, according to the lesson?"
+    right: "They exist, there is competition, and they now ask for more advanced skills | {{work.advanced}} of professionals say the bar has moved up."
+    wrong:
+      - "AI has replaced them all | The numbers do not show that."
+      - "A certificate guarantees one | Nothing guarantees a job."
+  - q: "Why does a password manager protect you against credential stuffing?"
+    right: "Every site gets a different password, so one leak opens nothing else | The attack depends on reuse."
+    wrong:
+      - "It hides your email address | Your address is usually in the leak."
+      - "It blocks unknown websites | That is not what it does."
+  - q: "Which study plan is most likely to work?"
+    right: "Three fixed times a week, each starting with ten minutes of review | Fixed times and spaced repetition."
+    wrong:
+      - "Ten hours every Sunday | Most of it is forgotten by the next Sunday."
+      - "Whenever there is time | There rarely is."
+  - q: "What does a penetration tester hand over at the end?"
+    right: "A report that explains the findings and how to fix them | That is what the client pays for."
+    wrong:
+      - "The stolen data | It must be protected and deleted, not handed around."
+      - "A promise that the system is now secure | No honest tester promises that."
+  - q: "An AI summary of an alert contains one sentence you cannot find in any log. What do you do?"
+    right: "Remove it, or mark it as unproven | Every claim in your ticket needs a source."
+    wrong:
+      - "Keep it, because AI often sees more | It cannot see what is not in the data."
+      - "Delete the whole alert | The other sentences may be right and useful."

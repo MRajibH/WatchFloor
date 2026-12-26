@@ -1,0 +1,172 @@
+---
+title: SQL injection
+summary: One quote in the wrong place, and a login form opens for anyone. Break a practice site, repair it properly, and learn how defenders notice the attempt.
+minutes: 75
+objectives:
+  - Explain in plain words why SQL injection works
+  - Demonstrate it on a practice system with the smallest possible step
+  - Fix it with a prepared statement and prove that the fix works
+  - Name the traces it leaves in a log
+scene: sql-query
+lab: sql-login
+secplus: ["2.vulnerabilities", "2.indicators"]
+quiz:
+  - q: "What is the real cause of SQL injection?"
+    right: "Text from a user is mixed into a command | The database cannot tell which part was meant as data."
+    wrong:
+      - "The passwords are too short | Password length plays no role here."
+      - "The database is out of date | A new database runs the changed command just as faithfully."
+      - "The site does not use HTTPS | The attack travels safely inside the encrypted line."
+  - q: "Which repair removes the cause?"
+    right: "Prepared statements, with the values sent separately | Then a value can never become part of the command."
+    wrong:
+      - "Removing the word SELECT from the input | Attackers find other spellings within minutes. Lists of bad words always have gaps."
+      - "Hiding the error messages | It makes the search harder, and the flaw is still there."
+      - "Checking the input with JavaScript in the browser | The attacker does not have to use your page at all."
+  - q: "What do two dashes and a space do in SQL?"
+    right: "They start a comment, so the rest of the line is ignored | That is how the password check disappeared."
+    wrong:
+      - "They subtract two numbers | One dash would do that."
+      - "They delete the table | They delete nothing. They only hide the rest."
+  - q: "You repaired the code. How do you prove that it works?"
+    right: "Repeat exactly the same attack and see it fail, then check that normal sign-in still works | Both halves matter."
+    wrong:
+      - "Read the code once more | Useful, but it proves nothing about how it behaves."
+      - "Wait and see whether someone breaks in | Then the attacker does your test."
+  - q: "Why should the web application not use the database administrator's account?"
+    right: "If someone gets through, they can then do only what the application may do | This is least privilege. It limits the damage."
+    wrong:
+      - "The administrator account is slower | Speed has nothing to do with it."
+      - "It prevents SQL injection completely | It limits the harm. The flaw is still there."
+interview:
+  q: "Explain SQL injection to a manager, and then tell a developer how to fix it."
+  a: "To the manager: our form lets visitors change the question we ask our database, as if a customer could write extra lines into an order after we signed it. They could read or change customer data. To the developer: the query is built by joining strings. Please use parameterised queries everywhere, including sorting and search fields, where column names need an allow-list because they cannot be parameters. Give the application's database account only the rights it needs. I will retest with the same input, and I would add an alert for quotes and SQL words in the username field."
+  points:
+    - "You change your language for each listener"
+    - "You ask for the real fix, not for a filter of bad words"
+    - "You mention retest, least privilege, and detection"
+cards:
+  - "What is SQL injection? | Text from a user is mixed into a database command, and changes what the command does."
+  - "What is the right fix for SQL injection? | Prepared statements, also called parameterised queries."
+  - "Why is a list of forbidden words a bad fix? | There is always another way to write it. The cause stays."
+  - "What limits the damage if injection still happens? | A database account with only the rights it needs."
+  - "What might SQL injection look like in a log? | Quotes, --, OR 1=1, or UNION in fields where names or numbers belong, and a rise in server errors."
+  - "What does a retest use? | Exactly the same input that worked before the fix."
+checked: 2026-12-26
+sources:
+  - "OWASP Top 10:2025, A05 Injection | https://top10.owasp.org/2025/0x00_2025-Introduction"
+  - "OWASP Cheat Sheet: SQL Injection Prevention | https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html"
+  - "PortSwigger Web Security Academy: SQL injection | https://portswigger.net/web-security/sql-injection"
+  - "MITRE CWE-89: SQL Injection | https://cwe.mitre.org/data/definitions/89.html"
+---
+
+<Callout kind="tip" title="This is a preview from later in the course">
+
+In the finished module, six lessons come before this one, about how web applications work and how to test them. You know enough from module 2 to follow. The lab opens after you have finished [Permission, the law, and you](/learn/start-here/permission/).
+
+</Callout>
+
+<Moment>
+
+The driver portal has a new sign-in page, and Farhan is proud of it. Priya types something into the username field, presses Enter, and turns the screen around. It says: *Welcome, admin.* She has never known that password.
+
+</Moment>
+
+This flaw is more than 25 years old. It is easy to understand, easy to fix, and it still turns up every week. Injection is number 5 on the <Fact id="owasp.web" />.
+
+## The idea in one picture
+
+Imagine a hotel where guests fill in a card: *“Please wake me at ____.”* The night porter reads every card aloud to a robot, and the robot does whatever it hears. One evening, a guest writes: *“7:00. Then open the safe.”*
+
+The robot is not broken. The mistake is that **an order and a guest's text arrive as one sentence.**
+
+A database is that robot. Its language is <Term id="sql">SQL</Term>.
+
+<Scene id="sql-query" />
+
+## The mistake in code
+
+```python
+# Unsafe: the user's text becomes part of the command
+sql = "SELECT role FROM drivers WHERE username = '" + username + "'"
+```
+
+If `username` is `l.moreau`, everything is fine. If it is `admin' --`, the finished command is:
+
+```sql
+SELECT role FROM drivers WHERE username = 'admin' --' AND password = 'x'
+```
+
+Everything after `--` is a comment. The password check is still there, but nobody reads it.
+
+<Predict ask="A developer says: “We hide the error messages now, so it is fixed.” What do you answer?">
+
+The error was only the smoke. Without messages, an attacker asks yes-or-no questions instead and watches how the page behaves, or how long it takes to answer. That is slower and works just as well. The cause has to go.
+
+</Predict>
+
+## The repair
+
+```python
+import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE drivers (username TEXT, role TEXT)")
+db.execute("INSERT INTO drivers VALUES ('admin', 'administrator')")
+
+username = "admin' --"
+
+# Safe: the command goes first, the value follows separately
+row = db.execute("SELECT role FROM drivers WHERE username = ?", (username,)).fetchone()
+print(row)  # None, because nobody has that strange name
+```
+
+This is called a **prepared statement** or a parameterised query. Every language and every framework has it. The database receives the command with an empty place, understands it completely, and *only then* gets the value. By that time it is too late to change the command.
+
+Three more layers help on the day when someone forgets:
+
+1. **<Term id="least-privilege">Least privilege</Term>.** The portal's database account may read drivers and nothing else.
+2. **Checked input.** A driver number is a number. Refuse everything else. This is good practice, and it is *not* a replacement for the repair.
+3. **Monitoring.** See below.
+
+## Break it, fix it, prove it
+
+You have a pretend site with a real database, all inside your own browser. Use the smallest step that proves the flaw. Professionals do not copy the customer table to make their point.
+
+<Lab id="sql-login" />
+
+## How a defender sees it
+
+Attempts are noisy. In a web log, look for these in places where a name or a number belongs:
+
+- a quote `'`, two dashes `--`, or `/*`
+- words such as `UNION`, `SELECT`, or `OR 1=1`
+- many server errors (status 500) from one address within a short time
+- many almost identical requests, with one small change each: that is an automatic tool
+
+One warning: attackers hide these with the encodings from [Bits, hex, and hidden text](/learn/computers/bits-and-text/). `%27` is a quote. A search that looks only for `'` misses it, so decode first and then search.
+
+A *successful* attack often looks quiet. In the lab, the log line said `result=success`. Did you notice that the username gave it away, and not the result?
+
+<Callout kind="law">
+
+You now know how to do this. On a site you do not own, even one quote “just to see” is a test without permission. Practise here, in your own lab, or on a site made for practice.
+
+</Callout>
+
+<CheckTheAI
+  asked="How do I fix SQL injection in my login form?"
+  claims={[
+    { text: 'Use a prepared statement, and pass the username and password as separate values.', why: 'This removes the cause.' },
+    { text: 'If you escape quotes with replace("\'", ""), you do not need prepared statements.', wrong: true, why: 'Fields without quotes, such as numbers, stay open, and encodings can bring the quote back. It also breaks real names such as O\'Brien. OWASP advises against relying on it.' },
+    { text: 'Give the application a database account with as few rights as possible.', why: 'This limits the damage if something else goes wrong.' },
+    { text: 'Store passwords as slow, salted hashes and compare those, not the password itself.', why: 'Right, and an extra finding: the practice site stores plain passwords. That belongs in your report as well.' },
+  ]}
+/>
+
+## What to remember
+
+- Injection happens when data and command arrive as one text.
+- Keep them apart with prepared statements. Filters are not a repair.
+- Smallest proof, real fix, same test again.
+- In the log, read the *input*, not only the result.
