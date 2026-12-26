@@ -1,0 +1,141 @@
+---
+title: Permission, the law, and you
+summary: The same action can be a profession or a crime. The difference is written permission. Learn where the line is before you learn any attack.
+minutes: 30
+objectives:
+  - Explain why permission matters more than intention
+  - Say what a written agreement must contain
+  - Decide what to do when you find a weakness by accident
+  - Sign the rules you will work by
+scene: permission-line
+lab: allowed-or-not
+secplus: ["5.compliance"]
+quiz:
+  - q: "You find that a shop's website is badly protected. You did not test it, you just noticed. What is the best next step?"
+    right: "Stop, note what you saw, and tell the shop through its contact or security page | Report what you noticed, and do not go further to prove it."
+    wrong:
+      - "Try a little more, so that you can prove how bad it is | Going further is exactly the part you have no permission for."
+      - "Post it online so that they fix it quickly | You would be telling criminals first."
+      - "Ask for money before you explain | That can look like blackmail, and may be treated as a crime."
+  - q: "What turns the same scan from a crime into a job?"
+    right: "Written permission from the owner of the system | Yes. The action is the same. The agreement changes everything."
+    wrong:
+      - "Good intentions | Courts look at whether you were allowed, not at whether you meant well."
+      - "Not causing damage | Access without permission is usually an offence even if nothing breaks."
+      - "Using only free tools | The tool does not matter."
+  - q: "What is scope?"
+    right: "The exact systems, times, and methods you are allowed to test | Right. Anything outside it needs a new written yes."
+    wrong:
+      - "How deep your knowledge is | That would be your experience."
+      - "The number of flaws you must find | Nobody can promise a number."
+  - q: "Your client's network leads to a server that is not in the agreement. What do you do?"
+    right: "Leave it alone, and ask the client in writing | It may belong to another company. Only a written yes changes the scope."
+    wrong:
+      - "Test it, because the client will be pleased | The client may not own it, so they cannot allow it."
+      - "Test it, but leave it out of the report | Now you have broken the rules and hidden it."
+  - q: "Where should you practise attacks while you learn?"
+    right: "On systems built for practice, or on machines you own | Exactly. This course only ever uses those two."
+    wrong:
+      - "On old websites that nobody seems to use | Someone still owns them."
+      - "On your school's network, at night | The time of day does not give permission."
+interview:
+  q: "During a test you notice you could reach a system outside the scope. What do you do?"
+  a: "I stop at the boundary. I write down what I can see without touching the system, such as its address and how I noticed it, and I contact the client the same day. I explain the possible risk and ask whether they want to add it to the scope in writing. Until I have that, I leave it alone, because it might belong to another company and the client may not be able to give permission for it."
+  points:
+    - "You stop without being told"
+    - "You ask in writing and wait for the answer"
+    - "You know that the client may not own the system"
+cards:
+  - "What makes a security test legal? | Written permission from the owner, for that exact action."
+  - "What is scope? | The exact list of systems, times, and methods you may test."
+  - "You notice a flaw by accident. What do you do? | Stop, write down what you saw, and report it to the owner. Do not go further to prove it."
+  - "Can your manager give permission to test a supplier? | No. Only the owner of the system can."
+  - "What is coordinated disclosure? | Telling the owner privately first, and giving them time to fix the flaw before anyone else hears about it."
+checked: 2026-12-26
+sources:
+  - "UK: Computer Misuse Act 1990 | https://www.legislation.gov.uk/ukpga/1990/18/contents"
+  - "US Department of Justice: policy on good-faith security research | https://www.justice.gov/opa/pr/department-justice-announces-new-policy-charging-cases-under-computer-fraud-and-abuse-act"
+  - "CISA: Coordinated Vulnerability Disclosure | https://www.cisa.gov/coordinated-vulnerability-disclosure-process"
+  - "The Daily Star: Bangladesh Cyber Security Ordinance 2025 | https://www.thedailystar.net/tech-startup/news/govt-repeals-cyber-security-act-new-cyber-security-ordnance-issued-3900681"
+---
+
+<Moment>
+
+“Before I give you any tools,” says Priya, “I want to tell you about a student I knew. Brilliant. Tested a bank to impress them. The bank called the police.”
+
+</Moment>
+
+This is the most important lesson in the course, and it is short. Later you will learn how attacks work, because you cannot defend against something you do not understand. That knowledge comes with one firm rule.
+
+**Never test a system unless you own it, or the owner has agreed in writing.**
+
+## The same action, two different days
+
+<Scene id="permission-line" />
+
+A locksmith and a burglar can both open your front door. The skill is the same, and so are the tools. One of them was invited.
+
+## What the law looks at
+
+Details differ between countries, but most laws ask the same simple question: **did you access a system without permission?** Damage makes it worse. No damage does not make it fine.
+
+| Place | A main law to know |
+|---|---|
+| United States | Computer Fraud and Abuse Act |
+| United Kingdom | Computer Misuse Act 1990 |
+| European Union | Directive 2013/40/EU, applied through national laws |
+| India | Information Technology Act 2000 |
+| Bangladesh | Cyber Security Ordinance 2025, which replaced the 2023 act |
+
+<Callout kind="law" title="This is not legal advice">
+
+Laws change, and this table is only a starting point. Look up the current text for the country you live in *and* the country where the system is. If you work as a tester, your company should have a lawyer who checks the agreement.
+
+</Callout>
+
+## What a real agreement contains
+
+A phone call is not enough, and “they will not mind” is not permission. A proper agreement says:
+
+1. **Who** gives permission, and that they own the systems.
+2. **What** may be tested, listed by name or address. This is the <Term id="scope">scope</Term>.
+3. **When** the test starts and ends.
+4. **How**: which methods are allowed, and which are not.
+5. **Whom to call** if something breaks, at any hour.
+
+Testers carry this document with them. It is the difference between a hard conversation and an arrest.
+
+## If you find something by accident
+
+It will happen. You make a typing mistake in an address, and suddenly you see something you should not. Here is what to do:
+
+- **Stop.** Do not click further to find out how bad it is.
+- **Write down** the time, the address, and what you saw. Do not keep other people's private data.
+- **Tell the owner privately.** Many companies publish a contact at `/.well-known/security.txt` on their website.
+- **Give them time** to fix it before you talk about it. This is called coordinated disclosure.
+
+Some companies go further and invite testing through a **bug bounty** programme. Its page is written permission, but only for the systems and methods it lists.
+
+<Predict ask="A company has a bug bounty for its app. May you also test its office Wi-Fi?">
+
+No. The page lists the app, so the app is the scope. The Wi-Fi is a different door, and nobody has invited you to that one.
+
+</Predict>
+
+## Practise the judgement
+
+<Lab id="allowed-or-not" />
+
+## Make it yours
+
+Many professional bodies ask their members to sign a code of ethics. Here is ours. Read each line, and sign it if you mean it.
+
+<Pledge />
+
+Finishing this lesson also unlocks the attack labs later in the course. They run against pretend systems in your own browser, or on machines you own.
+
+## What to remember
+
+- Permission comes first, in writing, from the owner.
+- Scope is a line. Being able to cross it does not mean you may.
+- Found something by accident? Stop, note, report privately, give time.

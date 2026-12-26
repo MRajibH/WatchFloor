@@ -3,6 +3,7 @@ node_modules/
 out/
 next-env.d.ts
 *.tsbuildinfo
+.eslintcache
 # written by scripts/build-content.ts
 src/generated/
 # copied from node_modules by scripts/copy-vendor.ts

@@ -8,7 +8,7 @@ type Actions = {
   /** Saves a quiz result. Passing finishes the lesson and adds its cards to the daily review. */
   finishQuiz(id: string, score: number, cardIds: string[]): void;
   meetGoal(lab: string, goal: string, allGoals: string[]): void;
-  useHint(lab: string): void;
+  countHint(lab: string): void;
   resetLab(lab: string): void;
   saveCard(id: string, card: CardProgress): void;
   finishExam(module: string, score: number, lessons: { id: string; cardIds: string[] }[]): void;
@@ -61,7 +61,7 @@ export const useProgress = create<ProgressStore>()(
             const finished = allGoals.every((g) => goals.includes(g));
             return { ...active(s, now), labs: { ...s.labs, [lab]: { ...old, goals, ...(finished && !old.doneAt ? { doneAt: now } : {}) } } };
           }),
-        useHint: (lab) =>
+        countHint: (lab) =>
           set((s) => {
             const old = s.labs[lab] ?? { goals: [], hints: 0 };
             return { labs: { ...s.labs, [lab]: { ...old, hints: old.hints + 1 } } };

@@ -1,0 +1,155 @@
+---
+title: Files, folders, and permissions
+summary: Who may read this, who may change it, and who may run it? Small settings like these cause a surprising number of real leaks.
+minutes: 50
+objectives:
+  - Read Linux permissions such as rw-r-----
+  - Set permissions with numbers
+  - Find files that too many people can change
+  - Explain least privilege with an example
+scene: permission-check
+lab: lock-down-the-file
+secplus: ["4.identity", "4.hardening"]
+quiz:
+  - q: "What does `rw-r-----` allow for people outside the owner and the group?"
+    right: "Nothing | The last three switches are off, so others can neither read, change, nor run it."
+    wrong:
+      - "Reading only | Reading is allowed for the group, not for others."
+      - "Everything | Only the owner can read and write."
+  - q: "Which number gives the owner read and write, the group read, and others nothing?"
+    right: "640 | 4 + 2 = 6 for the owner, 4 for the group, 0 for others."
+    wrong:
+      - "777 | That allows everything to everyone."
+      - "600 | Close, but the group could not read it."
+      - "644 | Here everyone else could read it too."
+  - q: "Why is a script that anyone can change so dangerous?"
+    right: "Whoever changes it decides what runs next time, with the rights of the person who runs it | Yes. It is a way to borrow someone else's power."
+    wrong:
+      - "Scripts are always dangerous | Not if only the right people can change them."
+      - "It uses more disk space | Permissions do not change the size."
+  - q: "What does least privilege mean?"
+    right: "Everyone gets only the access they need for their work | And it is removed when they no longer need it."
+    wrong:
+      - "New staff get no access at all | They need enough to do their work."
+      - "Only managers get access | Many managers need less access than their staff."
+  - q: "On Linux, what does the execute permission mean on a folder?"
+    right: "You may enter it and reach the files inside | Without it, even a file you may read is out of reach."
+    wrong:
+      - "All files in it are programs | The files keep their own permissions."
+      - "The folder starts when you click on it | Folders do not run."
+interview:
+  q: "What is the principle of least privilege? Give an example."
+  a: "People and programs should have only the access they need, for as long as they need it. For example, a payroll script needs to read one folder, so it should run as its own account with read access to that folder and nothing else. If that account is stolen, the attacker gets one folder and not the whole server. In practice the hard part is reviewing access regularly, because people change roles and keep their old rights."
+  points:
+    - "You include programs, not only people"
+    - "You explain how it limits the damage"
+    - "You mention regular review"
+cards:
+  - "What do r, w, and x mean? | Read, write, and execute."
+  - "Which three groups do Linux permissions cover, in order? | The owner, the group, and everyone else."
+  - "What are the numbers for read, write, and execute? | 4, 2, and 1. Add them up."
+  - "What does chmod 640 allow? | The owner reads and writes, the group reads, others get nothing."
+  - "What is least privilege? | Only the access that is needed, and only for as long as it is needed."
+checked: 2026-12-26
+sources:
+  - "Linux manual: chmod | https://man7.org/linux/man-pages/man1/chmod.1.html"
+  - "NIST glossary: Least privilege | https://csrc.nist.gov/glossary/term/least_privilege"
+  - "MITRE ATT&CK: File and Directory Permissions Modification | https://attack.mitre.org/techniques/T1222/"
+---
+
+<Moment>
+
+Noor from human resources looks pale. “Daniel just told me what everyone earns. He was not looking for it. He says the file was just *there*.”
+
+</Moment>
+
+No hacker was needed for this leak. Somebody created a shared folder in a hurry and left it open. Permission mistakes are quiet, they are everywhere, and you can fix them with one line.
+
+## Paths first
+
+Every file has an address, called a path.
+
+| System | Example | Note |
+|---|---|---|
+| Linux, macOS | `/srv/share/hr/salaries.csv` | Starts at `/`. Capital letters matter |
+| Windows | `C:\Share\HR\salaries.csv` | Starts at a drive letter. Capital letters do not matter |
+
+On Linux, a name that starts with a dot, such as `.cache`, is hidden from normal lists. It is a convenience, not a protection, and attackers are fond of it.
+
+## Who may do what
+
+<Scene id="permission-check" />
+
+So a line like this one tells you the whole story:
+
+```text
+-rw-r----- 1 trainee hr 49 Jan 15 16:20 salaries.csv
+```
+
+A normal file (`-`), the owner may read and write (`rw-`), the group `hr` may read (`r--`), and others get nothing (`---`).
+
+### The numbers
+
+Read is 4, write is 2, execute is 1. Add up what you want to allow, once for each of the three groups:
+
+| You want | Sum | Digit |
+|---|---|---|
+| Read and write | 4 + 2 | 6 |
+| Read and execute | 4 + 1 | 5 |
+| Only read | 4 | 4 |
+| Everything | 4 + 2 + 1 | 7 |
+| Nothing | | 0 |
+
+Then write the three digits together: `chmod 640 salaries.csv`.
+
+<Predict ask="Someone tells you to fix a problem with chmod 777. What does that do?">
+
+It lets everyone read, change, and run the file. It “solves” the problem the way that removing the front door solves a lost key. If only one program cannot reach a file, give *that program's account* the access it needs.
+
+</Predict>
+
+### A folder is different
+
+On a folder, the same letters mean something slightly different:
+
+- **Read** lets you list the names inside.
+- **Write** lets you create, rename, and *delete* files inside, even files that belong to someone else.
+- **Execute** lets you enter the folder at all.
+
+So a well-protected file in a folder that everyone can write to is not well protected. Nobody can edit it, but anyone can delete it and put their own version in its place. Always check the folder as well as the file.
+
+### Reading a real listing
+
+```text
+drwxr-xr-x 2 root     root  4096 Jan 11 08:00 .
+-rw-r--r-- 1 root     root   220 Jan 11 08:00 readme.txt
+-rwsr-xr-x 1 root     root 67816 Jan 11 08:00 passwd
+-rw-rw-rw- 1 www-data www  1204 Jan 17 23:51 upload.php
+```
+
+Go line by line. The folder can be changed only by `root`, which is good. `readme.txt` is ordinary. `passwd` has an `s` where you expect an `x`: it always runs with the rights of its *owner*, here `root`, no matter who starts it. Some system tools need that. A file like this that you do not recognise is a serious warning sign. And `upload.php` can be changed by everyone and was changed at 23:51. That is the line to investigate first.
+
+Windows does the same job with a longer list, called an access control list. It can name many people and groups, each with their own rights. You will work with it in module 4. The idea stays the same.
+
+## Least privilege
+
+Behind all of this stands one rule: **give each person and program only the access they need, and nothing more.** It is called <Term id="least-privilege">least privilege</Term>.
+
+It does not mean that you distrust your colleagues. It means that when an account is stolen, and one day it will be, the thief gets one drawer and not the whole building.
+
+## Fix the folder
+
+<Lab id="lock-down-the-file" />
+
+<Callout kind="job">
+
+When you review access, start with **write**. Being able to read the wrong file is a leak. Being able to *change* the wrong file, such as a script or a setting, can hand over the whole system.
+
+</Callout>
+
+## What to remember
+
+- Owner, group, others. Read 4, write 2, execute 1.
+- `777` is almost never the answer.
+- Check who can write before you check who can read.
+- Least privilege limits the damage on a bad day.

@@ -1,0 +1,132 @@
+---
+title: Bits, hex, and hidden text
+summary: Learn to read the numbers underneath everything, and to recognise text that somebody has disguised.
+minutes: 45
+objectives:
+  - Read a byte in binary and in hex
+  - Explain how numbers become text
+  - Recognise hex, Base64, and URL encoding when you see them
+  - Explain why encoding is not encryption
+scene: bits-to-text
+lab: decode-the-note
+secplus: ["2.indicators"]
+quiz:
+  - q: "How many different values can one byte hold?"
+    right: "256 | Eight bits give 2 to the power 8, which is 256 values, from 0 to 255."
+    wrong:
+      - "8 | A byte has 8 bits, but they combine into many more values."
+      - "100 | Computers count in powers of two."
+      - "1024 | That is the number of bytes in a kibibyte."
+  - q: "You see the text `cGFzc3dvcmQ=` in a script. What is it most likely to be?"
+    right: "Base64 | Letters and digits with an equals sign at the end are the typical look of Base64. This one says “password”."
+    wrong:
+      - "Hex | Hex only uses 0 to 9 and a to f."
+      - "An encrypted password that is safe | Nothing here is encrypted. Anyone can decode it."
+  - q: "What is the difference between encoding and encryption?"
+    right: "Encryption needs a secret key to undo it. Encoding needs only the method | Yes. Encoding is for transport, encryption is for secrecy."
+    wrong:
+      - "They are two words for the same thing | This mix-up leads to real leaks."
+      - "Encoding is stronger | Encoding gives no protection at all."
+      - "Encryption works only on passwords | It works on any data."
+  - q: "What does the hex value ff mean as a normal number?"
+    right: "255 | f is 15, so ff is 15 times 16 plus 15, which is 255, the largest value of one byte."
+    wrong:
+      - "15 | That is a single f."
+      - "256 | One too many. A byte ends at 255."
+  - q: "A file is called photo.jpg, but its first two bytes are `4d 5a`, the letters MZ. What is it?"
+    right: "Probably a Windows program with a false name | Windows programs begin with MZ. The name can be changed freely, the first bytes tell you more."
+    wrong:
+      - "A damaged photo | A JPG file starts with ff d8."
+      - "A text file about New Zealand | The first bytes are a signature, not the content of a text."
+interview:
+  q: "You find a long Base64 string in a PowerShell command. What do you think, and what do you do?"
+  a: "I am suspicious, because attackers often use encoded commands to hide from simple searches, but administrators use them too, so it is not proof. I decode it in a safe place, without running it. For PowerShell I remember that the text is usually UTF-16, so there may be empty bytes between the letters. Then I read what the command does, look for addresses and file names, and check which process and which user started it."
+  points:
+    - "You decode it without running it"
+    - "You know that encoded does not automatically mean bad"
+    - "You look at who started it, and with which parent process"
+cards:
+  - "What is a byte? | Eight bits. It can hold 256 values, from 0 to 255."
+  - "Why do people write bytes in hex? | Two hex digits show exactly one byte, so it is short and exact."
+  - "How do you recognise Base64? | Letters, digits, + and /, often with one or two = signs at the end."
+  - "Encoding or encryption: which one needs a key? | Encryption."
+  - "What are the first two bytes of a Windows program? | 4d 5a, the letters MZ."
+  - "What does %20 mean in a web address? | A space. URL encoding writes a byte as % and two hex digits."
+checked: 2026-12-26
+sources:
+  - "RFC 4648: Base16, Base32, and Base64 | https://www.rfc-editor.org/rfc/rfc4648"
+  - "MITRE ATT&CK: Obfuscated Files or Information | https://attack.mitre.org/techniques/T1027/"
+  - "CyberChef, a free decoding tool from GCHQ | https://gchq.github.io/CyberChef/"
+---
+
+<Moment>
+
+A colleague sends you one line from a script: `cGFzc3dvcmQ6IEhhcmJvdXIyMg==`. “It is encrypted,” they write, “so it is probably fine.” You will be able to answer them in about twenty minutes.
+
+</Moment>
+
+Computers store only numbers. Photos, songs, passwords, and malware are all long rows of numbers, and it is agreement between people that gives them meaning. When you can see the numbers, it is much harder to fool you.
+
+## From switches to letters
+
+<Scene id="bits-to-text" />
+
+A <Term id="bit">bit</Term> is one switch. A <Term id="byte">byte</Term> is eight of them. People write bytes in <Term id="hex">hex</Term>, because `48` is easier to read than `01001000`.
+
+Hex has sixteen digits. After 9 it continues with letters:
+
+| Normal | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 |
+|---|---|---|---|---|---|---|---|---|
+| Hex | 9 | a | b | c | d | e | f | 10 |
+
+To turn two hex digits into a normal number, multiply the first by 16 and add the second. So `2f` is 2 × 16 + 15 = 47.
+
+<Predict ask="What is the hex value 10 as a normal number?">
+
+16. One times 16, plus 0. If you said 10, you are in good company. Everybody does that once.
+
+</Predict>
+
+## Three disguises you will meet every week
+
+Data often has to travel through systems that accept only plain letters. So it gets rewritten, or *encoded*. Learn what each one looks like:
+
+| Looks like | It is | Where you meet it |
+|---|---|---|
+| `48 69 21` or `486921` | Hex | File fingerprints, network data |
+| `SGkh` or `cGFzcw==` | <Term id="base64">Base64</Term> | Email attachments, web tokens, scripts |
+| `%2Fadmin%3Fid%3D7` | URL encoding | Web addresses |
+
+None of these protects anything. They change the spelling, not the secrecy. **<Term id="encryption">Encryption</Term> needs a key. Encoding needs only somebody who knows the method**, and now you do.
+
+So you can answer your colleague: the line says `password: Harbour22`, and it has been open to everyone who can read the script.
+
+## The name on the box
+
+You can also use bytes to check what a file really is. Many file types start with a fixed signature:
+
+| First bytes | As text | Real type |
+|---|---|---|
+| `4d 5a` | MZ | Windows program |
+| `25 50 44 46` | %PDF | PDF document |
+| `50 4b` | PK | Zip file, and also Word and Excel files |
+| `ff d8 ff` | | JPG photo |
+
+A file name is only a label that somebody wrote on the box. The first bytes tell you what is inside. If `invoice.pdf` starts with `MZ`, it is not an invoice.
+
+## Read the notes
+
+<Lab id="decode-the-note" />
+
+<Callout kind="careful" title="Decode, never run">
+
+When you find encoded text at work, decode it. Do not run it to see what happens. And be careful with online tools: whatever you paste into a website has left your company. The free tool CyberChef runs inside your own browser and can be saved for use offline.
+
+</Callout>
+
+## What to remember
+
+- Everything is numbers. Tables and agreements give them meaning.
+- Two hex digits are one byte.
+- Encoding is not encryption. If it has no key, it has no secret.
+- Trust the first bytes more than the file name.

@@ -1,0 +1,149 @@
+---
+title: Your first alert
+summary: Sit down at the watch floor and handle a real-style security alert. You need no background. Everything is explained as you go.
+minutes: 30
+objectives:
+  - Explain what an alert is, and what it is not
+  - Look at evidence and separate what matters from what does not
+  - Decide whether an alert is real, and choose a sensible first action
+  - Write a short note that another person could act on
+scene: alert-path
+lab: first-alert
+secplus: ["2.indicators", "4.monitoring", "4.incident"]
+quiz:
+  - q: "An alert appears in your queue. What does it tell you for certain?"
+    right: "That a rule matched something | An alert means a pattern was found. Whether it is an attack is for you to find out."
+    wrong:
+      - "That an attack is happening | It might be. Many alerts turn out to be harmless, so you check the evidence first."
+      - "That a computer is broken | Alerts from security tools are about suspicious activity, not faults."
+      - "That the user did something wrong | In the lab, Amara was the victim. Never start by blaming the person."
+  - q: "The rule in the lab matched because one account signed in from two far-apart places. Which harmless thing could also match it?"
+    right: "A person who uses a VPN that comes out in another country | Yes. A VPN can make one person appear to be far away, so this rule often has false positives."
+    wrong:
+      - "A person who types their password wrong | That gives a failed sign-in, but it does not create a second place."
+      - "A laptop with old software | Old software is a risk, but it has nothing to do with where someone signs in."
+  - q: "Which evidence was the strongest sign that the sign-in was not Amara?"
+    right: "Amara said she was at her desk and had not signed in anywhere else | A direct answer from the person settles it. Always make sure you really are talking to them, for example by phone or face to face."
+    wrong:
+      - "Her laptop was up to date | True, but it says nothing about who used the account."
+      - "She works in accounts payable | That explains why she was a target. It does not prove what happened."
+      - "The alert was marked Medium | The level is set by the rule before anyone has looked. It is not evidence."
+  - q: "Why was it not enough to change the password?"
+    right: "A session that is already open can stay open after the password changes | Right. That is why you end the sessions as well."
+    wrong:
+      - "Passwords cannot be changed during an attack | They can, and they should be. It is just not enough alone."
+      - "The attacker would see the new password | The attacker does not see it. The problem is the door that is already open."
+  - q: "What makes a good note for the next shift?"
+    right: "Who, when, how you know, and what you did | With those four things, someone who was not there can carry on at once."
+    wrong:
+      - "Only the alert number | The next person would have to repeat all of your work."
+      - "Everything you looked at, in full | Too long to read in a hurry. Keep what matters and link to the rest."
+      - "Your opinion of the user | Notes are records. Keep them factual and kind."
+interview:
+  q: "You see an alert that one user signed in from two countries within an hour. Walk me through what you do."
+  a: "First I look at what the alert is based on: the two sign-ins, the addresses, the devices, and whether there were failed attempts before. Then I look for a harmless reason, such as a company VPN or travel, and I contact the user by phone, not by email, because the mailbox may be controlled by someone else. I also check what the second session did. If it is not the user, I end all sessions, reset the password, and tell the incident lead. I write down what I saw, when, and what I did, so the next person can continue."
+  points:
+    - "You look for a harmless explanation and an attack at the same time"
+    - "You contact the user in a way the attacker cannot see"
+    - "You check what happened after the sign-in, not only the sign-in"
+    - "You contain first, and you write it down"
+cards:
+  - "What is an alert? | A message that a rule matched something. It is a question for a person to answer, not proof of an attack."
+  - "What is triage? | Quickly deciding which alerts are real, which matter most, and what happens next."
+  - "What is a false positive? | An alert about something harmless."
+  - "What is a true positive? | An alert about something that really is an attack."
+  - "An attacker is signed in to an account. Which two things do you do to the account? | End every session, and reset the password."
+  - "Name the four things a good note contains. | Who was affected, when, how you know, and what you did."
+checked: 2026-12-26
+sources:
+  - "MITRE ATT&CK: Valid Accounts | https://attack.mitre.org/techniques/T1078/"
+  - "MITRE ATT&CK: Hide Artifacts, Email Hiding Rules | https://attack.mitre.org/techniques/T1564/008/"
+---
+
+<Moment>
+
+It is 09:12 on your first morning at **Lanternfish Logistics**, a shipping company with 140 people. Priya, who leads security, points at a screen. “One alert came in before nine. Have a look. I am right here.”
+
+</Moment>
+
+You do not know much yet, and that is fine. You can already do the most important part of this job, which is to look carefully and think clearly. This lesson shows you how.
+
+## What an alert is
+
+Every system in a company keeps a diary called a <Term id="log">log</Term>. When someone signs in, opens a file, or visits a website, a line is added. A company of this size writes millions of lines a day, so nobody can read them all.
+
+Instead, all the logs are sent to one place, a <Term id="siem">SIEM</Term>, where rules watch for patterns. When a rule matches, you get an <Term id="alert">alert</Term>.
+
+<Scene id="alert-path" />
+
+Think of a smoke alarm. It cannot tell burning toast from a burning house. It only knows there is smoke. Someone has to go and look. In a <Term id="soc">SOC</Term>, that someone is you.
+
+So an alert is never the answer. It is a question: **is this what it looks like?**
+
+There are two main answers:
+
+| Answer | Meaning | Smoke alarm |
+|---|---|---|
+| <Term id="true-positive">True positive</Term> | It really is an attack | There is a fire |
+| <Term id="false-positive">False positive</Term> | It is something harmless | There is toast |
+
+<Predict ask="Most alerts in a normal week: are they fires, or toast?">
+
+Mostly toast. Rules are set to be careful, so they warn too often instead of too rarely. That is why the skill is not panic. It is checking quickly, calmly, and in the same way each time.
+
+</Predict>
+
+## Four steps for every alert
+
+Good analysts use the same four steps for a small alert and for a huge one. The word for this is <Term id="triage">triage</Term>, borrowed from hospitals, where a nurse decides who needs a doctor first.
+
+1. **Look.** What happened, exactly? Read the log lines, not only the title of the alert.
+2. **Decide.** Which explanation fits all of the evidence? Look for a harmless one as hard as you look for a bad one.
+3. **Act.** If it is real, what is the smallest action that stops the harm?
+4. **Write.** Could a tired colleague continue from your note at 3 in the morning?
+
+Here is a small example before you try your own. An alert says a warehouse computer sent ten times more data than usual last night.
+
+- **Look:** the data went to the company's own backup server, starting at 01:00.
+- **Decide:** the backup was moved to this computer yesterday. That explains the amount, the time, and the destination. It is a false positive.
+- **Act:** nothing to stop. Ask for the rule to expect this backup.
+- **Write:** “LF-WH-003 sent 40 GB to the backup server at 01:00. This is the new nightly backup, confirmed by Tomasz. Closed as harmless. Please add it to the rule.”
+
+Notice that one harmless detail was not enough. The amount, the time, *and* the destination all had to fit.
+
+## Now your alert
+
+The account belongs to Amara, who pays the company's invoices. Open the evidence, and take your time. Nothing here can break.
+
+<Lab id="first-alert" />
+
+<Callout kind="job">
+
+This kind of attack has a dull name, business email compromise, and it costs companies a great deal of money. Criminals get into the mailbox of someone who handles payments, wait for a real invoice, and change the bank details. The hidden inbox rule is one of the clearest signs, because hardly anyone makes a rule that hides mail from their own bank.
+
+</Callout>
+
+## Check the machine's work too
+
+Many teams now let an AI tool write a first summary of an alert. It saves time, and it is sometimes wrong in a very confident voice. Your name goes on the result, so you check it.
+
+<CheckTheAI
+  asked="Summarise alert LF-2027-0114-03."
+  claims={[
+    { text: 'At 08:47 the account a.okafor signed in from 198.51.100.23 on an unknown device.', why: 'This matches the sign-in log exactly.' },
+    { text: 'There were three failed attempts from the same address before the successful one.', why: 'The log shows wrong passwords at 08:44:52, 08:45:09, and 08:45:31.' },
+    { text: 'The attacker sent a fake invoice to a supplier at 08:53.', wrong: true, why: 'At 08:53 the visitor created an inbox rule. No log shows any email being sent. The AI filled in the ending it expected.' },
+    { text: 'The user confirmed that they did not sign in from another place.', why: 'Amara said so in the chat.' },
+  ]}
+/>
+
+That mistake is typical. The sentence is believable, and it even fits the crime, but there is no log line behind it. A useful habit: for each claim, ask **“which line shows this?”**
+
+## What to remember
+
+- An alert is a question. You supply the answer.
+- Look, decide, act, write. Every time.
+- Look for the harmless explanation as well as the bad one.
+- Every claim needs evidence, whoever or whatever wrote it.
+
+You handled an incident today. In the next lesson you meet the people who would have helped you.

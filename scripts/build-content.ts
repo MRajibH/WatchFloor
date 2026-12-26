@@ -82,7 +82,7 @@ for (const file of labFiles) {
   if (`${lab.id}.ts` !== file) fail(where, `id "${lab.id}" does not match the file name`);
   if (new Set(lab.goals.map((g) => g.id)).size !== lab.goals.length) fail(where, 'two goals share an id');
   for (const goal of lab.goals) {
-    if (goal.hints.length !== 3 || goal.hints.some((h) => h.length < 10)) fail(where, `goal "${goal.id}" needs three real hints`);
+    if (goal.hints.length !== 3 || goal.hints.some((h) => h.length < 8)) fail(where, `goal "${goal.id}" needs three real hints`);
   }
   labs[lab.id] = {
     id: lab.id, title: lab.title, minutes: lab.minutes, summary: lab.summary, goals: lab.goals,

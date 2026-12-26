@@ -1,0 +1,129 @@
+---
+title: Virtual machines and containers
+summary: Two ways to put a computer inside a computer. Learn how strong each wall is, and which one to choose for risky work.
+minutes: 35
+objectives:
+  - Explain what a virtual machine is
+  - Explain how a container is different
+  - Choose the right one for a task
+  - Say why snapshots are useful for security work
+scene: vm-vs-container
+lab: vm-or-container
+secplus: ["3.models"]
+quiz:
+  - q: "What does every virtual machine have that a container does not?"
+    right: "Its own kernel | Containers share the kernel of the host. That is the most important difference."
+    wrong:
+      - "Its own app | Both can hold an app."
+      - "A name | Both can have names."
+      - "Access to the internet | Both can have it, or not."
+  - q: "You must open a file that is probably malware. Where?"
+    right: "In an isolated virtual machine, with a snapshot to go back to | The wall is thicker, and you can throw the result away."
+    wrong:
+      - "In a container on your work laptop | It shares the kernel with your laptop."
+      - "On an old computer in the office network | It could reach everything on that network."
+  - q: "What is a hypervisor?"
+    right: "The program that runs virtual machines and keeps them apart | VirtualBox, VMware, and Hyper-V are examples."
+    wrong:
+      - "A very strong administrator | It is software, not a person."
+      - "Another word for antivirus | Antivirus looks for harmful files."
+  - q: "What is a snapshot?"
+    right: "A saved state that you can return to | It makes experiments safe, because you can always go back."
+    wrong:
+      - "A photo of the screen | That is a screenshot."
+      - "A full replacement for backups | A snapshot usually sits on the same disk. If the disk fails, both are gone."
+  - q: "Why do cloud providers often run containers inside virtual machines?"
+    right: "To get quick, light containers behind a stronger wall | Customers are separated by the virtual machine, not only by the container."
+    wrong:
+      - "Containers cannot run by themselves | They can run directly on a normal server."
+      - "It is cheaper to have more operating systems | It costs a little more. The gain is separation."
+interview:
+  q: "What is the difference between a virtual machine and a container, from a security point of view?"
+  a: "A virtual machine has its own operating system and kernel, and a hypervisor separates it from the host. A container shares the host's kernel and is separated by features of that kernel. So a kernel flaw or a careless setting, such as running a container as privileged, can lead from a container to the host, while leaving a virtual machine normally needs a rarer hypervisor flaw. I would use a virtual machine for untrusted code, and containers for my own applications, with limited rights."
+  points:
+    - "You name the shared kernel as the key difference"
+    - "You mention risky settings, not only flaws"
+    - "You choose by the task, not by fashion"
+cards:
+  - "What is a virtual machine? | A complete computer made of software, with its own operating system."
+  - "What is a container? | A package with one app and its files, which shares the kernel of the host."
+  - "Which has the stronger wall, a virtual machine or a container? | A virtual machine, because it has its own kernel."
+  - "What is a hypervisor? | The program that runs virtual machines and keeps them apart."
+  - "Is a snapshot a backup? | No. It usually lives on the same disk. It is a quick way back."
+checked: 2026-12-26
+sources:
+  - "NIST SP 800-190: Application Container Security Guide | https://csrc.nist.gov/pubs/sp/800/190/final"
+  - "MITRE ATT&CK: Escape to Host | https://attack.mitre.org/techniques/T1611/"
+  - "Docker documentation: Security | https://docs.docker.com/engine/security/"
+---
+
+<Moment>
+
+“I need to open this attachment,” you tell Priya. She holds up a hand. “Good instinct to ask. Not on that laptop. Let me show you the glass box.”
+
+</Moment>
+
+Security people touch dangerous things on purpose: strange files, old systems, attack tools. They need a place where something can go wrong without anyone getting hurt. Chemists have a fume cupboard. We have virtual machines.
+
+## Two kinds of box
+
+<Scene id="vm-vs-container" />
+
+| | <Term id="virtual-machine">Virtual machine</Term> | <Term id="container">Container</Term> |
+|---|---|---|
+| Contains | A full operating system | One app and its files |
+| Kernel | Its own | Shared with the host |
+| Starts in | Around a minute | About a second |
+| Memory | Gigabytes | Megabytes |
+| The wall | Thick | Thinner |
+
+Here is a way to remember it. A virtual machine is a **separate house** with its own foundations. A container is a **flat in an apartment block**: private, quick to move into, and everyone depends on the same building.
+
+<Predict ask="If a flat is on fire, why does the neighbour worry more than someone in the next house?">
+
+They share the structure. Containers share the kernel. If an attacker breaks the kernel, every container on that machine is affected, and so is the host itself.
+
+</Predict>
+
+## Why security people love snapshots
+
+Before an experiment you save a <Term id="snapshot">snapshot</Term>. Then you open the strange file, watch what it does, write it down, and go back to the clean state. The damage never happened.
+
+But be careful with two points:
+
+- **A snapshot is not a <Term id="backup">backup</Term>.** It usually sits on the same disk. If the disk dies, you lose both.
+- **A virtual machine is not magic.** Shared folders, a shared clipboard, and a normal network connection are all doors in the wall. For risky work, close them.
+
+## Four careless container settings
+
+Most container break-outs do not need a brilliant new flaw. They need one of these:
+
+| Setting | Why it is a problem |
+|---|---|
+| Running as `privileged` | Removes most of the wall. The container can do almost anything the host can |
+| Mounting the host's disk inside | Whoever controls the container can change files on the host |
+| Giving it the Docker control socket | The container can order the host to start new containers, with any rights |
+| Running the app as `root` | If the app is broken into, the attacker starts with the most powerful account |
+
+Look for them in any setup you are asked to review. This start command has two of the four:
+
+```bash
+docker run --privileged -v /:/host my-app
+```
+
+Can you name them? `--privileged` is the first. `-v /:/host` is the second: it puts the whole disk of the host inside the container.
+
+## Where you will meet them
+
+Almost everything in the <Term id="cloud">cloud</Term> is one of these two. When a company “has forty servers in the cloud”, it rents forty virtual machines. When a developer says “it runs in Docker”, it is a container. An attacker who gets into one always asks: *what else can I reach from here?* So the defender should ask it first.
+
+## Choose
+
+<Lab id="vm-or-container" />
+
+## What to remember
+
+- A virtual machine has its own kernel. A container shares one.
+- Untrusted things go into an isolated virtual machine.
+- Snapshot before you experiment, and keep real backups as well.
+- Every convenience between box and host is a door.

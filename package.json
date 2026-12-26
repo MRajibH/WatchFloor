@@ -16,7 +16,7 @@
     "build": "next build && node scripts/postbuild.ts",
     "serve": "node scripts/serve.ts",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint .",
+    "lint": "eslint --cache .",
     "test": "vitest run",
     "test:e2e": "playwright test",
     "check": "npm run content && node scripts/check-all.ts"

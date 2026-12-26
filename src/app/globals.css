@@ -179,11 +179,12 @@
   .lesson-body > h2 { margin-top: 2.4em; font-size: 1.6rem; scroll-margin-top: 5.5rem; }
   .lesson-body > h3 { margin-top: 1.9em; font-size: 1.2rem; }
   .lesson-body > h2 + *, .lesson-body > h3 + * { margin-top: 0.7em; }
-  .lesson-body :is(ul, ol) { padding-left: 1.4em; }
-  .lesson-body ul { list-style: disc; }
-  .lesson-body ol { list-style: decimal; }
-  .lesson-body li + li { margin-top: 0.4em; }
-  .lesson-body li::marker { color: var(--text-3); }
+  /* Only lists written in the lesson itself. Labs and quizzes style their own. */
+  .lesson-body > :is(ul, ol), .lesson-body > :is(ul, ol) :is(ul, ol), .callout > :is(ul, ol) { padding-left: 1.4em; }
+  .lesson-body > ul, .lesson-body > :is(ul, ol) ul, .callout > ul { list-style: disc; }
+  .lesson-body > ol, .callout > ol { list-style: decimal; }
+  :is(.lesson-body, .callout) > :is(ul, ol) > li + li { margin-top: 0.4em; }
+  :is(.lesson-body, .callout) > :is(ul, ol) > li::marker { color: var(--text-3); }
   .lesson-body strong { font-weight: 600; }
   .lesson-body a:not([class]) { @apply text-signal underline decoration-1 underline-offset-4; }
   .lesson-body :not(pre) > code, .inline-code {
@@ -221,4 +222,13 @@
     --text: black; --text-2: #222; --text-3: #444; --signal: #7a4a00; --signal-soft: white;
   }
   .no-print { display: none !important; }
+}
+
+/* The step control in the scene player: a track that fills as you go. */
+@layer components {
+  .scrub { appearance: none; height: 1.5rem; background: transparent; cursor: pointer; }
+  .scrub::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--signal) var(--at), var(--ink-3) var(--at)); }
+  .scrub::-moz-range-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--signal) var(--at), var(--ink-3) var(--at)); }
+  .scrub::-webkit-slider-thumb { appearance: none; width: 16px; height: 16px; margin-top: -6px; border-radius: 50%; background: var(--signal-fill); border: 2px solid var(--ink-1); }
+  .scrub::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: var(--signal-fill); border: 2px solid var(--ink-1); }
 }

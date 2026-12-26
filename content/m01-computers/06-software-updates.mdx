@@ -1,0 +1,132 @@
+---
+title: How software is built and updated
+summary: Every program comes from a chain of people and machines. Learn how to check what you install, and why updates are a security job.
+minutes: 45
+objectives:
+  - Describe the path from source code to your computer
+  - Check a download with a hash
+  - Explain what a signature proves, and what it does not
+  - Say why quick updates matter
+scene: software-supply
+lab: check-the-download
+secplus: ["2.vectors", "4.assets"]
+quiz:
+  - q: "You change one letter in a file. What happens to its SHA-256 hash?"
+    right: "It becomes completely different | Even the smallest change gives a new fingerprint."
+    wrong:
+      - "One character of the hash changes | A good hash changes everywhere."
+      - "Nothing | Then a hash would be useless for checking."
+  - q: "What does a valid signature on an installer prove?"
+    right: "Who signed it, and that it has not changed since | It says nothing about whether the program is good."
+    wrong:
+      - "That the program has no flaws | Signed software has flaws all the time."
+      - "That it is free of malware | If the maker was hacked, malware can be signed too."
+  - q: "Where should you get the published hash of a download?"
+    right: "From the maker's own website, reached separately from the download | If both come from one place, an attacker can change both."
+    wrong:
+      - "From the same mirror as the file | That is one place to attack, not two."
+      - "From a comment under a video | You do not know who wrote it."
+      - "You calculate it from the file you downloaded | Then you only compare the file with itself."
+  - q: "What is a supply chain attack?"
+    right: "An attack through something you trust, such as a software part or a supplier | The bad part arrives inside something good."
+    wrong:
+      - "Stealing parcels from a lorry | Lanternfish worries about that too, but no."
+      - "Guessing the password of a supplier | That could be a first step, but it is not the meaning."
+  - q: "A patch for a serious flaw is published. Why is waiting risky?"
+    right: "Attackers study the patch to learn about the flaw, and then look for systems without it | The clock starts on the day it is published."
+    wrong:
+      - "Patches stop working after a month | They do not expire."
+      - "The computer runs slower without it | Speed is not the problem."
+interview:
+  q: "How do you make sure that software you install is what it claims to be?"
+  a: "I download it from the maker or from the company's own software portal. I check the signature, and where a hash is published I compare it, using the value from the maker's site and not from the mirror. Both prove that the file is unchanged, but not that the maker was not compromised. So I also want to know what the software is made of, install updates quickly, and watch how it behaves after installation."
+  points:
+    - "You check both signature and hash, and know the difference"
+    - "You know the limit: a signed file can still be harmful"
+    - "You think about what happens after installation"
+cards:
+  - "What is source code? | The text that developers write, before it is turned into a program."
+  - "What is a hash good for? | Checking that a file is exactly the one you expected."
+  - "What does a digital signature prove? | Who signed the file, and that it has not changed since."
+  - "What is a supply chain attack? | An attack that reaches you through something you trust, such as a software part or a supplier."
+  - "Which Linux command calculates a SHA-256 hash? | sha256sum"
+checked: 2026-12-26
+sources:
+  - "OWASP Top 10:2025, Software Supply Chain Failures | https://top10.owasp.org/2025/0x00_2025-Introduction"
+  - "MITRE ATT&CK: Supply Chain Compromise | https://attack.mitre.org/techniques/T1195/"
+  - "CISA: Known Exploited Vulnerabilities Catalog | https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+---
+
+<Moment>
+
+Tomasz needs new label software for the warehouse. The maker's website is slow, so he uses a mirror. “Same file,” he says. You ask: “How do we know?”
+
+</Moment>
+
+You would not eat a sandwich that you found on a bench. Software deserves the same care. It runs with your rights, and it can do everything that you can do.
+
+## A chain of hands
+
+<Scene id="software-supply" />
+
+Two checks appear in this story, and people often mix them up:
+
+| Check | Answers the question | Does not tell you |
+|---|---|---|
+| <Term id="hash">Hash</Term>, such as SHA-256 | Is this exactly the file that was published? | Who published it |
+| Signature | Who made it, and has it changed since? | Whether the maker was careless or hacked |
+
+Both are quick, and most systems check signatures by themselves. The warning “unknown publisher” on Windows is one such check asking for your attention.
+
+## Software made of software
+
+A modern app is mostly built from ready-made parts, called packages or libraries. One app can use hundreds of them, written by people the company has never met. It saves years of work. It also means that **a flaw or a trap in one small part ends up in thousands of products.**
+
+That is how supply chain attacks work, and they are growing. In the latest large study, <Fact id="dbir.supplier" /> of breaches involved a <Term id="third-party">third party</Term>. The current list of web application risks from OWASP puts software supply chain failures in third place.
+
+<Predict ask="A flaw is found in a popular package. What is the first question a company has to answer?">
+
+“Do we use it, and where?” Many companies cannot say. The answer is an inventory of software parts, called an SBOM, a *software bill of materials*. It works like the list of ingredients on food.
+
+</Predict>
+
+## Safer ways to install
+
+Searching the web for “free download” is the riskiest way to install anything. Criminals pay for adverts that lead to perfect copies of popular websites. From best to worst:
+
+1. **The company's own software portal.** Someone has already checked it.
+2. **An official store or package manager**, such as `apt` on Ubuntu or `winget` on Windows. It checks signatures for you, and it updates everything with one command.
+3. **The maker's own website**, typed by you, not reached through an advert.
+4. **Anywhere else.** Then check the hash, and ask yourself whether you really need it.
+
+```bash
+sudo apt update     # fetch the list of what is new
+sudo apt upgrade    # install it, checking every signature
+```
+
+Even stores are not perfect. Someone can publish a package whose name is one letter away from a famous one and wait for typing mistakes. So read the name twice before you press Enter.
+
+## Why updates are a security job
+
+When a maker fixes a flaw, two groups read the news. Defenders install the <Term id="patch">patch</Term>. Attackers compare the old and the new version to find out what was wrong, and then search the internet for everyone who has not updated yet.
+
+Remember the number from the last module: <Fact id="dbir.exploit" /> of breaches begin with an unfixed flaw. Updating is dull, and it prevents more break-ins than most clever tools.
+
+Companies cannot always update on the first day, because an update can break something important. So they decide **what first**: flaws that are being used in real attacks, on systems that face the internet. In module 6 you will do this with a real list.
+
+## Check it
+
+<Lab id="check-the-download" />
+
+<Callout kind="tip">
+
+You can do this at home. On Linux and macOS use `sha256sum` or `shasum -a 256`. On Windows, open PowerShell and type `Get-FileHash` with the name of the file.
+
+</Callout>
+
+## What to remember
+
+- A hash says *unchanged*. A signature says *who, and unchanged*. Neither says *safe*.
+- Get the published hash from the maker, not from the place you got the file.
+- Know which parts your software is made of.
+- Install security updates quickly, and start with what faces the internet.

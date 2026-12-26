@@ -19,8 +19,8 @@ const kinds: Record<string, { icon: IconName; label: string; tone: string }> = {
 export function Callout({ kind, title, children }: { kind: keyof typeof kinds; title?: string; children: ReactNode }) {
   const k = kinds[kind]!;
   return (
-    <aside className="panel max-w-[68ch] px-5 py-4 [&>p+p]:mt-3">
-      <p className={`mb-1.5 flex items-center gap-2 font-semibold ${k.tone}`}><Icon name={k.icon} size={18} />{title ?? k.label}</p>
+    <aside className="callout panel max-w-[68ch] px-5 py-4 [&>*+*]:mt-3">
+      <p className={`flex items-center gap-2 font-semibold ${k.tone}`}><Icon name={k.icon} size={18} />{title ?? k.label}</p>
       {children}
     </aside>
   );

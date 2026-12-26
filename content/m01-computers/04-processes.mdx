@@ -1,0 +1,135 @@
+---
+title: Processes, memory, and services
+summary: Everything a computer does is done by a process. Learn to read the list, and to spot the one that does not belong.
+minutes: 50
+objectives:
+  - Explain what a process is, and what its parent is
+  - Read a process list and find the unusual line
+  - Name four questions to ask about any process
+  - Record evidence before you stop something
+scene: process-tree
+lab: find-the-odd-process
+secplus: ["2.indicators", "4.hardening"]
+quiz:
+  - q: "What is the difference between a program and a process?"
+    right: "A program is stored on the disk. A process is that program while it runs | Yes. One program can run as several processes at once."
+    wrong:
+      - "There is no difference | A recipe and a meal being cooked are not the same."
+      - "A process is always harmful | Your computer runs hundreds of good ones right now."
+  - q: "Word starts PowerShell on an accountant's laptop. Why is that interesting?"
+    right: "A document normally has no reason to start an administration tool | The programs are both normal. The combination is not."
+    wrong:
+      - "PowerShell is malware | It is a normal part of Windows."
+      - "Word is out of date | You cannot see that from this."
+      - "It proves the accountant did something wrong | They probably only opened a file."
+  - q: "Which place is the most suspicious for a system service to run from?"
+    right: "A temporary folder | Real system programs live in protected system folders. Anyone can write to a temporary one."
+    wrong:
+      - "C:\\Windows\\System32 | This is the normal home of Windows system programs."
+      - "/usr/sbin on Linux | This is a normal place for system services."
+  - q: "You found a harmful process. Why record its hash before you stop it?"
+    right: "So that you can search for the same file on other computers | And because the file may delete itself when the process ends."
+    wrong:
+      - "The hash makes the process stop | It only describes the file."
+      - "It repairs the damage | It repairs nothing."
+  - q: "What is a service?"
+    right: "A program that runs in the background, often from the start | Right. Attackers like services too, because they come back after a restart."
+    wrong:
+      - "A program with a window that you can see | Services normally have no window."
+      - "A website | Websites are delivered by services, but that is not the meaning here."
+interview:
+  q: "How would you decide whether a process is suspicious?"
+  a: "I ask four questions. Who started it, meaning the parent process and the user? Where does it run from? What is it called, and does the name imitate something else? And what does it do, such as using the network or a lot of processor time? One odd answer is a reason to look closer, and several together are a strong sign. I compare with what is normal on similar computers, and I record the path, the hash, and the connections before I stop anything."
+  points:
+    - "You use the parent process, not only the name"
+    - "You compare with normal behaviour"
+    - "You collect evidence before you stop it"
+cards:
+  - "What is a process? | A program that is running right now."
+  - "What is a PID? | The number the operating system gives each process."
+  - "What is a parent process? | The process that started this one."
+  - "Four questions for any process? | Who started it? Where does it run from? What is it called? What does it do?"
+  - "Why is a strange parent a better clue than a strange name? | Anyone can choose a name. The parent is recorded by the system."
+  - "Which Linux command lists all processes? | ps aux"
+checked: 2026-12-26
+sources:
+  - "MITRE ATT&CK: Masquerading | https://attack.mitre.org/techniques/T1036/"
+  - "MITRE ATT&CK: Resource Hijacking | https://attack.mitre.org/techniques/T1496/"
+  - "Linux manual: ps | https://man7.org/linux/man-pages/man1/ps.1.html"
+---
+
+<Moment>
+
+“The computer by gate 3 sounds like a hairdryer,” Daniel reports. Nobody is using it. A computer that works hard when nobody is there is working for somebody else.
+
+</Moment>
+
+Malware has to run to do harm, and everything that runs is a <Term id="process">process</Term>. So the process list is one of the first places an analyst looks. It is long, and most of it is boring. The skill is to see what does not belong.
+
+## A recipe and a meal
+
+A program is a recipe on a shelf. A process is somebody cooking it right now. You can cook the same recipe three times at once, and that gives you three processes from one program.
+
+Each process has:
+
+- a number, the <Term id="pid">PID</Term>
+- a **parent**, the process that started it
+- an **account** it runs as, which decides what it may do
+- its own area of <Term id="ram">memory</Term>, which others cannot normally read
+- a **path**: where on the disk its program lives
+
+## Families
+
+<Scene id="process-tree" />
+
+On Windows you can see this with Task Manager, and much better with a free Microsoft tool called Process Explorer. On Linux you use `ps`. In a company, <Term id="edr">EDR</Term> software records the families of every process on every computer, so you can go back in time.
+
+## Four questions
+
+Ask these about anything you do not recognise:
+
+| Question | Normal | Look closer |
+|---|---|---|
+| Who started it? | The desktop started a browser | A document started a command tool |
+| Where does it run from? | A system folder, or an installed program | A temporary or a hidden folder |
+| What is it called? | `svchost.exe` | `svch0st.exe`, with a zero |
+| What does it do? | Little, or what you expect | Full processor load, or calls to an unknown address |
+
+One odd answer is common and often harmless. Two or three together deserve an <Term id="alert">alert</Term>.
+
+<Predict ask="Is a process that you have never heard of probably malware?">
+
+No. A normal Windows computer runs more than a hundred processes, and nobody knows them all. Unknown to *you* is not the same as unusual. Compare with another computer that does the same work. That comparison is called a **baseline**, and it is one of the most useful ideas in this course.
+
+</Predict>
+
+## Services
+
+A <Term id="service">service</Term> is a process that runs in the background, usually from the moment the computer starts. Updates, printing, and antivirus are services. Attackers like them too: a service comes back after every restart and often has great power. So a *new* service that nobody planned is always worth a look.
+
+## Find it yourself
+
+<Lab id="find-the-odd-process" />
+
+<Callout kind="job" title="Record first, stop second">
+
+When you find something bad, your finger wants to stop it at once. Take one minute first: note the path, the user, the start time, and the hash. If data is being stolen or files are being locked right now, do it the other way round, and stop the harm first.
+
+</Callout>
+
+<CheckTheAI
+  asked="Explain what the process /tmp/.cache/kworkerd is."
+  claims={[
+    { text: 'The program runs from a hidden folder inside /tmp.', why: 'The path shows it: /tmp/.cache starts with a dot.' },
+    { text: 'kworkerd is a standard Linux kernel process, so it can be ignored.', wrong: true, why: 'Real kernel workers are called kworker, appear in square brackets, run as root, and have no path. The AI recognised a familiar name and stopped there.' },
+    { text: 'It uses about 97% of the processor.', why: 'The %CPU column shows 97.4.' },
+    { text: 'It started at 02:14, when nobody was at work.', why: 'The START column shows 02:14.' },
+  ]}
+/>
+
+## What to remember
+
+- Everything that runs is a process, and every process has a parent.
+- Who started it, where from, what name, doing what.
+- Unusual means different from the baseline, not unknown to you.
+- Record, then stop. Unless harm is happening now.

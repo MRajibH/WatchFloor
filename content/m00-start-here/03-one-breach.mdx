@@ -1,0 +1,132 @@
+---
+title: One breach, start to finish
+summary: Follow a complete attack on Lanternfish, step by step, and find every point where it could have been stopped.
+minutes: 35
+objectives:
+  - Tell the story of a typical attack in the right order
+  - Explain why the loud part comes last
+  - Name one defence that would break each stage
+  - Use the words phishing, lateral movement, and exfiltration correctly
+scene: breach-story
+lab: order-the-breach
+secplus: ["2.vectors", "2.actors", "2.indicators"]
+quiz:
+  - q: "When did people at Lanternfish first notice the attack in the scene?"
+    right: "When the files were locked, days after the attackers got in | That is common. The earlier steps look like normal work unless someone is watching."
+    wrong:
+      - "When the text message arrived | The message looked like an ordinary request from IT."
+      - "When the attackers read the website | Reading a public page leaves almost no trace."
+  - q: "What is lateral movement?"
+    right: "Moving from one computer to another inside the network | Yes. The first computer is rarely the one the attackers want."
+    wrong:
+      - "Copying data out of the company | That is exfiltration."
+      - "Sending the same message to many people | That is a phishing campaign."
+      - "Changing jobs within the security team | A good plan, but not what the word means here."
+  - q: "Why do attackers usually steal data before they lock it?"
+    right: "Locking is loud, and stolen data gives them a second threat | After the lock, everyone is looking. And they can threaten to publish the data as well."
+    wrong:
+      - "Locked files are smaller and faster to copy | They are not smaller, and the thief wants to read them."
+      - "The law requires it | There is no such rule."
+  - q: "The attackers signed in with Farhan's real password. What would have stopped that step?"
+    right: "A passkey, because it does not work on a fake page | Right. A passkey belongs to the real address, so there is nothing to steal on a copy."
+    wrong:
+      - "A longer password | A longer password can still be typed into a fake page."
+      - "Up to date antivirus | No harmful program was used at this step."
+      - "A faster internet connection | Speed does not change who can sign in."
+  - q: "How should you talk to someone who clicked on a phishing message?"
+    right: "Thank them for reporting it, and ask what they saw | People report quickly when it is safe to do so. Fast reports are worth more than blame."
+    wrong:
+      - "Tell the whole company who it was | Next time, nobody will report anything."
+      - "Say nothing and block their account for a week | You lose the best witness, and they cannot work."
+interview:
+  q: "Describe a typical ransomware attack. Where would you try to detect it?"
+  a: "It usually starts with a stolen password or an unpatched system. The attackers then make sure they can come back, look around, and move to more valuable machines, often with an administrator account. They copy data out and only at the end encrypt files and delete backups. I would try to detect it before that last step: a sign-in from a new device, a new program that calls home regularly, an administrator account used from an ordinary workstation, or a large upload at night. Each of those is much cheaper to deal with than locked files."
+  points:
+    - "You put the stages in the right order"
+    - "You mention that data is often stolen before it is locked"
+    - "You name detections for the quiet stages, not only the loud one"
+cards:
+  - "What is phishing? | A fake message that tries to make you click, sign in, pay, or share something."
+  - "What is lateral movement? | Moving from one computer to another inside a network after the first break-in."
+  - "What is exfiltration? | Copying data out of a company without permission."
+  - "What is ransomware? | Malware that locks files, often after stealing them, and demands money."
+  - "Why is the locking step the worst time to discover an attack? | It is the last step. Everything valuable has already been reached."
+  - "Why use a passkey against phishing? | It only works on the real site, so a fake page gets nothing."
+checked: 2026-12-26
+sources:
+  - "Verizon: 2026 Data Breach Investigations Report, news release | https://www.verizon.com/about/news/breach-industry-wide-dbir-finds"
+  - "CISA: Stop Ransomware Guide | https://www.cisa.gov/stopransomware/ransomware-guide"
+  - "MITRE ATT&CK: Enterprise tactics | https://attack.mitre.org/tactics/enterprise/"
+---
+
+<Moment>
+
+Priya opens an old folder. “This happened to a company like ours. I changed the names. Read it as if it were happening here.”
+
+</Moment>
+
+News stories about attacks start at the end: the locked screens, the closed shops. The interesting part is everything before that. Attackers needed days, and at each step they could have been caught.
+
+## Nine steps
+
+Go through this one slowly. At each step, ask yourself what a person could have noticed.
+
+<Scene id="breach-story" />
+
+## The same story in professional words
+
+You do not need to learn these by heart today. You will meet each word again many times.
+
+| In the story | Professional word | What might show in the logs |
+|---|---|---|
+| Reading the website and job posts | Reconnaissance | Almost nothing |
+| The fake text message | <Term id="phishing">Phishing</Term>, for initial access | A report from the person who received it |
+| Signing in as Farhan | Use of a valid account | A new device or an unusual place |
+| The program that calls home | Persistence, and <Term id="c2">command and control</Term> | Small, regular traffic to one address |
+| Reaching the file server | <Term id="lateral-movement">Lateral movement</Term> | An administrator account used from an ordinary workstation |
+| Copying files out at night | <Term id="exfiltration">Exfiltration</Term> | A lot of data leaving at an odd time |
+| Locking everything | Impact, here by <Term id="ransomware">ransomware</Term> | Thousands of files changed in minutes |
+
+These words come from <Term id="attack">MITRE ATT&CK</Term>, a free catalogue of attacker behaviour that defenders all over the world share.
+
+<Predict ask="Which row is the cheapest place to stop the attack?">
+
+The earlier, the cheaper. A reported text message costs ten minutes: reset one password and warn everyone. Locked servers can cost weeks. That is why a colleague who says “I think I clicked on something” is a gift.
+
+</Predict>
+
+## How attackers get in today
+
+Attacks do not always begin with a message. In the latest large study of breaches, <Fact id="dbir.exploit" /> began with a flaw in software that had not been fixed yet. For the first time, that was the most common way in, ahead of stolen passwords.
+
+Two more numbers from the same study are useful to know:
+
+- <Fact id="dbir.supplier" /> of breaches involved a third party, such as a supplier or a software maker.
+- Tricks sent by phone and text message succeeded <Fact id="dbir.mobile" /> more often than email phishing.
+
+So there are three doors to watch: **software that needs a <Term id="patch">patch</Term>, people who are being tricked, and other companies you depend on.**
+
+<Callout kind="careful" title="Farhan is not to blame">
+
+The message was built by professionals to fool a busy person. A company where one click causes disaster has a weak system, not a weak employee. Good defences expect that someone will click.
+
+</Callout>
+
+## Rebuild a different attack
+
+<Lab id="order-the-breach" />
+
+## Break the chain
+
+Attackers have to succeed at every step. Defenders only have to break one. That is good news, and it is the reason why companies use several modest defences instead of one perfect wall.
+
+1. **A passkey** would have made the fake page useless.
+2. **No passwords in scripts** would have kept the attackers on one workstation.
+3. **An alert on unusual night traffic** would have shown the theft on the first night.
+4. **One backup the network cannot reach** would have made the ransom demand far less frightening.
+
+## What to remember
+
+- The loud part is the last part. Look for the quiet parts.
+- Every step leaves some trace. Your job is to know where.
+- One broken link stops the chain.

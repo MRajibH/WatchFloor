@@ -1,0 +1,94 @@
+import { readdirSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import type { Lab } from '@content/labs/types.ts';
+import { decoders } from '@/lib/engines/encode.ts';
+import { runKql, sameResult } from '@/lib/engines/kql/run.ts';
+import { compileFilter } from '@/lib/engines/packets.ts';
+import { runLine } from '@/lib/engines/shell/run.ts';
+
+const files = readdirSync(new URL('../../content/labs/', import.meta.url)).filter((f) => f.endsWith('.ts') && f !== 'types.ts');
+const labs = await Promise.all(files.map(async (f) => ((await import(`../../content/labs/${f.slice(0, -3)}.ts`)) as { default: Lab }).default));
+
+/** Every lab must be solvable by a learner who follows its last hints. */
+describe.each(labs.map((l) => [l.id, l] as const))('%s', (_, lab) => {
+  if (lab.engine === 'sort') {
+    it('has one right place for every item, and a fair pass mark', () => {
+      if (lab.mode === 'groups') {
+        for (const item of lab.items) expect(lab.groups!.map((g) => g.id)).toContain(item.answer);
+        for (const g of lab.groups!) expect(lab.items.some((i) => i.answer === g.id), `nothing belongs to ${g.label}`).toBe(true);
+        expect(lab.goals).toHaveLength(2);
+      } else expect(lab.goals).toHaveLength(1);
+      expect(lab.passMark).toBeLessThanOrEqual(lab.items.length);
+      expect(lab.passMark / lab.items.length).toBeGreaterThan(0.7);
+    });
+  }
+  if (lab.engine === 'checklist') it('has steps for every goal', () => expect(lab.items.map((i) => i.goal)).toEqual(lab.goals.map((g) => g.id)));
+  if (lab.engine === 'alert') {
+    it('can be finished, and its example note passes its own checks', () => {
+      expect(lab.goals).toHaveLength(5);
+      expect(lab.evidence.filter((e) => e.matters).length).toBeGreaterThanOrEqual(lab.needed);
+      expect(lab.verdicts.filter((v) => v.correct)).toHaveLength(1);
+      expect(lab.actions.filter((v) => v.correct)).toHaveLength(1);
+      for (const c of lab.note.checks) { expect(c.test.test(lab.note.example), c.label).toBe(true); expect(c.test.test('asdf jkl'), c.label).toBe(false); }
+    });
+  }
+  if (lab.engine === 'encoder') {
+    it('decodes to its answer', () => {
+      expect(lab.puzzles.map((p) => p.goal)).toEqual(lab.goals.map((g) => g.id));
+      for (const p of lab.puzzles) expect(p.layers.reduce((text, l) => decoders[l](text), p.given)).toBe(p.answer);
+    });
+  }
+  if (lab.engine === 'subnet') it('has a round for every goal', () => expect(lab.rounds.map((r) => r.goal)).toEqual(lab.goals.map((g) => g.id)));
+  if (lab.engine === 'terminal') {
+    it('is solved by typing the command in each last hint', () => {
+      const world = lab.world();
+      const met = new Set<string>();
+      for (const goal of lab.goals) {
+        for (const [, line] of goal.hints[2].matchAll(/`([^`]+)`/g)) {
+          const run = runLine(line!, world);
+          for (const [id, check] of Object.entries(lab.checks)) if (check(run)) met.add(id);
+        }
+        if (lab.answers?.[goal.id]) met.add(goal.id);
+        expect(met.has(goal.id), `goal "${goal.id}" was not met by: ${goal.hints[2]}`).toBe(true);
+      }
+    });
+    it('starts with no goal already met', () => {
+      const world = lab.world();
+      const first = runLine('pwd', world);
+      for (const [id, check] of Object.entries(lab.checks)) expect(check(first), id).toBe(false);
+    });
+  }
+  if (lab.engine === 'packets') {
+    it('asks about packets that exist', () => {
+      const packets = lab.packets();
+      expect(packets.map((p) => p.no)).toEqual(packets.map((_, i) => i + 1));
+      expect(lab.tasks.map((t) => t.goal).sort()).toEqual(lab.goals.map((g) => g.id).sort());
+      for (const t of lab.tasks) {
+        if (t.kind === 'select') for (const n of t.accept) expect(packets[n - 1], `packet ${n}`).toBeDefined();
+        if (t.kind === 'filter') {
+          const filter = /`([^`]+)`/.exec(lab.goals.find((g) => g.id === t.goal)!.hints[2])![1]!;
+          expect(packets.filter(compileFilter(filter)).map((p) => p.no)).toEqual(t.shows);
+          expect(t.shows.length).toBeGreaterThan(0);
+        }
+        if (t.kind === 'answer') {
+          const said = lab.goals.find((g) => g.id === t.goal)!.hints[2];
+          const quoted = [...said.matchAll(/`([^`]+)`/g)].map((m) => m[1]!);
+          expect(quoted.some((q) => t.accept.test(q)), `last hint of "${t.goal}" should contain the answer`).toBe(true);
+        }
+      }
+    });
+  }
+  if (lab.engine === 'siem') {
+    it('has solutions that run, find something, and differ from the starting query', () => {
+      const data = lab.tables();
+      expect(lab.tasks.map((t) => t.goal)).toEqual(lab.goals.map((g) => g.id));
+      for (const t of lab.tasks) {
+        const solved = runKql(t.solution, data);
+        expect(solved.rows.length, t.goal).toBeGreaterThan(0);
+        let start = null;
+        try { start = runKql(t.starter, data); } catch { /* A half-written start is fine. */ }
+        if (start) expect(sameResult(start, solved, t.ordered), `${t.goal} is already solved`).toBe(false);
+      }
+    });
+  }
+});

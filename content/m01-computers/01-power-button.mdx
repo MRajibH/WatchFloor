@@ -1,0 +1,126 @@
+---
+title: From the power button to an app
+summary: Follow a computer from the moment you press the button until an app is running, and learn the few parts that matter for security.
+minutes: 40
+objectives:
+  - Explain what the processor, memory, and storage each do
+  - Put the steps of starting a computer in order
+  - Say why the place where malware starts makes a difference
+scene: boot-sequence
+lab: boot-order
+secplus: ["4.assets"]
+quiz:
+  - q: "You switch a computer off. What happens to the data in memory?"
+    right: "It is lost | Memory needs power. That is why responders copy it before they switch anything off."
+    wrong:
+      - "It moves to the disk by itself | Only things that were saved are on the disk. (Sleep and hibernation are special cases.)"
+      - "It stays there until the next start | That describes storage, not memory."
+  - q: "Which part carries out the instructions of a program?"
+    right: "The processor | Yes. It works through very small steps, extremely quickly."
+    wrong:
+      - "The disk | The disk keeps programs, but it cannot run them."
+      - "The screen | The screen only shows results."
+      - "The keyboard | It only sends what you type."
+  - q: "What does Secure Boot do?"
+    right: "It refuses to start a bootloader whose signature is not trusted | Right. It protects the very first steps, before any security software is running."
+    wrong:
+      - "It asks for your password earlier | The password comes much later."
+      - "It encrypts all of your files | That is disk encryption, which is a different protection."
+  - q: "Why is malware that starts before the operating system so hard to find?"
+    right: "It is already in control when the security software starts | It can hide from everything that starts after it."
+    wrong:
+      - "It is always very large | Size has nothing to do with it."
+      - "It only runs at night | It runs each time the computer starts."
+  - q: "A program is stored on the disk. Is it running?"
+    right: "No, not until it is copied into memory and the processor works on it | Exactly. A stored program does nothing by itself."
+    wrong:
+      - "Yes, all stored programs run a little | They are only data until they are started."
+      - "Only if it is a large program | Size makes no difference."
+interview:
+  q: "What happens between pressing the power button and seeing the sign-in screen?"
+  a: "The processor first runs the firmware on the main board, which checks the hardware and finds a bootloader on the disk. With Secure Boot, the signature of that bootloader is checked. The bootloader loads the kernel into memory, the kernel takes control of the hardware and starts the background services, and then the sign-in screen appears. For security, the order matters, because whatever starts earlier can hide from what starts later."
+  points:
+    - "The order: firmware, bootloader, kernel, services, sign-in"
+    - "You know what Secure Boot checks"
+    - "You connect the order to security"
+cards:
+  - "What does the processor (CPU) do? | It carries out instructions, one very small step at a time, billions of times a second."
+  - "What is memory (RAM)? | Fast, short-term storage for what is in use now. It empties when the power goes off."
+  - "What is storage? | The disk. It is slower, and it keeps data without power."
+  - "In what order does a computer start? | Firmware, bootloader, kernel, services, sign-in."
+  - "What does Secure Boot protect against? | A bootloader that has been changed or replaced."
+checked: 2026-12-26
+sources:
+  - "Microsoft Learn: Secure Boot | https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/oem-secure-boot"
+  - "UEFI Forum: Specifications | https://uefi.org/specifications"
+  - "MITRE ATT&CK: Pre-OS Boot | https://attack.mitre.org/techniques/T1542/"
+---
+
+<Moment>
+
+A laptop from the warehouse is on your desk. It behaves strangely, even right after a restart. Tomasz, the IT manager, asks: “Does the problem start with Windows, or *before* Windows?” You realise that you do not know what happens before Windows.
+
+</Moment>
+
+You use computers every day, so it is easy to think of them as magic boxes. You do not need every detail. You need a simple picture that is true, because every attack happens somewhere in it.
+
+## Three parts, one kitchen
+
+Imagine a kitchen.
+
+| In the kitchen | In the computer | What to remember |
+|---|---|---|
+| The cook, who does the work | <Term id="cpu">Processor (CPU)</Term> | Follows instructions exactly, without understanding them |
+| The worktop, where things are in use | <Term id="ram">Memory (RAM)</Term> | Fast, limited, and **empty after a power cut** |
+| The pantry, where things are kept | Storage, the disk | Slower, large, keeps things without power |
+
+To cook, you take food from the pantry, put it on the worktop, and work on it there. A computer does the same. A program sits on the disk until you start it. Then it is copied into memory, and the processor works through it.
+
+The cook has one more quality you should remember. **They follow any recipe on the worktop, including a bad one.** A processor cannot tell a photo editor from malware. Somebody else has to decide what may be put on the worktop.
+
+## From button to app
+
+<Scene id="boot-sequence" />
+
+<Predict ask="Security software starts at step 5. What could that mean for malware that starts at step 3?">
+
+The malware is already there when the guard arrives. It can decide what the guard gets to see. This kind of malware is rare, because the early steps are well protected, but it is the reason why those protections exist.
+
+</Predict>
+
+## Why the order matters
+
+When an investigator finds something bad on a computer, an early question is: *when does it start?*
+
+- **Before the operating system**, in the <Term id="bios">firmware</Term> or the <Term id="bootloader">bootloader</Term>. Rare, hard to see, and even a new installation may not remove it.
+- **With the system**, as a <Term id="service">service</Term> or a <Term id="driver">driver</Term>. Runs before anyone signs in, often with great power.
+- **When a person signs in.** The most common place, because it is the easiest.
+- **When a person opens something.** It ends when the program is closed, unless it arranges to come back.
+
+Making sure that you come back after a restart has a name: **persistence**. Remember it. You will hunt for it many times.
+
+### A worked example
+
+Back to the warehouse laptop. Tomasz starts it from a clean USB stick, so nothing from its own disk is running, and the strange behaviour is gone. What does that tell you?
+
+1. The hardware and firmware are probably fine, because they were used in both cases.
+2. The problem lives on the disk, somewhere from the bootloader onwards.
+3. The next step is to look at what starts automatically.
+
+You just narrowed down a problem without any special tool, only by knowing the order.
+
+## Your turn
+
+<Lab id="boot-order" />
+
+<Callout kind="job">
+
+Never switch off a suspicious computer in a hurry. The most useful evidence, such as running programs and open connections, exists only in memory. Cut it off from the network instead, and ask a responder.
+
+</Callout>
+
+## What to remember
+
+- Disk keeps, memory holds what is in use, the processor does the work.
+- Firmware, bootloader, kernel, services, sign-in, app.
+- Whatever starts earlier can hide from whatever starts later.

@@ -1,0 +1,124 @@
+---
+title: What an operating system does
+summary: The operating system is the referee between programs and the machine. See how it says yes and no, and open your first terminal.
+minutes: 45
+objectives:
+  - Explain the difference between user space and the kernel
+  - Describe what happens when a program opens a file
+  - Use a terminal to ask a computer who it is
+  - Say why a flaw in the kernel is so serious
+scene: kernel-user
+lab: meet-the-system
+secplus: ["4.hardening", "2.indicators"]
+quiz:
+  - q: "A text editor wants to open a file. Who reads it from the disk?"
+    right: "The kernel, after checking the permissions | Programs ask. The kernel decides and does the work."
+    wrong:
+      - "The editor itself | Normal programs cannot touch the disk directly."
+      - "The user | The user gave the order, but the kernel carries it out."
+      - "The web browser | It has nothing to do with this request."
+  - q: "What is a system call?"
+    right: "A request from a program to the kernel | For example, “open this file” or “send this data”."
+    wrong:
+      - "A phone call to the help desk | A useful call, but no."
+      - "An error message | An error can be the answer to a system call, but it is not the call."
+  - q: "Why do attackers love flaws in drivers?"
+    right: "A driver often runs inside the kernel, where nothing checks it | A flaw there can give control over the whole computer."
+    wrong:
+      - "Drivers are always out of date | Some are, but that is not the main reason."
+      - "Drivers hold the user's passwords | They do not."
+  - q: "You type `cat /etc/shadow` and see “Permission denied”. What happened?"
+    right: "The kernel checked your rights and refused | Exactly as it should. Only administrators may read password hashes."
+    wrong:
+      - "The file does not exist | Then the message would be “No such file or directory”."
+      - "The computer is broken | It is working correctly."
+  - q: "Which of these is an operating system?"
+    right: "Android | Yes, and so are Windows, Linux, macOS, and iOS."
+    wrong:
+      - "Microsoft Word | That is an application, which runs on an operating system."
+      - "Google | That is a company, and also a search service."
+      - "Wi-Fi | That is a way to connect."
+interview:
+  q: "What is the difference between user mode and kernel mode, and why does it matter for security?"
+  a: "Ordinary programs run in user mode and cannot touch hardware or other programs' memory directly. They ask the kernel through system calls, and the kernel checks whether the account is allowed. Code in kernel mode has no such limit, so a flaw in the kernel or in a driver can give full control and let an attacker hide from security tools. That is why kernel and driver updates matter, and why modern systems only load signed drivers."
+  points:
+    - "Programs ask, the kernel decides"
+    - "You mention system calls and permission checks"
+    - "You explain what an attacker gains in the kernel"
+cards:
+  - "What does an operating system do? | It shares the hardware between programs, and it decides who may do what."
+  - "What is the kernel? | The core of the operating system. Only it controls the hardware directly."
+  - "What is a system call? | A request from a program to the kernel, such as “open this file”."
+  - "What is user space? | The area where normal programs run, without direct access to the hardware."
+  - "Which Linux command shows your username? | whoami"
+  - "Which Linux command prints a file? | cat"
+checked: 2026-12-26
+sources:
+  - "Linux manual: intro to system calls | https://man7.org/linux/man-pages/man2/intro.2.html"
+  - "Microsoft Learn: User mode and kernel mode | https://learn.microsoft.com/en-us/windows-hardware/drivers/gettingstarted/user-mode-and-kernel-mode"
+---
+
+<Moment>
+
+“Why can a game crash without taking the whole computer down?” asks Daniel from the warehouse. It is a better question than he thinks, and the answer explains a lot about security.
+
+</Moment>
+
+A computer runs hundreds of programs at once. They all want the processor, the memory, the disk, and the network. Somebody has to share these out, keep the programs apart, and say no. That somebody is the <Term id="operating-system">operating system</Term>.
+
+You know several of them: Windows, macOS, Linux, Android, and iOS. They look different, but underneath they work in much the same way.
+
+## Two floors
+
+Think of a bank. Customers stand on one side of the counter. The money is on the other side. You cannot walk into the vault. You ask at the counter, someone checks who you are and what you are allowed to do, and then they bring you the money or refuse.
+
+<Scene id="kernel-user" />
+
+- **User space** is the side with the customers. Your browser, your games, and most malware run here.
+- The <Term id="kernel">kernel</Term> is the staff behind the counter. It is the only part that touches the hardware.
+- A <Term id="syscall">system call</Term> is a request at the counter.
+
+This is why a crashing game does not take everything with it. The game only breaks its own area. If something breaks *behind* the counter, the whole system stops. That is the famous blue screen.
+
+<Predict ask="An attacker controls a normal program. What do they still have to ask for?">
+
+Everything: files, the network, the camera, other programs. Each request is a chance for the kernel to refuse, and for security software to notice. That is why attackers try so hard to get more <Term id="privilege">privilege</Term>.
+
+</Predict>
+
+## What the kernel looks at
+
+When a program asks for something, the kernel mainly checks **which account the program runs as**. It does not ask whether the program is good or bad.
+
+So if you are signed in as an <Term id="administrator">administrator</Term> and you start malware by mistake, the malware is an administrator too. If you are signed in as a normal user, it has only your limits. That one habit, *do your daily work as a normal user*, makes many attacks far less harmful.
+
+## Your first terminal
+
+Windows and buttons are only one way to talk to an operating system. The other is a <Term id="terminal">terminal</Term>, where you type. Security people use it all the time, because it is exact, fast, and works on servers that have no screen.
+
+A command has a simple shape:
+
+```bash
+ls -l /etc
+```
+
+- `ls` is the **command**: what to do. Here it means *list*.
+- `-l` is an **option**: how to do it. Here it means *long*, with details.
+- `/etc` is the **target**: what to do it to.
+
+If you make a mistake, the computer tells you. Nothing explodes. Try it:
+
+<Lab id="meet-the-system" />
+
+<Callout kind="tip">
+
+Read every error message slowly, word for word. “Permission denied” and “No such file or directory” are two different problems with two different solutions. Many beginners see only “it did not work”.
+
+</Callout>
+
+## What to remember
+
+- Programs ask, the kernel decides.
+- The kernel checks the account, not the intention.
+- Code inside the kernel is checked by nobody, so flaws there are serious.
+- A command is what, how, and to what.

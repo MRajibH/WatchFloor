@@ -1,0 +1,118 @@
+---
+title: What security people do all day
+summary: Security is not one job. Meet five kinds of work, see how they fit together, and find out which one sounds most like you.
+minutes: 30
+objectives:
+  - Describe five common security roles in plain words
+  - Follow one incident as it passes between them
+  - Name the role you would like to try first, and say why
+scene: team-relay
+lab: who-does-what
+secplus: ["4.incident", "5.awareness"]
+quiz:
+  - q: "Who normally decides first whether an alert is real?"
+    right: "A SOC analyst | Yes. The analyst sees the alert first and does the triage."
+    wrong:
+      - "A penetration tester | Testers look for weaknesses with permission. They do not watch the alert queue."
+      - "A risk specialist | They work with rules, suppliers, and audits, usually not with live alerts."
+  - q: "A tester breaks into a server under a signed agreement. What is the most valuable thing they hand over?"
+    right: "A clear report that helps the owner fix the problem | The report is the product. Without it, the owner has learned nothing useful."
+    wrong:
+      - "A list of every tool they used | Tools matter less than what was found and how to fix it."
+      - "The passwords they collected | These need careful handling and are never the goal."
+      - "A new firewall | Building things is the engineer's work."
+  - q: "Why does an incident responder copy a computer's memory before switching it off?"
+    right: "Memory is lost when the power goes off, and it may hold the best evidence | Right. Running programs and open connections live only in memory."
+    wrong:
+      - "It makes the computer start faster | It has nothing to do with speed."
+      - "The law always demands it | Sometimes rules apply, but the practical reason is that the evidence disappears."
+  - q: "Which task belongs to governance, risk, and compliance?"
+    right: "Checking how a new supplier protects staff data | Yes. Suppliers bring risk with them, and GRC manages it."
+    wrong:
+      - "Writing a rule that finds strange sign-ins | That is detection work, close to the SOC."
+      - "Cutting an infected laptop off the network | That is incident response."
+  - q: "What holds the work of all five roles together?"
+    right: "Clear notes that the next person can act on | Each handover depends on what the last person wrote down."
+    wrong:
+      - "Everyone using the same laptop | Shared equipment does not share knowledge."
+      - "One expert who does everything | Nobody can. It also fails the day that person is ill."
+interview:
+  q: "Why do you want to work in a SOC and not in penetration testing?"
+  a: "I like finding out what really happened. In a SOC I would see many different cases each week and learn what normal looks like, which I think is the base for every other security job. I have practised triage in a home lab and I enjoy turning a confusing set of logs into a clear answer. Testing interests me too, and I believe that knowing how attacks look from the inside would make me better at it later."
+  points:
+    - "You know what the job really involves, including the routine parts"
+    - "Your reason is about the work, not about money or films"
+    - "You connect it to something you have already done"
+cards:
+  - "What does a SOC analyst do? | Watches for attacks, decides which alerts are real, and passes on the ones that are."
+  - "What does an incident responder do? | Leads the work during an attack: stop it, keep the evidence, clean up."
+  - "What does a security engineer do? | Builds and maintains the systems that protect the company and collect its logs."
+  - "What does a penetration tester do? | Attacks systems with written permission to find weaknesses, then reports them."
+  - "What does GRC stand for, and what is it? | Governance, risk, and compliance: rules, risk decisions, and proof that both are followed."
+checked: 2026-12-26
+sources:
+  - "NIST: NICE Framework work roles | https://www.nist.gov/itl/applied-cybersecurity/nice/nice-framework-resource-center/current-version"
+  - "CISA: Cyber Career Pathways Tool | https://niccs.cisa.gov/tools/cyber-career-pathways-tool"
+---
+
+<Moment>
+
+After lunch, Priya draws five boxes on the whiteboard. “This morning you were the first box,” she says. “Let me show you what happens in the others.”
+
+</Moment>
+
+Films show one genius typing very fast. Real security looks more like a hospital. Different people are good at different things, and the patient does well when they work together.
+
+## One incident, five kinds of work
+
+Follow this case from start to finish. A warehouse computer is sending data to an address nobody knows.
+
+<Scene id="team-relay" />
+
+## What each day looks like
+
+**SOC analyst.** Watches the queue, checks <Term id="alert">alerts</Term>, searches <Term id="log">logs</Term>, and writes notes. Often works in shifts. The hard part is staying curious at alert number 38. The good part is that no other job teaches you what normal looks like so quickly.
+
+**Incident responder.** Quiet weeks, then very busy ones. Plans, practises, and leads during an attack. The hard part is deciding with half of the facts. This job usually follows some years as an analyst.
+
+**Security engineer.** Builds things: connects logs to the <Term id="siem">SIEM</Term>, rolls out <Term id="mfa">MFA</Term>, writes scripts. The hard part is protecting people without stopping their work.
+
+**Penetration tester.** Attacks systems under a signed agreement and explains how to fix them. The hard part is the writing, which takes about as long as the testing. Many people are surprised by that.
+
+**Risk specialist, often called <Term id="grc">GRC</Term>.** Decides with managers which risks matter, writes rules people can follow, checks suppliers, and prepares for audits. The hard part is translating between technical people and directors. It is a good door in for people who come from law, teaching, finance, or project work.
+
+<Callout kind="tip" title="Small companies mix the boxes">
+
+Lanternfish has two security people for 140 staff. Priya does engineering, risk, and response in the same week. Large companies split each box into ten. When you read a job title, always check what the person will really do.
+
+</Callout>
+
+## Try the work on for size
+
+<Lab id="who-does-what" />
+
+## Which one sounds like you?
+
+There is no wrong answer, and you can change your mind. Most people do.
+
+| If you enjoy | Look at |
+|---|---|
+| Puzzles, patterns, finding out what happened | SOC analyst |
+| Staying calm and organising people | Incident responder |
+| Building things that keep working | Security engineer |
+| Taking things apart and explaining how | Penetration tester |
+| Writing, rules, and talking to managers | Risk specialist |
+
+<Predict ask="Which skill do all five need every single day?">
+
+Writing. A finding that nobody understands changes nothing. Look back at the scene: every arrow between two people is a note, a ticket, or a report.
+
+</Predict>
+
+This course teaches a shared base for all five and then aims at the SOC first, because that is where many careers begin. In [Security jobs in 2027, honestly](/learn/start-here/jobs-2027/) you will see the numbers behind that choice.
+
+## What to remember
+
+- Security is a team of different jobs, not one genius.
+- An incident moves from person to person, carried by clear notes.
+- Pick one role to aim at. It gives your study a direction, and it can change.

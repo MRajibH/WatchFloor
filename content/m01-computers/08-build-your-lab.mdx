@@ -1,0 +1,125 @@
+---
+title: Build your safe lab
+summary: Put together everything from this module and build a small, isolated practice lab. It is your first portfolio piece that a stranger can judge.
+minutes: 120
+objectives:
+  - Install a hypervisor and create a virtual machine
+  - Isolate a machine and prove that the isolation works
+  - Use snapshots to experiment without fear
+  - Write build notes that another person can follow
+scene: isolated-lab
+lab: build-your-lab
+secplus: ["3.models", "4.hardening"]
+quiz:
+  - q: "How do you know that your lab is really isolated?"
+    right: "You try to reach the internet and your home network from inside, and both fail | A test beats an assumption."
+    wrong:
+      - "The setting says “internal” | A good start. Test it anyway."
+      - "Nothing bad has happened so far | You would only find out when it is too late."
+  - q: "When should you install updates on the practice machine?"
+    right: "Before you isolate it, while it still has the internet | After that it cannot download anything."
+    wrong:
+      - "Never, because it is only for practice | Your work machine should be up to date. Only the target is weak on purpose."
+      - "After you have broken something | Then you do not know which state you are updating."
+  - q: "Why are shared folders between your computer and a weak machine a problem?"
+    right: "They are a door in the wall | Something harmful inside could reach your real files."
+    wrong:
+      - "They use too much memory | They use almost none."
+      - "They make snapshots impossible | Snapshots still work."
+  - q: "What makes build notes useful to an employer?"
+    right: "They show what you decided, why, and how you solved problems | That is how you will work for them."
+    wrong:
+      - "They are as long as possible | Short and clear is better."
+      - "They hide everything that went wrong | Honest problems make the notes believable."
+  - q: "Your laptop has too little memory for virtual machines. What now?"
+    right: "Use the browser labs and free online practice sites, and write about what you did there | Good notes count, wherever you practised."
+    wrong:
+      - "Wait until you can buy a new one | You would lose months for no reason."
+      - "Practise on the school network | You need permission for that, and you know the rules."
+interview:
+  q: "Tell me about your home lab."
+  a: "I run two virtual machines on an internal network that I tested for isolation: a Linux machine that I work from, and a target that is weak on purpose. I take a snapshot before each exercise. The most useful part was a mistake: my first target could still reach my home router, because I had chosen the wrong network type. I found it because I test the isolation each time. My notes and a diagram are on my GitHub page, and I would be happy to show you."
+  points:
+    - "You explain your choices, not only a list of tools"
+    - "You tell one honest problem and how you found it"
+    - "You offer evidence they can look at"
+cards:
+  - "Which two tests prove that a lab machine is isolated? | It cannot reach the internet, and it cannot reach your home network."
+  - "What do you do before every experiment? | Take a snapshot."
+  - "Name three doors in the wall of a virtual machine. | Shared folders, a shared clipboard, and a normal network connection."
+  - "What belongs in build notes? | A diagram, each decision with its reason, problems, and how you solved them."
+  - "Update a practice machine before or after isolating it? | Before. Afterwards it has no internet."
+checked: 2026-12-26
+sources:
+  - "Oracle VirtualBox: User manual, virtual networking | https://www.virtualbox.org/manual/"
+  - "Ubuntu: Install Ubuntu | https://ubuntu.com/tutorials/install-ubuntu-desktop"
+  - "PortSwigger: Web Security Academy, free labs | https://portswigger.net/web-security"
+  - "OverTheWire: Wargames | https://overthewire.org/wargames/"
+---
+
+<Moment>
+
+“Everyone who applies here writes *home lab* on the CV,” says Priya. “I always ask one thing: how do you know it is isolated? Most people go quiet.”
+
+</Moment>
+
+Now you build something real. This lesson has little to read and a lot to do. Take your time, spread it over several evenings, and write down what happens. The notes are half of the value.
+
+## The plan
+
+<Scene id="isolated-lab" />
+
+You need three things from the last lessons: a hypervisor and machines from [Virtual machines and containers](/learn/computers/virtual-machines/), a checked download from [How software is built and updated](/learn/computers/software-updates/), and the right permissions on your files.
+
+## Will my computer manage?
+
+| Memory | What works well |
+|---|---|
+| 4 GB | Use the browser labs in this course |
+| 8 GB | One small virtual machine at a time |
+| 16 GB | Two or three machines, enough for almost everything here |
+| 32 GB | A small Windows domain with comfort |
+
+You also need about 40 GB of free disk space. A desktop computer that is ten years old, with more memory added, often makes a better lab than a new thin laptop.
+
+<Callout kind="tip" title="No suitable computer? You lose very little">
+
+Every module has labs that run in this browser, and free practice sites cover most of the rest. Employers care about what you learned and how you explain it, not about the machine it ran on.
+
+</Callout>
+
+## Three mistakes almost everyone makes
+
+1. **The wrong network type.** “NAT” and “Bridged” both let the machine reach the outside. For a weak target you want “Internal Network”, or “Host-only” if your own computer has to reach it.
+2. **No test.** People change the setting and believe it. Open a website from inside. It must fail.
+3. **No snapshot.** You will break something in the first week. That is the idea. Make it easy to go back.
+
+## Build it
+
+<Lab id="build-your-lab" />
+
+## Write your build notes
+
+This is your portfolio piece for module 1. A good version fits on one or two pages:
+
+- **Diagram.** Boxes for the machines, lines for the networks, one thick line for the wall.
+- **Decisions.** “I chose an internal network because…”
+- **Tests.** What you tried, what you expected, and what happened.
+- **A problem.** What went wrong, how you noticed, and how you fixed it.
+- **Next.** What you would change in version two.
+
+Write it into the [portfolio page](/toolkit/portfolio/). It stays in your browser, and you can export it later.
+
+<Predict ask="Which part of these notes do interviewers ask about most?">
+
+The problem. Anyone can follow a guide when everything works. How you react when it does not is what they will see every day.
+
+</Predict>
+
+## You finished module 1
+
+You can explain what happens inside a computer, read disguised text, find a process that does not belong, lock down a file, check a download, and build a safe place to practise. Now it is time to connect computers to each other, because that is where most attacks travel.
+
+- Isolation is something you test, not something you assume.
+- Snapshot, experiment, write down, go back.
+- Honest notes are worth more than a perfect lab.

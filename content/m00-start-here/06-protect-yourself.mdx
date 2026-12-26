@@ -1,0 +1,138 @@
+---
+title: Protect yourself, then plan your study
+summary: Secure your own accounts with the same four controls companies use, then build a study plan that survives a normal, busy week.
+minutes: 60
+objectives:
+  - Explain how one leaked password can open many accounts
+  - Set up a password manager, MFA or a passkey, updates, and a tested backup
+  - Study in a way that makes knowledge stay
+  - Use AI to learn faster without letting it think for you
+scene: one-password
+lab: protect-yourself
+secplus: ["4.identity", "5.awareness"]
+quiz:
+  - q: "What is credential stuffing?"
+    right: "Trying passwords that leaked from one site on many other sites | Yes. It works only because people reuse passwords."
+    wrong:
+      - "Guessing every possible password for one account | That is brute force."
+      - "Making a password longer by adding numbers | That is a common habit, and not a strong one."
+  - q: "Which account should you protect first?"
+    right: "Your main email account | Email can reset almost every other account, so it is the key to the rest."
+    wrong:
+      - "Your music app | Annoying to lose, but it opens nothing else."
+      - "The one with the longest password | Length is not a reason to protect it first."
+  - q: "Why is a passkey safer than a password on a fake website?"
+    right: "It works only with the real site's address, so there is nothing to give away | Right. The device checks the address for you."
+    wrong:
+      - "It is longer and harder to type | You never type it at all."
+      - "It changes every day | It does not need to."
+      - "The fake website shows a warning | Fake sites do not warn you."
+  - q: "Which study habit makes knowledge stay the longest?"
+    right: "Testing yourself, with breaks of days between tests | Trying to remember, again and again over time, builds strong memory."
+    wrong:
+      - "Reading the same page five times in one evening | It feels easy, and most of it is gone in a week."
+      - "Watching videos at double speed | You save time and keep little."
+  - q: "You ask an AI to explain a term, and the answer sounds right. What next?"
+    right: "Say it in your own words, then check it against a trusted source | This finds mistakes and helps you learn it."
+    wrong:
+      - "Copy it into your notes | You have collected text, not knowledge."
+      - "Trust it, because it was confident | AI sounds equally confident when it is wrong."
+interview:
+  q: "What do you do to protect your own accounts, and why?"
+  a: "I use a password manager, so that every account has its own password and one leak cannot spread. My email has a passkey, because email can reset everything else and a passkey cannot be typed into a fake page. Updates are automatic, since known flaws are one of the most common ways in. And I keep a backup away from my laptop that I have tested by restoring a file. They are small habits, and each one breaks a real attack."
+  points:
+    - "You give a reason for each habit, not only a list"
+    - "You mention testing the backup"
+    - "You do for yourself what you would ask of others"
+cards:
+  - "What is credential stuffing? | Trying leaked passwords from one site on many other sites."
+  - "Why protect email first? | It can reset the password of almost every other account."
+  - "What makes a passkey resist phishing? | It only works with the real site's address."
+  - "When is a backup a real backup? | When it is kept apart from the original, and you have tested restoring it."
+  - "Which study method beats rereading? | Testing yourself, with days between the tests."
+checked: 2026-12-26
+sources:
+  - "NIST SP 800-63B-4: Authentication and Authenticator Management | https://pages.nist.gov/800-63-4/sp800-63b.html"
+  - "FIDO Alliance: Passkeys | https://fidoalliance.org/passkeys/"
+  - "CISA: Secure Our World | https://www.cisa.gov/secure-our-world"
+---
+
+<Moment>
+
+“One last thing for today,” says Priya. “Open your own accounts. If you cannot look after yourself, nobody will let you look after a company.”
+
+</Moment>
+
+Security people are targets, because their accounts open doors. They also cannot ask others to do things they skip themselves. So before you protect Lanternfish, protect you.
+
+## How one password opens everything
+
+<Scene id="one-password" />
+
+Nobody can remember fifty different strong passwords. That is not a weakness of yours. It is a bad design, and the answer is a <Term id="password-manager">password manager</Term>. You remember one long password, and it remembers the rest.
+
+What about writing passwords on paper? For your one main password, a note in a drawer at home is fine. A burglar who wants your television is not the same person as a criminal on another continent with a list of ten million emails.
+
+<Predict ask="Is a code sent by text message a good second step?">
+
+It is much better than nothing, and weaker than the alternatives. Text messages can be redirected, and a fake page can ask you for the code. An authenticator app is better. A <Term id="passkey">passkey</Term> is better still, because there is nothing you could type into the wrong page.
+
+</Predict>
+
+## Four jobs
+
+<Lab id="protect-yourself" />
+
+## How to study so that it stays
+
+Two things about memory have been tested many times, and most people do the opposite:
+
+- **Pulling something out of your head** teaches more than putting it in again. That is why each lesson ends with questions.
+- **Forgetting a little, then remembering**, makes it stronger. That is why your cards come back after some days, just when you are about to lose them.
+
+Your daily review takes about ten minutes. Do it first, before a new lesson. If a week goes badly, skip the lessons and keep the review.
+
+## A plan for a normal week
+
+The job-ready path in this course takes about 400 hours, including review. At 10 hours a week that is about 40 weeks. A plan works when it fits your real life, so start small:
+
+1. Pick **three or four fixed times** a week. “Tuesday 19:00” works. “When I have time” does not.
+2. Make the first ten minutes easy: open the page and do your review.
+3. Stop in the middle of something interesting. It is easier to return.
+4. Plan one free week in every eight. You will need it.
+
+Open the [study planner](/toolkit/planner/), choose your start date and your hours, and it will show you when you finish. You can save the dates to your calendar.
+
+## Learning with AI, not from it
+
+AI is a wonderful study partner and a poor replacement for thinking. A simple rule: **use it after you have tried, not before.**
+
+| Helps you learn | Stops you learning |
+|---|---|
+| “Here is my explanation of DNS. What did I get wrong?” | “Explain DNS” and then copying the answer |
+| “Give me a small puzzle about ports” | “Solve this lab for me” |
+| “Which source can I check this against?” | Believing it because it sounds sure |
+
+<Callout kind="careful">
+
+Never paste passwords, private data, or anything from an employer into an AI tool unless your company has approved that tool. This is a real problem at work, and it has a name: shadow AI. You will meet it in module 14.
+
+</Callout>
+
+<CheckTheAI
+  asked="Give me four tips to protect my accounts."
+  claims={[
+    { text: 'Use a different password for every account, and keep them in a password manager.', why: 'This stops credential stuffing.' },
+    { text: 'Change all of your passwords every 30 days.', wrong: true, why: 'This is old advice. Forced changes push people towards weak patterns such as Summer1, Summer2. Current NIST guidance says to change a password when there is a sign that it was stolen.' },
+    { text: 'Protect your email account first, with a passkey if you can.', why: 'Email can reset most other accounts.' },
+    { text: 'Install updates soon after they come out.', why: 'Known flaws are one of the most common ways in.' },
+  ]}
+/>
+
+## You finished the first module
+
+You have worked an alert, met the team, followed a breach, learned the rules, seen the market, and locked your own doors. Next, you open the machine itself.
+
+- Reused passwords turn one leak into many.
+- Test yourself, and leave days between the tests.
+- Try first. Then ask the AI, and check what it says.

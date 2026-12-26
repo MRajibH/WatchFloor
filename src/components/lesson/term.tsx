@@ -21,7 +21,7 @@ export function Term({ id, children }: { id: TermId; children: ReactNode }) {
     <span ref={box} className="relative inline" onPointerEnter={(e) => e.pointerType === 'mouse' && show()} onPointerLeave={() => setOpen(false)}>
       <button type="button" aria-describedby={open ? tip : undefined} onFocus={show} onBlur={() => setOpen(false)} onClick={show}
         onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}
-        className="inline cursor-help border-b border-dashed border-signal text-left [font:inherit]">
+        className="inline cursor-help text-left underline decoration-signal decoration-dotted decoration-2 underline-offset-[5px] [font:inherit]">
         {children}
       </button>
       {open && (
