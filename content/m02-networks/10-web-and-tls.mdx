@@ -1,0 +1,148 @@
+---
+title: What happens when you open a website
+summary: The most popular interview question of all. Put together everything from this module and follow one address from the keyboard to the page.
+minutes: 60
+objectives:
+  - Tell the whole story from typing an address to seeing the page
+  - Explain what TLS protects and what it does not
+  - Read an HTTP request and its answer
+  - Say what a listener learns from encrypted traffic
+scene: tls-handshake
+lab: before-and-after-tls
+secplus: ["1.crypto", "2.vectors", "4.investigation"]
+quiz:
+  - q: "In which order does this happen when you open an HTTPS site for the first time?"
+    right: "DNS lookup, TCP handshake, TLS handshake, HTTP request | Name, connection, private line, question."
+    wrong:
+      - "HTTP request, DNS lookup, TLS handshake, TCP handshake | You cannot ask for a page before you are connected."
+      - "TLS handshake, TCP handshake, DNS lookup, HTTP request | TLS needs a connection to run on."
+  - q: "A site has a valid certificate and a padlock. What does this prove?"
+    right: "The connection is private, and you reached the name in the address bar | It does not say that the owner is honest."
+    wrong:
+      - "The site is safe to use | Phishing sites get certificates too, free and within minutes."
+      - "The site has been checked by the government | Certificates are issued by many organisations, mostly automatically."
+  - q: "What does HTTP status 404 mean?"
+    right: "The page was not found | The server answered, but it does not have this page."
+    wrong:
+      - "The server is switched off | Then there would be no answer at all."
+      - "You are not signed in | That is usually 401."
+      - "The page was moved | That is a number in the 300s."
+  - q: "Someone copies your session cookie. What can they do?"
+    right: "Use the site as you, without your password | The cookie is the proof that you already signed in."
+    wrong:
+      - "Nothing, because they still need the password | The site has already checked it."
+      - "Read all files on your computer | A cookie works only for its own site."
+  - q: "What can a listener still see when you use HTTPS?"
+    right: "Which server you talk to, when, and how much | Defenders use this too, to spot malware without decrypting it."
+    wrong:
+      - "Your password | It is encrypted."
+      - "Nothing at all | Addresses, times, and sizes stay visible, and usually the name of the site as well."
+interview:
+  q: "What happens when you type a web address into a browser and press Enter?"
+  a: "The browser first needs an IP address, so it checks its cache and then asks a DNS resolver. Then the computer opens a TCP connection to port 443 with a three-way handshake, usually through the default gateway and NAT. After that comes the TLS handshake: both sides agree on keys, and the browser checks the certificate for name, date, and trusted signer. Now the browser sends an HTTP GET request, the server answers with a status and the page, and the browser loads the images and scripts the page asks for. At each of these steps something can go wrong or be attacked, for example a false DNS answer or an invalid certificate."
+  points:
+    - "The right order: DNS, TCP, TLS, HTTP"
+    - "You explain what the certificate check does"
+    - "You mention one point of attack without being asked"
+cards:
+  - "What are the four steps to open an HTTPS site? | DNS lookup, TCP handshake, TLS handshake, HTTP request."
+  - "What three things does a browser check in a certificate? | The name, the dates, and a trusted signer."
+  - "What does the padlock not tell you? | Whether the owner of the site is honest."
+  - "What do HTTP status codes 200, 302, 404, and 500 mean? | OK, go elsewhere, not found, and server error."
+  - "What is a session cookie? | The proof that you are already signed in. Whoever has it can act as you."
+  - "GET or POST: which one usually sends a form? | POST."
+checked: 2026-12-26
+sources:
+  - "RFC 8446: TLS 1.3 | https://www.rfc-editor.org/rfc/rfc8446"
+  - "RFC 9110: HTTP Semantics | https://www.rfc-editor.org/rfc/rfc9110"
+  - "MDN: Overview of HTTP | https://developer.mozilla.org/en-US/docs/Web/HTTP/Overview"
+---
+
+<Moment>
+
+“I ask this in every interview,” Priya admits. “*You type an address and press Enter. What happens?* Some people talk for ten seconds, and some for ten minutes. After one minute I know who has understood networks.”
+
+</Moment>
+
+You already know most of the parts. This lesson puts them in a row and adds the last two: **HTTP**, the language of the web, and **TLS**, the private line it travels on.
+
+## The whole story
+
+1. **Name.** The browser asks <Term id="dns">DNS</Term> for the address. ([Lesson 8](/learn/networks/dns/))
+2. **Way.** The packets go to the default gateway, through <Term id="nat">NAT</Term>, and from router to router. ([Lessons 1](/learn/networks/packet-journey/) and [6](/learn/networks/routers-nat/))
+3. **Connection.** A <Term id="tcp">TCP</Term> handshake with port 443. ([Lesson 7](/learn/networks/tcp-udp/))
+4. **Private line.** A <Term id="tls">TLS</Term> handshake. This is new.
+5. **Question and answer.** An <Term id="http">HTTP</Term> request, and a page. This is new too.
+
+## The private line
+
+<Scene id="tls-handshake" />
+
+TLS does three things at once:
+
+- **Secrecy.** Nobody in between can read it.
+- **Integrity.** Nobody can change it without being noticed.
+- **Identity.** The <Term id="certificate">certificate</Term> proves that you reached the name in the address bar.
+
+How two strangers can agree on a secret while everyone is listening is one of the most beautiful ideas in computer science. Module 7 is devoted to it. For now, keep the result: *after the handshake, both have the same key, and a listener does not.*
+
+<Predict ask="You get an email with a link to a site that has a padlock. Is it safe to sign in?">
+
+You cannot tell from the padlock. A criminal can register `lanternfish-login.example` and get a valid certificate for it in minutes, for free. The padlock then truthfully says: “you have a private line to lanternfish-login.example”. A private line to a thief is still a line to a thief. Read the name.
+
+</Predict>
+
+## The question and the answer
+
+HTTP is plain text with a simple shape. The browser asks:
+
+```http
+GET /invoices?month=12 HTTP/1.1
+Host: portal.lanternfish.example
+Cookie: session=7f31c9d2
+User-Agent: Mozilla/5.0
+```
+
+And the server answers:
+
+```http
+HTTP/1.1 200 OK
+Content-Type: text/html
+
+<html> ... the page ... </html>
+```
+
+- **The method** says what you want. `GET` fetches something, and `POST` sends something, such as a form.
+- **The path** says which page. Everything after `?` is extra information, and the user can change it freely.
+- **The cookie** is a ticket. HTTP forgets you after every answer, so the server gives you a ticket at sign-in, and the browser shows it each time.
+- **The status** sums up the answer:
+
+| Code | Meaning | For example |
+|---|---|---|
+| 200s | It worked | 200 OK |
+| 300s | Look somewhere else | 302 Found |
+| 400s | *You* made a mistake | 401 sign in first, 403 not allowed, 404 not found |
+| 500s | *I* made a mistake | 500 server error |
+
+In a web server's log, these numbers tell stories. Hundreds of 404s from one address mean that someone is guessing for hidden pages. A 200 after fifty 401s means that someone has guessed a password.
+
+## The same sign-in, twice
+
+<Lab id="before-and-after-tls" />
+
+<Callout kind="job" title="You can hunt without decrypting">
+
+Even with TLS, you see the address, the time, the size, and usually the name of the site. A program that contacts the same server every 300 seconds with 122 bytes stands out clearly. You never have to read a word of it. In the last lesson of this module, you will catch one that way.
+
+</Callout>
+
+## Say it aloud
+
+Close this page and tell the story from Enter to page in one minute, to yourself or to a patient friend. If you get stuck at a step, that is the lesson to read again. This is the best preparation for the interview question, and it is free.
+
+## What to remember
+
+- DNS, TCP, TLS, HTTP: name, connection, private line, question.
+- The padlock says *private*, not *honest*.
+- A session cookie is as valuable as a password.
+- Encrypted traffic still shows who, when, and how much.

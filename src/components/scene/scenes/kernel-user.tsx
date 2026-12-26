@@ -26,7 +26,7 @@ export default function KernelUser() {
           <Device at={[110, 262]} kind="disk" tone={s === 3 ? 'signal' : 'plain'} size={0.9} /><T x={142} y={267} anchor="start">Disk</T>
           <Device at={[250, 262]} kind="chip" size={0.9} /><T x={282} y={267} anchor="start">Processor</T>
           <Device at={[390, 262]} kind="globe" size={0.9} /><T x={422} y={267} anchor="start">Net</T>
-          <Flow path={[[110, 98], [110, 160]]} show={s === 1} label="open notes.txt" />
+          <Flow path={[[110, 98], [180, 170]]} show={s === 1} label="open notes.txt" />
           <Show when={s === 2}><Chip x={170} y={158} w={178} tone="signal">owner matches: allow?</Chip></Show>
           <Flow path={[[110, 238], [110, 100]]} show={s === 3} label="notes.txt" tone="ok" />
           <Show when={s === 3}><Tick at={[190, 168]} good /></Show>

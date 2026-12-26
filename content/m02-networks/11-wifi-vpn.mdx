@@ -1,0 +1,126 @@
+---
+title: Wi-Fi, VPNs, and working from anywhere
+summary: The office no longer ends at the wall. Learn what is really risky about open Wi-Fi, what a VPN does, and what it does not do.
+minutes: 40
+objectives:
+  - Describe the real risks of a shared Wi-Fi network
+  - Explain what a VPN hides, and from whom
+  - Name the settings that make home and office Wi-Fi strong
+  - Explain why remote access needs more than a password
+scene: vpn-tunnel
+lab: safe-remote-access
+secplus: ["2.vectors", "3.infrastructure", "4.hardening"]
+quiz:
+  - q: "You read the news over HTTPS on open Wi-Fi. What can the person at the next table see?"
+    right: "Which sites you visit, but not what you read or type | HTTPS protects the content."
+    wrong:
+      - "Your passwords | Not over HTTPS, unless you ignore a certificate warning."
+      - "Nothing at all | Names and addresses of the sites are usually still visible."
+  - q: "What does a company VPN do?"
+    right: "It builds an encrypted tunnel to the company network | You work as if you were in the office."
+    wrong:
+      - "It removes viruses from your laptop | It carries them into the office just as reliably."
+      - "It makes you anonymous | Your company knows exactly who you are."
+  - q: "Which Wi-Fi protection should you choose today?"
+    right: "WPA3, or WPA2 with a long password if a device cannot do better | Both are far stronger than the older ones."
+    wrong:
+      - "WEP | It was broken more than twenty years ago and can be opened in minutes."
+      - "None, but with a hidden network name | A hidden name is easy to find and protects nothing."
+  - q: "Why are VPN gateways a favourite target?"
+    right: "They face the internet and lead straight inside | One flaw or one stolen password can be enough."
+    wrong:
+      - "They store all company files | They usually store none."
+      - "They are always very old | Some are. The point is where they stand."
+  - q: "What is an evil twin?"
+    right: "A false Wi-Fi network with the same name as a real one | Devices may connect to it by themselves, because they know the name."
+    wrong:
+      - "A copy of a stolen laptop | The word is used for Wi-Fi networks."
+      - "A second administrator account | That would be a hidden account."
+interview:
+  q: "Is public Wi-Fi dangerous?"
+  a: "Less than it used to be, because almost everything runs over HTTPS now, so others cannot read the content. What remains is that they can see which sites you use, that a false network can send you to fake sign-in pages, and that an unpatched laptop can be attacked directly. So my advice is simple: keep the device updated, never click past a certificate warning, use a passkey or MFA, and use the company VPN or your phone's connection for work. I would not scare people, because then they stop listening."
+  points:
+    - "You give a balanced answer and not a scary one"
+    - "You name the risks that really remain"
+    - "Your advice is something people can follow"
+cards:
+  - "What does HTTPS protect on open Wi-Fi? | The content. The names and addresses of the sites usually remain visible."
+  - "What does a VPN do? | It builds an encrypted tunnel between your device and another network."
+  - "Which Wi-Fi security should you use? | WPA3, or WPA2 with a long password."
+  - "What is an evil twin? | A false Wi-Fi network that uses the name of a real one."
+  - "Why must a VPN have MFA? | A stolen password would otherwise put a stranger inside the network."
+checked: 2026-12-26
+sources:
+  - "CISA: Selecting and Hardening Remote Access VPN Solutions | https://media.defense.gov/2021/Sep/28/2002863184/-1/-1/0/CSI_SELECTING-HARDENING-REMOTE-ACCESS-VPNS-20210928.PDF"
+  - "Wi-Fi Alliance: Security | https://www.wi-fi.org/discover-wi-fi/security"
+  - "MITRE ATT&CK: External Remote Services | https://attack.mitre.org/techniques/T1133/"
+---
+
+<Moment>
+
+Lucas calls from a motorway café. “I am on their Wi-Fi. Can I open the drivers’ list, or will someone steal it?” Films have taught Lucas to be afraid. You can give him a better answer than fear.
+
+</Moment>
+
+Half of the people at Lanternfish work somewhere else at least one day a week. The old picture of a castle, with everyone good inside and everyone bad outside, does not fit any more. So what are the *real* risks out there?
+
+## Follow Lucas
+
+<Scene id="vpn-tunnel" />
+
+## Open Wi-Fi: myth and fact
+
+| People say | What is true today |
+|---|---|
+| “Hackers can read everything” | Not over HTTPS, and nearly all sites use it |
+| “They can see which sites I use” | Yes, usually |
+| “They can put a false network in front of me” | Yes. It is called an evil twin, and it can lead to fake sign-in pages |
+| “They can attack my laptop directly” | Possible, if it is not updated and has open doors |
+
+So the advice for Lucas is short and true: *keep your laptop updated, never click past a certificate warning, and use the company VPN, or your phone's own connection.*
+
+<Predict ask="Your phone remembers the network “Airport_Free”. You are now at home. Why might that be a problem?">
+
+Your phone may connect to *any* network with that name, without asking. Anyone can create one. Delete networks that you no longer need from the list, or switch off automatic joining for open ones.
+
+</Predict>
+
+## Strong Wi-Fi at home and in the office
+
+1. **WPA3**, or WPA2 if an old device cannot do better. Never WEP, and never “open”.
+2. **A long password**, four or more random words. For WPA2 this matters a lot, because an attacker can record the greeting between a device and the router and then guess passwords at home, as fast as the computer allows.
+3. **Your own administrator password** on the router, not the one printed on the box.
+4. **Updates** for the router. Many people have never installed one.
+5. **A separate guest network** for visitors, and also for televisions, cameras, and light bulbs.
+
+Companies go one step further. Each person signs in to the Wi-Fi with their own account, a method called WPA2 or WPA3 *Enterprise*. When someone leaves, their access ends, and nobody else has to learn a new password.
+
+## What a VPN does, and does not do
+
+A <Term id="vpn">VPN</Term> is a tunnel. It hides your traffic from the network you are in, and gives it to the place where the tunnel ends.
+
+- A **company VPN** ends in the company. It is a way in.
+- A **commercial VPN** from an advert ends at that provider. It hides your traffic from the café, and shows it to the provider instead. You have not removed the listener. You have chosen a different one.
+
+It does not remove malware, does not stop phishing, and does not make you anonymous to a site where you sign in.
+
+## The door that leads inside
+
+For attackers, remote access is the best door there is. It faces the internet, it is made for people outside, and it leads right in. So it needs the best protection you have:
+
+- <Term id="mfa">MFA</Term> or a <Term id="passkey">passkey</Term>, for everyone, without exceptions
+- updates for the VPN gateway **at the very top of the list**
+- access to what a person needs, and not to the whole network
+- one account for each person, never a shared one
+- an <Term id="alert">alert</Term> when someone signs in from an unusual place, as in your very first lab
+
+More and more companies replace the one big tunnel with separate, checked access to each application. The idea behind it is called <Term id="zero-trust">zero trust</Term>: *being inside the network proves nothing.* You will return to it in module 6.
+
+<Lab id="safe-remote-access" />
+
+## What to remember
+
+- HTTPS made open Wi-Fi much safer. Certificate warnings are where the danger begins.
+- A VPN moves your trust from one network to another.
+- Remote access is the front door. Guard it best and update it first.
+- Good advice is short, true, and possible to follow.

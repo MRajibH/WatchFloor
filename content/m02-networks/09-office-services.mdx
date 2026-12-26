@@ -1,0 +1,126 @@
+---
+title: DHCP and the services in every office
+summary: Meet the quiet services that every company network runs on, learn what normal looks like, and decide which of them the internet should never see.
+minutes: 50
+objectives:
+  - Explain how a device gets its address
+  - Match the most common services with their ports
+  - Use a DHCP log to find out who had an address
+  - Decide which services must not face the internet
+scene: dhcp-dora
+lab: port-to-service
+secplus: ["3.infrastructure", "4.hardening", "4.assets"]
+quiz:
+  - q: "What are the four steps of DHCP?"
+    right: "Discover, offer, request, acknowledge | People remember it as DORA."
+    wrong:
+      - "Dial, open, read, answer | A nice try, but no."
+      - "SYN, SYN-ACK, ACK, FIN | Those belong to TCP."
+  - q: "You need to know which laptop had 10.20.10.41 last Tuesday at 15:00. Where do you look?"
+    right: "In the DHCP log | It links the address, the MAC address, and the time."
+    wrong:
+      - "In the ARP table of your own laptop | It only knows the last few minutes."
+      - "In the DNS record of the company website | It says nothing about laptops."
+  - q: "Which service should never be reachable from the internet?"
+    right: "SMB file sharing, port 445 | It is made for trusted local networks and has a long history of attacks."
+    wrong:
+      - "HTTPS, port 443, on the public website | Customers have to reach it."
+      - "SMTP, port 25, on the mail server | Other mail servers must be able to deliver."
+  - q: "Why does correct time (NTP) matter for security?"
+    right: "Logs from different systems can only be compared if their clocks agree | Kerberos sign-ins also fail if clocks are too far apart."
+    wrong:
+      - "It makes the network faster | It does not affect speed."
+      - "It only matters for meetings | Your whole timeline depends on it."
+  - q: "What could a false DHCP server do?"
+    right: "Hand out itself as the router or DNS server, and so control the traffic | New devices believe the first answer they get."
+    wrong:
+      - "Switch off the lights | Not through DHCP."
+      - "Nothing, because DHCP is encrypted | It is not."
+interview:
+  q: "You find port 3389 open to the internet on a company server. What do you do?"
+  a: "Port 3389 is Remote Desktop, and it is attacked constantly, so I treat this as urgent. First I check who needs it and whether it is really reachable from outside. Then I ask the network team to close it at the firewall and move the access behind the VPN with MFA. Because it has been open, I also look at the logs: sign-ins from unknown addresses, new accounts, and anything unusual since it was opened. Closing the door is only half of the work if someone has already come in."
+  points:
+    - "You know what the port is and why it is risky"
+    - "You offer people another way to work"
+    - "You check whether it has already been misused"
+cards:
+  - "What does DHCP hand out? | An IP address, the mask, the router, the DNS server, and a lease time."
+  - "What are the four steps of DHCP? | Discover, offer, request, acknowledge."
+  - "What does the DHCP log tell an investigator? | Which device had which address at what time."
+  - "Which ports belong to SMB, RDP, and LDAP? | 445, 3389, and 389."
+  - "Why do logs need NTP? | So that times from different systems can be compared."
+  - "What is reducing the attack surface? | Closing every door that nobody needs."
+checked: 2026-12-26
+sources:
+  - "RFC 2131: Dynamic Host Configuration Protocol | https://www.rfc-editor.org/rfc/rfc2131"
+  - "CISA: Secure Our World, guidance for businesses | https://www.cisa.gov/secure-our-world"
+  - "MITRE ATT&CK: External Remote Services | https://attack.mitre.org/techniques/T1133/"
+---
+
+<Moment>
+
+Tomasz hands you a printout with forty lines: every service that runs in the building. “Half of these are older than you,” he jokes. “Tell me which ones scare you.”
+
+</Moment>
+
+To see what is strange, you first have to know what is normal. Every office network runs on the same handful of services. Learn them once, and you will recognise them in every company you ever work for.
+
+## A device joins
+
+The first is <Term id="dhcp">DHCP</Term>, which hands out addresses.
+
+<Scene id="dhcp-dora" />
+
+You can see your own lease with `ipconfig /all` on Windows. If a device shows an address that starts with `169.254`, it asked and nobody answered.
+
+## The usual residents
+
+| Service | Port | What it does | What attackers like about it |
+|---|---|---|---|
+| DHCP | 67, 68 | Hands out addresses | A false one can redirect everyone |
+| <Term id="dns">DNS</Term> | 53 | Turns names into addresses | Calling home, smuggling data |
+| NTP | 123 | Keeps clocks right | Wrong time hides tracks |
+| SMB | 445 | Shares files and printers | Spreading, stealing, encrypting |
+| LDAP | 389, 636 | Directory of users and computers | A map of the whole company |
+| Kerberos | 88 | Signs users in to the domain | Stolen tickets |
+| RDP | 3389 | Windows remote desktop | Direct control with one password |
+| <Term id="ssh">SSH</Term> | 22 | Remote control for Linux | The same, for servers |
+| SMTP | 25, 587 | Sends mail | Phishing |
+
+Do not try to learn the whole table today. The flashcards will bring it back. Look at the last column instead. **Attackers rarely bring exotic tools. They use what the company already runs.**
+
+<Predict ask="LDAP answers questions about all users and computers. Who is allowed to ask?">
+
+In a normal Windows domain, *every* signed-in user. That is by design. So an attacker with one ordinary account can ask for the list of all administrators. In module 9 you will see what they do with it, and in module 11 how to notice it.
+
+</Predict>
+
+## Why the clock matters
+
+It sounds dull, but it is not: if the clock of the firewall is seven minutes wrong, your timeline is wrong. The file seems to be stolen *before* the attacker signed in. **NTP** keeps all clocks together. When you begin to work with logs from a new system, compare its clock with yours before anything else.
+
+## Which doors face the street?
+
+A <Term id="service">service</Term> can be reached from three places, and you want each one as far down this list as possible:
+
+1. From the whole internet
+2. From the whole company
+3. From one other machine
+4. From nowhere, because it is switched off
+
+Every door you close is one that nobody has to guard. This is called reducing the <Term id="attack-surface">attack surface</Term>. It is cheap, it is permanent, and it does not need a clever tool.
+
+<Lab id="port-to-service" />
+
+<Callout kind="tip" title="Try it on your own computer">
+
+See which doors are open on a machine you own. On Linux, type `ss -tulpn`. On Windows, open PowerShell and type `Get-NetTCPConnection -State Listen`. For every line, ask: what is this, and does anyone need it?
+
+</Callout>
+
+## What to remember
+
+- DHCP links an address to a device and a time. Keep its log.
+- Attackers use the services you already run.
+- All clocks must agree before logs can be compared.
+- The safest port is the one nobody opened.

@@ -1,6 +1,6 @@
 'use client';
 
-import { Chip, Device, Flow, Show, T, Wire, Zone } from '../parts';
+import { Chip, Device, Flow, Show, Wire, Zone } from '../parts';
 import { ScenePlayer } from '../player';
 
 const steps = [
@@ -43,7 +43,6 @@ export default function BreachStory() {
             <Chip x={270} y={28} w={102} tone="ok" size={12}>clean script</Chip>
             <Chip x={172} y={150} w={118} tone="ok" size={12}>night traffic alert</Chip>
             <Chip x={262} y={228} w={108} tone="ok" size={12}>offline backup</Chip>
-            <T x={57} y={176} size={12}>stopped here</T>
           </Show>
         </>
       )}

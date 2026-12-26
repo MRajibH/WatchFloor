@@ -1,0 +1,129 @@
+---
+title: Switches, ARP, and VLANs
+summary: What really happens inside your own network, why devices believe anything they are told there, and how to keep that from hurting you.
+minutes: 50
+objectives:
+  - Explain how a device finds the hardware address of its neighbour
+  - Describe ARP spoofing and recognise it in a capture
+  - Explain what a VLAN does
+  - Name two defences on the switch
+scene: arp-switch
+lab: who-has
+secplus: ["2.vectors", "3.infrastructure", "4.investigation"]
+quiz:
+  - q: "What does an ARP request ask?"
+    right: "Which MAC address belongs to this IP address? | The laptop knows the IP address and needs the hardware address."
+    wrong:
+      - "Which name belongs to this IP address? | That is a question for DNS."
+      - "May I have an IP address? | That is a question for DHCP."
+  - q: "Why does ARP spoofing work?"
+    right: "Devices believe ARP answers without any check | The protocol dates from 1982, when everyone on a network was trusted."
+    wrong:
+      - "Switches are always badly configured | It works even on a good network, unless a special protection is switched on."
+      - "Passwords are too short | No password is involved."
+  - q: "Two MAC addresses answer for the IP address of the router. What do you suspect?"
+    right: "Someone may be placing themselves in the middle | It can also be a second router with failover, so check before you accuse anyone."
+    wrong:
+      - "The router has two cables | One router interface answers with one MAC address."
+      - "Nothing, this is always normal | It is unusual enough to check every time."
+  - q: "What does a VLAN do?"
+    right: "It splits one physical switch into separate networks | Devices in different VLANs cannot reach each other without a router or firewall."
+    wrong:
+      - "It encrypts the traffic | A VLAN separates, but it does not encrypt."
+      - "It connects the office to the internet | That is the router's job."
+  - q: "Why does an ARP attack not work from another country?"
+    right: "ARP works only inside the local network | The attacker has to be in it, or control a device in it."
+    wrong:
+      - "The cables are too long | Distance is not the reason. Routers do not pass ARP on."
+      - "Other countries use different protocols | The internet uses the same ones everywhere."
+interview:
+  q: "What is ARP spoofing, and how do you detect and prevent it?"
+  a: "An attacker on the local network sends false ARP answers and claims that the router's IP address belongs to their own MAC address. Other devices then send their traffic through the attacker. I would detect it by seeing two MAC addresses for one IP, or many ARP replies that nobody asked for. To prevent it, switches offer Dynamic ARP Inspection together with DHCP snooping. Segmentation limits who can try it, and encryption such as TLS limits what an attacker gains."
+  points:
+    - "You know that the attacker must be on the local network"
+    - "You name a sign in the traffic, not only a tool"
+    - "You mention both prevention and limiting the damage"
+cards:
+  - "What does ARP do? | It finds the MAC address that belongs to an IP address on the local network."
+  - "What is ARP spoofing? | Sending false ARP answers so that others send their traffic to you."
+  - "How does a switch know where to send a frame? | It learns which MAC address is on which port."
+  - "What is a VLAN? | A way to split one switch into separate networks."
+  - "Name the switch feature that checks ARP answers. | Dynamic ARP Inspection."
+checked: 2026-12-26
+sources:
+  - "RFC 826: Address Resolution Protocol | https://www.rfc-editor.org/rfc/rfc826"
+  - "MITRE ATT&CK: ARP Cache Poisoning | https://attack.mitre.org/techniques/T1557/002/"
+  - "Wireshark wiki: Address Resolution Protocol | https://wiki.wireshark.org/AddressResolutionProtocol"
+---
+
+<Moment>
+
+“My bank says its certificate is wrong,” reports Amara, “but only here in the office. At home it is fine.” You feel a small chill. Something *between* Amara and the bank has changed.
+
+</Moment>
+
+Once a packet reaches your own street, the IP address is no longer enough. To hand it over, a device needs the <Term id="mac">MAC address</Term> of its neighbour. The way it finds out is surprisingly naive.
+
+## Switches learn by listening
+
+A <Term id="switch">switch</Term> connects the devices of one local network. When a <Term id="frame">frame</Term> arrives, the switch notes the sender's MAC address and the port it came from. After a few seconds it knows who is where, and it sends each frame only to the right port.
+
+That is good for speed, and it also means that your neighbour does not see your traffic. Not normally, at least.
+
+## Asking for a neighbour
+
+<Scene id="arp-switch" />
+
+The question-and-answer game is called <Term id="arp">ARP</Term>. The answers are kept in a small table for some minutes. You looked at this table in the last lab with `ip neigh`.
+
+ARP was written in 1982, when a network was a room full of colleagues who trusted each other. **It has no password, no signature, and no check.** Whoever answers is believed, even if nobody asked.
+
+## In the middle
+
+An attacker who is already in your local network can use this to stand between two devices. Then they can:
+
+- read everything that is not encrypted
+- change it on the way
+- try to weaken connections that *are* encrypted, which causes certificate warnings like Amara's
+
+The good news: this works only **inside the same local network**. An attacker on another continent first needs a foothold in yours. The same goes for a stranger in a café, by the way, where everyone shares one network.
+
+<Predict ask="How would this attack look in a packet capture?">
+
+One IP address with two different MAC addresses, and many ARP answers that nobody asked for, sent again and again. They have to be repeated, because the real router would otherwise correct the table.
+
+</Predict>
+
+## Defences
+
+1. **Dynamic ARP Inspection.** The switch compares each ARP answer with a list it trusts and drops the false ones. It gets that list from watching <Term id="dhcp">DHCP</Term>.
+2. **Encryption.** With <Term id="tls">TLS</Term>, someone in the middle sees only noise. This is why nobody should click away a certificate warning.
+3. **Smaller networks.** An attacker can fool only the devices in their own street.
+4. **Port security.** Limit which devices may use a socket in the wall at all.
+
+## VLANs: several networks in one switch
+
+A company does not buy a separate switch for each network. With a <Term id="vlan">VLAN</Term>, one switch behaves like several. Port 1 to 20 are “office”, port 21 to 30 are “warehouse”, and the two cannot see each other. Traffic between them has to go through a router or firewall, which is exactly what you wanted in the last lesson.
+
+VLANs separate. They do not encrypt, and a badly configured port can undo them. A classic mistake is a socket in the meeting room that is still in the server VLAN.
+
+## Investigate
+
+<Lab id="who-has" />
+
+<CheckTheAI
+  asked="Two MAC addresses answer for 10.20.10.1. What does it mean?"
+  claims={[
+    { text: 'It could be ARP spoofing, where a device pretends to be the router.', why: 'Yes. That is the most important possibility to check.' },
+    { text: 'The attacker must be in another country, so block foreign addresses at the firewall.', wrong: true, why: 'ARP never crosses a router. Whoever sends these answers is inside the local network, so a rule for foreign addresses does nothing.' },
+    { text: 'It can also be harmless, for example two routers that back each other up.', why: 'True. Failover pairs can move an address from one device to another. Check with the network team.' },
+    { text: 'The switch can tell you which port each MAC address is on.', why: 'Right. That is how you find the device.' },
+  ]}
+/>
+
+## What to remember
+
+- On the local network, devices find each other with ARP, and ARP believes everyone.
+- One IP address with two MAC addresses deserves a closer look.
+- The attacker has to be inside the same network.
+- Separate with VLANs, check with the switch, protect with encryption.

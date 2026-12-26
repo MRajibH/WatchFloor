@@ -1,0 +1,155 @@
+---
+title: Reading real traffic
+summary: Your first complete investigation. A warehouse computer was busy all night, and you have the recording. Find out what it did, and write it up.
+minutes: 120
+objectives:
+  - Start an investigation with a question, not with packet number one
+  - Use filters to go from thousands of packets to a few
+  - Recognise a beacon by its rhythm
+  - Write a short finding with evidence and a level of confidence
+scene: capture-funnel
+lab: the-quiet-beacon
+secplus: ["2.indicators", "4.investigation", "4.monitoring"]
+quiz:
+  - q: "You open a capture with 40,000 packets. What do you do first?"
+    right: "Look at who talks to whom, and pick what you cannot explain | Start with an overview and a question."
+    wrong:
+      - "Read from packet 1 to the end | You will be tired long before you find anything."
+      - "Search for the word “hacker” | Attackers are rarely that helpful."
+  - q: "What makes regular traffic every 300 seconds suspicious?"
+    right: "People are irregular. A steady rhythm means that a program is doing it, so you ask which one | It may be harmless, such as an update check. Find out."
+    wrong:
+      - "300 is a number that only malware uses | Many normal programs use it as well."
+      - "It uses too much bandwidth | Beacons are usually tiny."
+  - q: "Which filter shows only the start of each connection to 198.51.100.66?"
+    right: "`ip.dst == 198.51.100.66 && tcp.flags.syn == 1 && tcp.flags.ack == 0` | SYN without ACK is always the first packet."
+    wrong:
+      - "`ip.addr == 198.51.100.66` | This shows the whole conversation, in both directions."
+      - "`tcp.port == 198.51.100.66` | That is an address, not a port."
+  - q: "How should you state a finding?"
+    right: "The fact, the evidence, and how sure you are | Others can check it and decide how fast to act."
+    wrong:
+      - "“The computer was hacked by professionals” | You have evidence of a beacon, not of who is behind it."
+      - "“Something looks strange” | True, but nobody can act on it."
+  - q: "You found one infected computer. What is the best next search?"
+    right: "Which other computers contacted the same name or address? | One finding becomes the key to all the others."
+    wrong:
+      - "Whether the computer has the newest screen driver | It does not help here."
+      - "Who usually sits there, to tell their manager | People are not the target of an investigation like this."
+interview:
+  q: "Tell me about an investigation you have done."
+  a: "In a training case I had 25 minutes of night traffic from a warehouse computer. I started with who it talked to and found one outside address I could not explain. The DNS lookup just before gave me the name. When I filtered for the first packet of each connection, they were 300 seconds apart, so a program was calling home. One of the answers was different: it ordered a file, and right after that the computer sent stock-list.csv out. I was highly confident, because the order and the upload were both in plain text. I recommended isolating the machine and searching the DNS log for other computers that had asked for the same name."
+  points:
+    - "A clear path: question, filter, evidence, result"
+    - "You say how sure you are, and why"
+    - "You end with what should happen next"
+cards:
+  - "What is a beacon? | A small, regular message that malware sends to its operator."
+  - "How do you start with a large capture? | With an overview of who talks to whom, and one question."
+  - "Which filter shows the first packet of every TCP connection? | tcp.flags.syn == 1 && tcp.flags.ack == 0"
+  - "Name the three parts of a good finding. | The fact, the evidence, and how sure you are."
+  - "What do you search for after the first infected computer? | Every other computer that contacted the same name or address."
+checked: 2026-12-26
+sources:
+  - "Wireshark: Display filter reference | https://www.wireshark.org/docs/dfref/"
+  - "MITRE ATT&CK: Application Layer Protocol, Web Protocols | https://attack.mitre.org/techniques/T1071/001/"
+  - "Malware-Traffic-Analysis.net: free practice captures | https://www.malware-traffic-analysis.net/"
+---
+
+<Moment>
+
+“LF-WH-003 again,” says Priya. “That is the computer by gate 3. This time I recorded its traffic, twenty-five minutes in the middle of the night. The warehouse was locked.” She gives you the file. “Tell me what it was doing. Take your time, and *show me how you know*.”
+
+</Moment>
+
+This is the last lesson of the module, and it has very little theory. You already have everything you need: names, addresses, ports, handshakes, and HTTP. What is new is how to put them together without drowning.
+
+## From many to one
+
+<Scene id="capture-funnel" />
+
+## A method that always works
+
+**1. Ask a question.** Not “is there anything bad?”, but “which outside addresses can I not explain?” A question you can answer keeps you moving.
+
+**2. Get an overview.** In <Term id="wireshark">Wireshark</Term>, open *Statistics*, then *Conversations*. Sort by number of packets and by amount of data. Cross out everything you know.
+
+**3. Filter.** Take what is left, one at a time.
+
+**4. Look for the pattern.** When does it happen? How often? How much, and in which direction?
+
+**5. Follow one conversation** from the first packet to the last, and read what was said.
+
+**6. Write it down.** Do it while you work, not afterwards.
+
+### Filters you will use every week
+
+| You want to see | Filter |
+|---|---|
+| One computer | `ip.addr == 10.20.30.3` |
+| A whole network | `ip.addr == 10.20.30.0/24` |
+| All name lookups | `dns` |
+| Lookups of a certain name | `dns.qry.name contains "sync"` |
+| The first packet of each connection | `tcp.flags.syn == 1 && tcp.flags.ack == 0` |
+| Everything except one address | `!(ip.addr == 10.20.20.53)` |
+
+They work in Wireshark in exactly the same way.
+
+<Predict ask="A computer contacts an unknown server every five minutes. Is it infected?">
+
+Maybe. Update checks, clocks, and chat programs do the same. The rhythm tells you that it is a *program*. Now ask four more things: is the name known? Does it happen when nobody is there? What does it send? And do other computers do it too?
+
+</Predict>
+
+## The case
+
+Work through the goals in order. If you get stuck, use a hint. Professionals ask colleagues all the time.
+
+<Lab id="the-quiet-beacon" />
+
+## Say it so that others can act
+
+You found something. Now comes the part that makes you valuable. Compare these two messages:
+
+> Hey, gate 3 is hacked!! It is sending stuff to some weird server.
+
+> **LF-WH-003 is very likely infected.** Between 01:00 and 01:25 it contacted 198.51.100.66 (cdn-sync.example) six times, about every 300 seconds, while the warehouse was closed. At 01:16 the server ordered “get stock-list.csv”, and the computer uploaded about 48 KB. Confidence: high, because both messages are readable in the capture. **Please isolate the machine. I am searching the DNS log for other computers now.**
+
+The second one takes a minute longer to write. The reader knows what happened, how sure you are, and what to do.
+
+A useful scale for how sure you are:
+
+- **High:** direct evidence, and no other explanation fits.
+- **Medium:** the evidence fits, but another explanation is possible.
+- **Low:** a suspicion. Say what you would need in order to know.
+
+<CheckTheAI
+  asked="Summarise the traffic of LF-WH-003 for the incident ticket."
+  claims={[
+    { text: 'The computer looked up cdn-sync.example and then contacted 198.51.100.66.', why: 'The DNS answer and the connections are both in the capture.' },
+    { text: 'It repeated this about every 300 seconds, and the server answered “sleep 300”.', why: 'The times are 60, 360, 660, and so on, and the answers can be read.' },
+    { text: 'The attackers are a known group from abroad that targets shipping companies.', wrong: true, why: 'Nothing in the capture says who is behind it. Naming a group needs far more evidence. An address does not even tell you the country for certain.' },
+    { text: 'The file stock-list.csv was uploaded after the server asked for it.', why: 'The order and the POST to /up follow each other within two seconds.' },
+  ]}
+/>
+
+## Your portfolio piece
+
+Write your report in the [portfolio page](/toolkit/portfolio/). Keep it to one page:
+
+1. **Summary:** two sentences that a manager understands.
+2. **What happened:** a short timeline.
+3. **Evidence:** the filters you used, and the packets that prove it.
+4. **Confidence:** high, medium, or low, and why.
+5. **Next steps:** what should happen now.
+
+This is the first piece that shows real analyst work. Use it in applications.
+
+## You finished module 2
+
+Look at what you can do now. You follow a packet across the world, count in subnets, spot a liar on the local network, question DNS, explain what happens when you open a website, and find a beacon in the night. That is more than many people know when they apply for their first job.
+
+- Start with a question, not with packet one.
+- Rhythm betrays programs.
+- Fact, evidence, confidence, next step.
+- One finding is the key to the next.

@@ -1,0 +1,152 @@
+---
+title: Subnetting without fear
+summary: Subnetting has a bad name, and it is only counting in powers of two. Learn it once, with pictures, and use it to contain attackers.
+minutes: 90
+objectives:
+  - Read a network such as 10.20.10.0/26
+  - Work out how many devices fit, and where the network starts and ends
+  - Decide whether two addresses are in the same network
+  - Explain why smaller networks slow attackers down
+scene: subnet-split
+lab: subnet-drill
+secplus: ["3.infrastructure"]
+quiz:
+  - q: "How many devices fit in a /26 network?"
+    right: "62 | 32 minus 26 leaves 6 bits, which gives 64 addresses. Two are reserved."
+    wrong:
+      - "64 | That counts the network address and the broadcast address too."
+      - "26 | The number after the slash counts fixed bits, not devices."
+      - "254 | That is a /24."
+  - q: "Are 10.20.10.60 and 10.20.10.70 in the same /26 network?"
+    right: "No | /26 networks start at 0, 64, 128, and 192. So 60 is in the first one, and 70 is in the second."
+    wrong:
+      - "Yes, because the first three numbers are the same | That rule works only for /24."
+      - "Yes, because they are close together | A border can run between two neighbours."
+  - q: "What is the last address of a network used for?"
+    right: "Broadcast: a message to everyone in it | That is why no device may have it."
+    wrong:
+      - "The router | The router often has the first usable address, but that is only a habit."
+      - "The administrator | No address is reserved for a person."
+  - q: "Which network is bigger, a /24 or a /28?"
+    right: "The /24 | The fewer bits are fixed, the more are left for devices."
+    wrong:
+      - "The /28, because 28 is more than 24 | It is the other way round. A /28 has 14 devices, a /24 has 254."
+      - "They are the same size | One is 16 times as large as the other."
+  - q: "Why do security teams like smaller networks?"
+    right: "Traffic between them has to pass a point where it can be checked or blocked | This is called segmentation, and it slows down lateral movement."
+    wrong:
+      - "Smaller networks are always faster | Speed is not the main reason."
+      - "Attackers cannot see addresses in small networks | They can. They just reach fewer machines directly."
+interview:
+  q: "What is network segmentation, and how would you use it here?"
+  a: "It means splitting one large network into smaller ones and controlling the traffic between them. In a logistics company I would separate at least office laptops, servers, warehouse devices, and guests. Then I would allow only the connections that are needed, for example warehouse scanners to the stock server on one port, and nothing else. If a scanner is infected, it cannot reach the finance laptops. I would also log the blocked attempts, because a scanner that tries to reach finance is a very good alert."
+  points:
+    - "You give concrete groups, not only the definition"
+    - "You allow what is needed and block the rest"
+    - "You see that blocked traffic is useful evidence"
+cards:
+  - "What does /24 mean? | The first 24 bits name the network. The last 8 are for devices."
+  - "How do you calculate the usable addresses? | 2 to the power (32 minus the prefix), minus 2."
+  - "How many devices fit in /25, /26, /27, and /28? | 126, 62, 30, and 14."
+  - "Where do /26 networks start? | At 0, 64, 128, and 192."
+  - "Which two addresses can no device have? | The first, the network address, and the last, the broadcast address."
+  - "What is segmentation? | Splitting a network into parts and controlling the traffic between them."
+checked: 2026-12-26
+sources:
+  - "RFC 4632: Classless Inter-domain Routing (CIDR) | https://www.rfc-editor.org/rfc/rfc4632"
+  - "MITRE ATT&CK: Network Segmentation, mitigation M1030 | https://attack.mitre.org/mitigations/M1030/"
+---
+
+<Moment>
+
+Priya draws a line through the middle of the office network plan. “Today, a sick scanner in the warehouse can shake hands with every laptop in finance. I want a door between them.” That line has a name and a number, and you are about to learn how to draw it.
+
+</Moment>
+
+Many people are afraid of subnetting, because they were taught tables instead of the idea. The idea is this: **an address is a street and a house number, and you may choose where the street name ends.**
+
+## Street and house
+
+<Scene id="subnet-split" />
+
+In `10.20.10.14/24`, the number after the slash says how many bits belong to the street. This way of writing is called <Term id="cidr">CIDR</Term>. An IPv4 address has 32 bits in total, so 24 for the street leaves 8 for the house.
+
+### Three steps for every question
+
+**1. How many bits are left?** Take the prefix away from 32.
+
+**2. How big is the network?** Double 2 that many times: 2, 4, 8, 16, 32, 64, 128, 256.
+
+**3. How many devices fit?** Take away 2. The first address names the network. The last one is the <Term id="broadcast">broadcast</Term> address, which means “everyone here”.
+
+| Prefix | Bits left | Addresses | Devices | Networks start at |
+|---|---|---|---|---|
+| /24 | 8 | 256 | 254 | 0 |
+| /25 | 7 | 128 | 126 | 0, 128 |
+| /26 | 6 | 64 | 62 | 0, 64, 128, 192 |
+| /27 | 5 | 32 | 30 | 0, 32, 64, 96, … |
+| /28 | 4 | 16 | 14 | 0, 16, 32, 48, … |
+
+Look for the pattern. One more bit for the street means half as many houses.
+
+### A worked example
+
+*Which network does 10.20.10.100/27 belong to?*
+
+1. 32 − 27 = 5 bits are left.
+2. 5 bits give 32 addresses, so networks start at 0, 32, 64, **96**, 128, and so on.
+3. The biggest start that is not above 100 is 96. The network is `10.20.10.96/27`.
+4. It ends just before the next start: at 127. So the devices are .97 to .126.
+
+<Predict ask="Is 10.20.10.130 in the same /27 network as 10.20.10.100?">
+
+No. That network ends at 127. The address 130 belongs to the next one, which starts at 128. The two numbers look close, but there is a border between them.
+
+</Predict>
+
+## The older way to write it
+
+Some systems, Windows for example, show a **subnet mask** instead of a prefix. It says the same thing. Every fixed bit is a 1:
+
+| Prefix | Mask |
+|---|---|
+| /24 | 255.255.255.0 |
+| /25 | 255.255.255.128 |
+| /26 | 255.255.255.192 |
+| /27 | 255.255.255.224 |
+
+## Why this is a security tool
+
+Two devices in the same <Term id="subnet">subnet</Term> talk directly. Nothing stands between them, so nothing can say no. Two devices in *different* subnets have to go through a router or a firewall, and **that is a place where you can check, block, and record.**
+
+This is called **segmentation**. It is one of the best answers to <Term id="lateral-movement">lateral movement</Term>, the step where attackers walk from the first computer to the valuable one.
+
+Lanternfish is divided like this:
+
+| Network | For | May reach |
+|---|---|---|
+| 10.20.10.0/24 | Office laptops | Servers, internet |
+| 10.20.20.0/24 | Servers | Only what each one needs |
+| 10.20.30.0/24 | Warehouse devices | The stock server, one port |
+| 10.20.90.0/24 | Guests | Internet only |
+
+During an <Term id="incident">incident</Term>, you will look at the address of an infected machine and ask at once: *what else is in this street?* Those machines come first.
+
+## Train it
+
+Take your time with the first few. After about twenty, your eyes will do the work.
+
+<Lab id="subnet-drill" />
+
+<Callout kind="tip">
+
+Subnetting still appears in interviews and exams, partly because it shows calm thinking under pressure. Say your three steps aloud while you work. An interviewer who hears a clear method will forgive a small mistake in the counting.
+
+</Callout>
+
+## What to remember
+
+- The prefix says how many bits belong to the street.
+- Bits left, double 2, take away 2.
+- Networks start at multiples of their size.
+- A border between networks is a place where you can say no.

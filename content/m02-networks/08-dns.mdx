@@ -1,0 +1,141 @@
+---
+title: DNS, the internet's directory
+summary: Every connection begins with a question about a name. Learn how the answer is found, how attackers misuse it, and why its log is a treasure.
+minutes: 60
+objectives:
+  - Describe how a name becomes an address
+  - Look up A, MX, and TXT records with dig
+  - Recognise suspicious names in a DNS log
+  - Explain why DNS is one of the best sources for defenders
+scene: dns-lookup
+lab: ask-dns
+secplus: ["2.vectors", "2.indicators", "3.infrastructure", "4.investigation"]
+quiz:
+  - q: "Which server gives the final, official answer for a domain?"
+    right: "The authoritative server | It is in charge of that name. Everyone else passes the question on or remembers the answer."
+    wrong:
+      - "The root server | It only knows who is responsible for endings such as .com."
+      - "The web server of the domain | It delivers pages, not addresses."
+  - q: "What does the TTL of a DNS record say?"
+    right: "How long others may remember the answer | After that, they have to ask again."
+    wrong:
+      - "How long the domain is paid for | That is in the registration, not in the DNS record."
+      - "How many routers it may pass | That is the TTL of an IP packet. Same letters, different meaning."
+  - q: "Which name in a log deserves the closest look?"
+    right: "`x7f3a9q2kd8.badname.example`, asked for every 60 seconds | A random-looking name with a steady rhythm is typical of programs, not of people."
+    wrong:
+      - "`portal.lanternfish.example`, asked for at 09:00 | This is the company's own portal at the start of the working day."
+      - "`time.lanternfish.example`, once an hour | Clocks are checked regularly. That is normal."
+  - q: "Which record type names the mail server of a domain?"
+    right: "MX | Short for mail exchange."
+    wrong:
+      - "A | It gives an IPv4 address."
+      - "TXT | It holds free text, such as rules about who may send mail."
+  - q: "An employee clicked a link. Why check the DNS log first?"
+    right: "It shows which computers looked up the bad name, and when | One search tells you who else clicked."
+    wrong:
+      - "It contains a copy of the email | It contains only names and answers."
+      - "It removes the malware | A log only tells you what happened."
+interview:
+  q: "How can DNS help you to detect an attack?"
+  a: "Almost all malware looks up a name before it connects, so the DNS log shows early signs. I look for names that are very new or look random, for lookups at regular intervals, for many failed lookups in a row, and for unusually long names, which can carry stolen data. Once I have one bad name, I can search for every computer that asked for it. I also check that all devices use our own resolver, because a computer that asks an outside one directly is trying to avoid our log, or is badly configured."
+  points:
+    - "You name several signs, not only a list of bad domains"
+    - "You use one finding to look for more affected computers"
+    - "You think about devices that go around your resolver"
+cards:
+  - "What does DNS do? | It turns names into IP addresses, and answers other questions about a domain."
+  - "What do A, AAAA, MX, and TXT records hold? | An IPv4 address, an IPv6 address, the mail server, and free text."
+  - "What is a resolver? | The server that finds the answer for you and remembers it for a while."
+  - "What is an authoritative server? | The server that is officially in charge of a domain's records."
+  - "Name three warning signs in a DNS log. | Random-looking names, a steady rhythm, and very long names."
+  - "What does NXDOMAIN mean? | The name does not exist."
+checked: 2026-12-26
+sources:
+  - "RFC 1034: Domain names, concepts and facilities | https://www.rfc-editor.org/rfc/rfc1034"
+  - "MITRE ATT&CK: Application Layer Protocol, DNS | https://attack.mitre.org/techniques/T1071/004/"
+  - "Cloudflare Learning: What is DNS? | https://www.cloudflare.com/learning/dns/what-is-dns/"
+---
+
+<Moment>
+
+Priya slides a sticky note across the table. It has one word on it: `lanternfish-login.example`. “We do not own this,” she says. “Find out who in this building has been there.” You need one log and about thirty seconds.
+
+</Moment>
+
+People remember names, computers need numbers, and <Term id="dns">DNS</Term> translates. It is the most useful system on the network that nobody thinks about, until it fails. Then nothing seems to work at all.
+
+## Asking your way through
+
+<Scene id="dns-lookup" />
+
+Four players take part:
+
+| Who | What they know |
+|---|---|
+| **Resolver**, often run by your company or provider | How to find out, and recent answers |
+| **Root servers** | Who is in charge of each ending, such as `.com` or `.bd` |
+| **Top-level servers** | Who is in charge of each domain under that ending |
+| **Authoritative server** | The real answer |
+
+Read a name from right to left: in `portal.lanternfish.example`, first `.example`, then `lanternfish`, then `portal`. That is the order in which the question travels, and it is also how you should read a suspicious link.
+
+<Predict ask="Who owns the site behind paypal.com.secure-check.example?">
+
+Whoever registered `secure-check.example`. Everything to the left of it can be chosen freely, even “paypal.com”. The part that counts is just before the first single slash: the ending, and the one word in front of it.
+
+</Predict>
+
+## More than addresses
+
+A domain can hold several kinds of records:
+
+| Type | Answers | Example |
+|---|---|---|
+| A | Which IPv4 address? | `203.0.113.10` |
+| AAAA | Which IPv6 address? | `2001:db8::10` |
+| MX | Which server takes the mail? | `10 mail.lanternfish.example` |
+| CNAME | Which other name is meant? | `www` leads to the main name |
+| TXT | Free text, often rules for email | `v=spf1 ip4:203.0.113.25 -all` |
+| NS | Which server is in charge? | `ns1.dnshost.example` |
+
+That TXT line is worth remembering. It says: *only this one server may send mail for us, refuse everything else.* You will use it when you analyse phishing.
+
+You can ask for any of them. On Linux and macOS, use `dig`, and on Windows `nslookup` or `Resolve-DnsName`:
+
+```bash
+dig lanternfish.example MX
+```
+
+## How attackers use it
+
+- **Look-alike names.** `lanternfish-login.example`, or `lanternf1sh.example` with a one. Cheap to register, easy to miss.
+- **Calling home.** Malware looks up its server by name, so that the operator can move it to a new address at any time.
+- **Generated names.** Some malware tries hundreds of invented names a day until one works. In the log you see a storm of NXDOMAIN answers.
+- **Smuggling.** A name can be long, so stolen data can be hidden inside the question itself: `c2VjcmV0LWRhdGE.badname.example`. This is called DNS tunnelling.
+- **False answers.** Whoever controls the resolver decides where you end up.
+
+## Why defenders love it
+
+Look again at the last step of the scene. The resolver writes down **who asked for what, and when**. Even if the connection itself is encrypted, the question about the name usually passes through your resolver.
+
+This gives you a superpower. As soon as you know *one* bad name, you can ask: “which of our computers has ever looked this up?” The answer is the list of machines to check.
+
+That works only if every device uses *your* resolver. Browsers can also send encrypted DNS questions to a server outside. That is good for privacy at home, and in a company it is a blind spot you have to decide about.
+
+## Question it yourself
+
+<Lab id="ask-dns" />
+
+<Callout kind="job">
+
+Before you block a name, write down when it was first seen and who asked for it. After the block, watch the log a little longer. A computer that keeps asking for the blocked name still has the problem.
+
+</Callout>
+
+## What to remember
+
+- Resolver, root, top level, authoritative: the question travels from right to left.
+- Read names from the right. Everything on the left can be invented.
+- Random, regular, or very long names deserve a closer look.
+- One bad name plus one log gives you every affected computer.

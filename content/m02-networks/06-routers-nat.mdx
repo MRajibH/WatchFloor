@@ -1,0 +1,131 @@
+---
+title: Routers and NAT
+summary: Why your address at home is not the one the internet sees, and what that means when you try to find out who did something.
+minutes: 45
+objectives:
+  - Tell private and public addresses apart at a glance
+  - Explain what NAT changes in a packet
+  - Say why NAT is not a firewall
+  - Trace an outside address back to a device inside
+scene: nat-translation
+lab: private-or-public
+secplus: ["3.infrastructure", "4.investigation"]
+quiz:
+  - q: "Which of these is a private address?"
+    right: "172.20.1.5 | The range from 172.16 to 172.31 is private."
+    wrong:
+      - "172.40.1.5 | 40 is outside the private range."
+      - "8.8.8.8 | This is a well-known public DNS server."
+      - "198.51.100.7 | This range is public. It is reserved for examples."
+  - q: "What does a router with NAT write into its table?"
+    right: "Which inside address and port belong to which outside port | Without this note, it could not deliver the answer."
+    wrong:
+      - "The content of every page you visit | NAT needs only addresses and ports."
+      - "The passwords of all users | It never needs them."
+  - q: "A partner reports an attack from your public address. What do you need to find the computer?"
+    right: "The exact time, the port, and your router's log | Many devices share that address. Time and port tell them apart."
+    wrong:
+      - "Only the address | It points to the whole office."
+      - "The MAC address from the partner's log | The partner never saw it."
+  - q: "Is NAT a replacement for a firewall?"
+    right: "No. It drops unexpected traffic as a side effect, but it has no rules and does nothing about outgoing traffic | Malware that calls home from inside passes straight through."
+    wrong:
+      - "Yes, because nobody can reach the inside | Connections that start inside are allowed, and that is how most malware works."
+      - "Yes, but only with IPv6 | IPv6 usually does not use NAT at all."
+  - q: "What is port forwarding?"
+    right: "A fixed note that sends traffic from outside to one device inside | It opens a door on purpose, so the device behind it must be well protected."
+    wrong:
+      - "A way to make the internet faster | It changes where traffic goes, not how fast."
+      - "An attack on the router | It is a normal setting, which can be misused."
+interview:
+  q: "Your internet provider says that your company's IP address attacked someone. How do you find the source?"
+  a: "I ask for the exact time with the time zone, the destination address, and if possible the source port. Because of NAT, our whole office shares that address, so I need the firewall or NAT log to see which internal address had that connection. Then the DHCP log tells me which device used that internal address at that time. If we do not keep those logs, we cannot answer the question, and that would be the first thing I would want to change."
+  points:
+    - "You ask for time, time zone, and port"
+    - "You go step by step: NAT log, then DHCP log"
+    - "You notice that missing logs are a finding too"
+cards:
+  - "Name the three private IPv4 ranges. | 10.x.x.x, 172.16.x.x to 172.31.x.x, and 192.168.x.x."
+  - "What does NAT do? | It replaces private addresses with a public one as traffic leaves, and turns them back for the answers."
+  - "Why is NAT not a firewall? | It has no rules, and it lets everything out that starts inside."
+  - "Which details do you need to trace a connection behind NAT? | The exact time, the ports, and the NAT log."
+  - "What does an address that starts with 169.254 tell you? | The device got no answer from DHCP."
+checked: 2026-12-26
+sources:
+  - "RFC 1918: Address Allocation for Private Internets | https://www.rfc-editor.org/rfc/rfc1918"
+  - "RFC 3022: Traditional IP Network Address Translator | https://www.rfc-editor.org/rfc/rfc3022"
+  - "RFC 6598: Shared address space for providers | https://www.rfc-editor.org/rfc/rfc6598"
+---
+
+<Moment>
+
+An email arrives from a stranger: “Your address 203.0.113.5 has tried to break into our server. Please stop.” Lanternfish has 140 people, and all of them share that address.
+
+</Moment>
+
+There are far more devices in the world than IPv4 addresses. The trick that keeps everything working is simple, and it is running in your home right now. For an investigator, it is also one of the most common dead ends.
+
+## Inside and outside
+
+Three ranges are **private**. Anyone may use them, and routers on the internet refuse to carry them:
+
+| Range | Often used by |
+|---|---|
+| `10.0.0.0/8` | Companies |
+| `172.16.0.0/12`, which is 172.16 to 172.31 | Companies, Docker |
+| `192.168.0.0/16` | Homes and small offices |
+
+Your laptop and your neighbour's laptop may both be `192.168.1.20`. This is not a problem, because the two never meet.
+
+Everything else is mostly **public** and unique in the whole world. You can look up which organisation a public address belongs to, with a service called WHOIS or its newer form, RDAP.
+
+## The translator at the door
+
+<Scene id="nat-translation" />
+
+<Term id="nat">NAT</Term> works like the front desk of a hotel. Guests call out, and the person they call sees only the number of the hotel. When they call back, the front desk remembers which room it was.
+
+<Predict ask="A website blocks your office address after an attack. Who is affected?">
+
+Everyone in the office. Behind NAT, one bad device gives all the others a bad name. That is also why blocking a single address on your own side can lock out many innocent people at once, for example a whole university or a mobile network.
+
+</Predict>
+
+## NAT is not a firewall
+
+Many people believe that NAT protects them. It is half true, and half truths are dangerous.
+
+- **True:** a stranger cannot simply start a connection to a device inside, because the router has no note for it.
+- **Not true:** that you are safe. Most malware starts the connection *from the inside*. It calls out, the router makes a friendly note, and the answers come straight back in.
+
+A real <Term id="firewall">firewall</Term> has rules, for both directions, and it writes down what it refused.
+
+With **port forwarding**, someone makes a permanent note on purpose: “everything for port 8080 goes to the camera in the warehouse.” Now the whole world can knock on that camera. Forgotten port forwards are among the first things to look for when you check a network.
+
+## Answering the stranger
+
+How do you find one device among 140?
+
+1. **Ask for details.** The exact time *with the time zone*, the destination, and the source port.
+2. **Look in the NAT or firewall log.** At 14:32:07, port 40217 belonged to 10.20.30.3.
+3. **Look in the DHCP log.** At that time, 10.20.30.3 was given to a certain MAC address, the terminal at gate 3.
+4. **Now investigate that device.**
+
+Without the logs, the trail ends at the front door. If you ever have to choose which logs to keep, choose these two early.
+
+## Train your eye
+
+<Lab id="private-or-public" />
+
+<Callout kind="job">
+
+Time zones cause more confusion than attackers do. Your firewall may write local time, the partner UTC, and the cloud something else. Convert everything to UTC first, and write “UTC” behind every time in your notes.
+
+</Callout>
+
+## What to remember
+
+- 10, 172.16 to 172.31, and 192.168 are private.
+- NAT hides many devices behind one address, for good people and bad people alike.
+- NAT is not a firewall. Most malware calls from the inside.
+- Time, port, NAT log, DHCP log: that is the way back to the device.

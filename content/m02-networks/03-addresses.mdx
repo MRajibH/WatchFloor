@@ -1,0 +1,136 @@
+---
+title: MAC, IPv4, and IPv6 addresses
+summary: A device has more than one address, and each answers a different question. Learn which one to trust, and which one you will find in which log.
+minutes: 45
+objectives:
+  - Explain the difference between a MAC address and an IP address
+  - Find the addresses and the gateway of a computer
+  - Read the short form of an IPv6 address
+  - Say what an address can and cannot prove
+scene: address-hops
+lab: find-your-addresses
+secplus: ["3.infrastructure", "4.assets"]
+quiz:
+  - q: "A packet travels from your laptop to a server abroad. Which address changes at every router?"
+    right: "The MAC address | It is only valid for one trip to the next device."
+    wrong:
+      - "The destination IP address | It has to stay the same, or the packet would get lost."
+      - "The port number | It leads to a program, and routers normally leave it alone."
+  - q: "A web server log shows the address of a visitor. Which kind is it?"
+    right: "An IP address | The MAC address of the visitor never reaches the server."
+    wrong:
+      - "A MAC address | It never leaves the visitor's own network."
+      - "The street address | An IP address can suggest a region, but not a house."
+  - q: "Can you rely on a MAC address to identify a person?"
+    right: "No. It can be changed, and phones often use random ones | It is a useful hint, but it proves little by itself."
+    wrong:
+      - "Yes, it is burned into the hardware for ever | Software can send a different one."
+      - "Yes, each person has exactly one | Each network card has its own, and people share devices."
+  - q: "What does `::` mean in an IPv6 address?"
+    right: "One long run of zeros, left out to save space | It may appear only once in an address."
+    wrong:
+      - "The start of a port number | Ports are written after square brackets."
+      - "An error | It is normal and very common."
+  - q: "Which command shows the addresses of a Windows computer, including the MAC address?"
+    right: "`ipconfig /all` | On Linux, use `ip addr`."
+    wrong:
+      - "`whoami` | That shows the user, not the network."
+      - "`ping` | That tests whether another computer answers."
+interview:
+  q: "You see a suspicious internal IP address in a log. How do you find the device?"
+  a: "First I note the exact time, because internal addresses are often handed out by DHCP and change. The DHCP log tells me which MAC address had that IP at that moment, and often the name of the device. With the MAC address I can check the inventory, and the switch can tell me which port it is on. If it was on Wi-Fi, the access point log shows which user signed in. I keep in mind that a MAC address can be faked, so I look for a second piece of evidence."
+  points:
+    - "You ask for the time first"
+    - "You use the DHCP log to link IP and MAC"
+    - "You know that a MAC address is a clue, not proof"
+cards:
+  - "What does a MAC address identify? | A network card, on the local network only."
+  - "What does an IP address identify? | Where a device is on a network, so that packets can reach it from anywhere."
+  - "Which address stays the same from start to end? | The IP address. (NAT is the exception.)"
+  - "How long is an IPv4 address, and how long is an IPv6 address? | 32 bits and 128 bits."
+  - "What does an IPv6 address that starts with fe80 mean? | It works only on the local network."
+  - "Which Linux command shows your addresses? | ip addr"
+checked: 2026-12-26
+sources:
+  - "RFC 4291: IPv6 Addressing Architecture | https://www.rfc-editor.org/rfc/rfc4291"
+  - "RFC 1918: Private addresses | https://www.rfc-editor.org/rfc/rfc1918"
+  - "RFC 5737: Address blocks reserved for documentation | https://www.rfc-editor.org/rfc/rfc5737"
+---
+
+<Moment>
+
+“The alert says 10.20.10.41,” you tell Tomasz. “Whose computer is that?” He sighs. “Today? Or last Thursday?” That question is the whole lesson.
+
+</Moment>
+
+People have a name, a phone number, and an address at home, and each is useful for something different. Computers are the same. If you mix up their addresses, you investigate the wrong machine.
+
+## Two addresses, two jobs
+
+| | <Term id="mac">MAC address</Term> | <Term id="ip">IP address</Term> |
+|---|---|---|
+| Looks like | `02:42:0a:14:0a:3c` | `10.20.10.60` |
+| Belongs to | The network card | The place in the network |
+| Used for | The next device only | The whole journey |
+| Changes when you move | No | Yes |
+| Seen by a server on the internet | Never | Yes, often in translated form |
+
+Think of a parcel. The IP address is the address on the label, from the first day to the last. The MAC address is the name of the person who carries it *right now*.
+
+<Scene id="address-hops" />
+
+<Predict ask="You see the MAC address 02:42:0a:14:0a:01 in a log written in the office. Where is this device?">
+
+In the same local network as the machine that wrote the log. MAC addresses do not cross routers. In fact, the address in many of your logs will simply be the router's.
+
+</Predict>
+
+## IPv4
+
+An IPv4 address is 32 <Term id="bit">bits</Term>, written as four numbers from 0 to 255. That gives about 4.3 billion addresses. It sounded like a lot in 1981, and there have not been enough for years. So most devices use **private** addresses inside, and share one public address outside. You will see how in [Routers and NAT](/learn/networks/routers-nat/).
+
+## IPv6, in five minutes
+
+<Term id="ipv6">IPv6</Term> uses 128 bits. There are enough addresses for every grain of sand to have its own network. They are written in <Term id="hex">hex</Term>, in eight groups:
+
+```text
+2001:0db8:0000:0000:0000:0000:0000:0010
+```
+
+Two rules make them shorter. Zeros at the start of a group may go, and *one* run of zero groups becomes `::`. So this is the same address:
+
+```text
+2001:db8::10
+```
+
+You will meet these beginnings:
+
+- `fe80:` works only on the local network. Every device has one.
+- `2` or `3` at the start means a public address.
+- `fc` or `fd` at the start means a private one.
+- `::1` is the computer itself, like `127.0.0.1`.
+
+<Callout kind="careful" title="The forgotten door">
+
+Most systems have IPv6 switched on, even in companies that say “we do not use it”. If the firewall rules and the monitoring cover only IPv4, an attacker can walk past them on the other protocol. When you review a network, always ask: *and what about IPv6?*
+
+</Callout>
+
+## What an address can prove
+
+- An IP address **plus an exact time** can lead you to a device, through the DHCP log.
+- An IP address does **not** identify a person. Several people may share a device, and many devices may share an address.
+- A MAC address can be changed with one command. Modern phones invent a new one for each Wi-Fi network, to protect privacy.
+
+Write “the laptop assigned to d.reyes”, and not “Daniel did it”. The difference matters, to Daniel and also in court.
+
+## Find them
+
+<Lab id="find-your-addresses" />
+
+## What to remember
+
+- IP for the whole journey, MAC for the next step.
+- An address without a time is half a clue.
+- Addresses point to devices, not to people.
+- Do not forget IPv6. It is probably already there.

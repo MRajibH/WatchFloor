@@ -23,7 +23,7 @@ export default function BootSequence() {
           <Device at={[70, 210]} kind="disk" label="Disk" tone={s >= 2 && s !== 5 ? 'friendly' : 'plain'} />
           <Wire points={[[95, 78], [205, 78]]} on={s >= 1} />
           <Wire points={[[96, 210], [160, 210], [205, 190]]} on={s === 2 || s === 3 || s === 6} tone="friendly" />
-          <rect x={205} y={22} width={258} height={246} rx={6} fill="color-mix(in oklch, var(--ink-0) 60%, transparent)" stroke="var(--line-strong)" />
+          <rect x={205} y={22} width={258} height={246} rx={6} fill="color-mix(in srgb, var(--ink-0) 60%, transparent)" stroke="var(--line-strong)" />
           <T x={217} y={42} anchor="start" weight={500}>Memory</T>
           <Show when={s === 0}><T x={334} y={150} size={14}>empty</T></Show>
           {names.map((n, i) => (

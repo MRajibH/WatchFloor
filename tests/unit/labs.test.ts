@@ -64,7 +64,11 @@ describe.each(labs.map((l) => [l.id, l] as const))('%s', (_, lab) => {
       expect(packets.map((p) => p.no)).toEqual(packets.map((_, i) => i + 1));
       expect(lab.tasks.map((t) => t.goal).sort()).toEqual(lab.goals.map((g) => g.id).sort());
       for (const t of lab.tasks) {
-        if (t.kind === 'select') for (const n of t.accept) expect(packets[n - 1], `packet ${n}`).toBeDefined();
+        if (t.kind === 'select') {
+          for (const n of t.accept) expect(packets[n - 1], `packet ${n}`).toBeDefined();
+          const named = [...lab.goals.find((g) => g.id === t.goal)!.hints[2].matchAll(/\b\d+\b/g)].map((m) => Number(m[0]));
+          expect(named.some((n) => t.accept.includes(n)), `last hint of "${t.goal}" should name a right packet`).toBe(true);
+        }
         if (t.kind === 'filter') {
           const filter = /`([^`]+)`/.exec(lab.goals.find((g) => g.id === t.goal)!.hints[2])![1]!;
           expect(packets.filter(compileFilter(filter)).map((p) => p.no)).toEqual(t.shows);

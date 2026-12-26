@@ -31,7 +31,7 @@ export default function VmVsContainer() {
             {[0, 1, 2].map((i) => { const bad = s === 4 && i === 0; return <g key={i}><Zone x={250 + i * 73} y={130} w={68} h={84} tone={bad ? 'hostile' : 'plain'} /><Chip x={256 + i * 73} y={140} w={56} h={36} tone={bad ? 'hostile' : 'plain'}>App</Chip><Chip x={256 + i * 73} y={181} w={56} h={26} size={12}>files</Chip></g>; })}
             <T x={357} y={28} weight={600}>Containers</T>
           </Show>
-          <Show when={s === 3}><path d="M68 214v18" stroke="var(--hostile)" strokeWidth="2.5" strokeDasharray="3 3" /><Tick at={[68, 236]} good={false} /><T x={300} y={90} size={13}>stopped by the hypervisor</T></Show>
+          <Show when={s === 3}><path d="M68 214v18" stroke="var(--hostile)" strokeWidth="2.5" strokeDasharray="3 3" /><Tick at={[68, 236]} good={false} /><T x={357} y={76} size={13}>stopped by the</T><T x={357} y={94} size={13}>hypervisor</T></Show>
           <Show when={s === 4}><path d="M284 208v16m-5-5 5 6 5-6" stroke="var(--hostile)" strokeWidth="2.5" fill="none" /><T x={357} y={100} size={13} tone="hostile">thinner wall</T></Show>
           <Show when={s === 5}><Tick at={[212, 24]} good /><T x={357} y={76} size={13}>quick and light</T><T x={357} y={96} size={13}>not for malware</T></Show>
         </>

@@ -1,0 +1,120 @@
+---
+title: Layers and envelopes
+summary: Networks are built in layers, and each one adds its own envelope. Once you see them, every packet and every security tool makes more sense.
+minutes: 50
+objectives:
+  - Name the four layers of the TCP/IP model and what each one does
+  - Explain encapsulation with a real packet
+  - Say which devices read which layer
+  - Open a packet and read it layer by layer
+scene: encapsulation
+lab: open-the-envelope
+secplus: ["3.infrastructure", "4.investigation"]
+quiz:
+  - q: "Which layer adds port numbers?"
+    right: "Transport | TCP and UDP carry the ports, which lead to the right program."
+    wrong:
+      - "Internet | This layer adds IP addresses."
+      - "Link | This layer adds hardware addresses for the next stop."
+      - "Application | This is the message itself."
+  - q: "What is encapsulation?"
+    right: "Each layer wraps the data in its own envelope before passing it down | Yes. On the other side, the envelopes come off in the opposite order."
+    wrong:
+      - "Making data smaller | That is compression. Encapsulation makes it slightly larger."
+      - "Making data secret | That is encryption."
+  - q: "Someone says “this is a layer 7 attack”. What do they mean?"
+    right: "It targets the application, for example a web form | Layer 7 in the OSI model is the application layer."
+    wrong:
+      - "It is the seventh attack today | The number describes the layer."
+      - "It damages the cables | That would be layer 1."
+  - q: "Which device normally reads only the outer, hardware address?"
+    right: "A switch | It works on the local network and does not need the IP address."
+    wrong:
+      - "A web server | It opens every envelope down to the message."
+      - "A router | It reads the IP address."
+  - q: "Your browser uses HTTPS. What can a router on the way see?"
+    right: "The addresses and ports, but not the message | It needs the addresses to do its work. The content is encrypted."
+    wrong:
+      - "Everything, because it handles the packet | Handling an envelope is not the same as reading the letter."
+      - "Nothing at all | Then it could not deliver the packet."
+interview:
+  q: "Explain the OSI model. Why is it useful in security work?"
+  a: "It describes a network in seven layers, from the cable up to the application. Real networks follow the simpler TCP/IP model with four, but people use the OSI numbers to talk about where something happens. For me it is a checklist. When something is wrong, I can ask layer by layer: is there a link, an address, a route, an open port, a valid certificate, a working application? It also tells me what a control can see. A simple firewall works with addresses and ports, while a web application firewall reads the request itself."
+  points:
+    - "You know that OSI is a model, and TCP/IP is what is used"
+    - "You use it to find faults, not only to recite it"
+    - "You connect layers to what security tools can see"
+cards:
+  - "Name the four TCP/IP layers from top to bottom. | Application, transport, internet, link."
+  - "What does the transport layer add? | Port numbers, and with TCP also sequence numbers."
+  - "What does the internet layer add? | The IP addresses of the sender and the receiver."
+  - "What does the link layer add? | The hardware address of the next device."
+  - "What is encapsulation? | Each layer wraps the data in its own envelope."
+  - "What do people mean by layer 7? | The application layer, such as HTTP."
+checked: 2026-12-26
+sources:
+  - "RFC 1122: Requirements for Internet Hosts | https://www.rfc-editor.org/rfc/rfc1122"
+  - "Cloudflare Learning: What is the OSI model? | https://www.cloudflare.com/learning/ddos/glossary/open-systems-interconnection-model-osi/"
+  - "Wireshark User's Guide | https://www.wireshark.org/docs/wsug_html_chunked/"
+---
+
+<Moment>
+
+A vendor shows you a new firewall. “It works at layer 7,” they say proudly. Priya looks at you. “Is that good?” By the end of this lesson you can answer, and also say what it costs.
+
+</Moment>
+
+How do a phone in Dhaka and a server in Toronto, made by different companies in different years, understand each other? They agree on layers. Each layer has one job, does it well, and does not care how the others do theirs.
+
+## Four layers, four jobs
+
+| Layer | Job | Question it answers | Examples |
+|---|---|---|---|
+| Application | The message | *What* do we want to say? | HTTP, DNS, email |
+| Transport | The right program | *Which program*, and did it all arrive? | <Term id="tcp">TCP</Term>, <Term id="udp">UDP</Term> |
+| Internet | The right computer | *Which computer* in the world? | IP |
+| Link | The next device | *Who is next* on this cable or radio? | Ethernet, Wi-Fi |
+
+When you send something, it goes down through the layers, and each one adds its own <Term id="header">header</Term>, like a letter that goes into bigger and bigger envelopes. This is called <Term id="encapsulation">encapsulation</Term>.
+
+<Scene id="encapsulation" />
+
+## The seven-layer version
+
+You will also hear about the **OSI model**. It has seven layers, and people use its numbers all the time:
+
+| OSI | Name | In the TCP/IP model |
+|---|---|---|
+| 7, 6, 5 | Application, presentation, session | Application |
+| 4 | Transport | Transport |
+| 3 | Network | Internet |
+| 2, 1 | Data link, physical | Link |
+
+You do not need to argue about layers 5 and 6. Remember three numbers: **2 is the local network, 3 is IP, 4 is TCP and UDP, and 7 is the application.** That was four numbers. You will be glad of all of them.
+
+## Why this helps in security
+
+**It tells you what a tool can see.** A simple <Term id="firewall">firewall</Term> looks at layers 3 and 4: this address, that port, yes or no. It is fast, and it cannot see that a request on port 443 contains an attack. A layer 7 firewall reads the request itself. It sees more, but it is slower and has to open the encryption first. So the vendor's sentence is good news with a price.
+
+**It tells you where an attack happens.** False answers about hardware addresses happen at layer 2. A scan for open ports happens at layer 4. A malicious form entry happens at layer 7. Each needs a different defence.
+
+**It gives you a checklist.** When something does not work, go through the layers from the bottom: is there a link? An address? A route? An open port? A correct answer from the application?
+
+<Predict ask="A user can open websites by typing an IP address, but not by name. Which layers work?">
+
+Link, internet, and transport all work, because the page loads. The name lookup, DNS, does not. You found the fault with one test, and you did not have to touch a single cable.
+
+</Predict>
+
+## Take a packet apart
+
+Real packets look exactly like the envelopes in the scene. The most popular tool for reading them is <Term id="wireshark">Wireshark</Term>, which is free. The viewer in this lab works in the same way, so what you learn here you can use there.
+
+<Lab id="open-the-envelope" />
+
+## What to remember
+
+- Application, transport, internet, link: message, program, computer, next device.
+- Every layer adds an envelope on the way down and removes one on the way up.
+- Ask of every security tool: which layers can it see?
+- When something fails, check from the bottom up.

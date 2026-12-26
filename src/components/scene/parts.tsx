@@ -115,7 +115,7 @@ export function Zone({ x, y, w, h, title, tone = 'plain', dashed }: { x: number;
   const quiet = tone === 'plain' || tone === 'off';
   return (
     <>
-      <m.rect x={x} y={y} width={w} height={h} rx={6} initial={false} animate={{ fill: quiet ? 'color-mix(in oklch, var(--ink-0) 60%, transparent)' : soft[tone], stroke: quiet ? 'var(--line-strong)' : ink[tone] }} strokeWidth={quiet ? 1 : 1.8} strokeDasharray={dashed ? '5 4' : undefined} />
+      <m.rect x={x} y={y} width={w} height={h} rx={6} initial={false} animate={{ fill: quiet ? 'color-mix(in srgb, var(--ink-0) 60%, transparent)' : soft[tone], stroke: quiet ? 'var(--line-strong)' : ink[tone] }} strokeWidth={quiet ? 1 : 1.8} strokeDasharray={dashed ? '5 4' : undefined} />
       {title && <T x={x + 10} y={y + 18} size={12.5} anchor="start" weight={500} tone={quiet ? undefined : tone}>{title}</T>}
     </>
   );

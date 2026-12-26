@@ -1,0 +1,133 @@
+---
+title: TCP, UDP, and ports
+summary: How two programs start a conversation, what an open port really is, and how to tell open, closed, and blocked apart from three small signs.
+minutes: 55
+objectives:
+  - Describe the three-way handshake
+  - Choose between TCP and UDP for a task
+  - Tell open, closed, and filtered ports apart in a capture
+  - Recognise a port scan
+scene: tcp-handshake
+lab: three-way
+secplus: ["2.indicators", "3.infrastructure", "4.investigation"]
+quiz:
+  - q: "What is the right order of the TCP handshake?"
+    right: "SYN, then SYN and ACK, then ACK | Ask, agree and ask back, confirm."
+    wrong:
+      - "ACK, SYN, FIN | FIN ends a connection."
+      - "SYN, ACK, RST | RST refuses or breaks a connection."
+  - q: "You send a SYN and get a RST. What do you know?"
+    right: "The computer is there, but nothing listens on that port | A closed door is still an answer."
+    wrong:
+      - "The computer is switched off | Then nobody would answer."
+      - "A firewall dropped your packet | Then you would usually hear nothing at all."
+  - q: "Why does a video call often use UDP?"
+    right: "A late packet is useless, so it is better to go on than to wait for it | A tiny glitch is better than a frozen picture."
+    wrong:
+      - "UDP is encrypted and TCP is not | Neither encrypts by itself."
+      - "UDP checks that everything arrives | That is what TCP does."
+  - q: "One address sends SYN to 200 ports on one server within two seconds. What is it?"
+    right: "Most likely a port scan | Nobody needs 200 services at once."
+    wrong:
+      - "A large download | A download uses one or a few ports."
+      - "A normal website visit | That uses port 443, perhaps with a few connections."
+  - q: "What is an open port?"
+    right: "A port number where a program is waiting for connections | No program, no open port. To close it, stop the program."
+    wrong:
+      - "A hole in the computer's case | It is a number, not a physical thing."
+      - "Always a security problem | A web server needs one. A problem is one that nobody knows about."
+interview:
+  q: "What is the difference between TCP and UDP? Give an example of each."
+  a: "TCP opens a connection with a three-way handshake, numbers the data, confirms it, and repeats what is lost, so it suits web pages, email, and file transfer. UDP just sends, without a handshake or receipts, so it is quick and light. DNS lookups, voice, and video use it. The newest web protocol, HTTP/3, also runs on UDP and does the checking itself. For security it matters that UDP senders are easier to fake, which attackers use in some flooding attacks."
+  points:
+    - "Handshake and receipts against speed"
+    - "A fitting example for each"
+    - "One consequence for security"
+cards:
+  - "What are the three steps of the TCP handshake? | SYN, then SYN and ACK, then ACK."
+  - "What does RST mean? | Reset: the connection is refused or broken off."
+  - "TCP or UDP: which confirms that data arrived? | TCP."
+  - "Open, closed, filtered: which signs do you see? | SYN and ACK, RST, and silence."
+  - "What is a port? | A number that leads to one program on a computer."
+  - "Name the ports for SSH, DNS, HTTP, and HTTPS. | 22, 53, 80, and 443."
+checked: 2026-12-26
+sources:
+  - "RFC 9293: Transmission Control Protocol | https://www.rfc-editor.org/rfc/rfc9293"
+  - "RFC 768: User Datagram Protocol | https://www.rfc-editor.org/rfc/rfc768"
+  - "MITRE ATT&CK: Network Service Discovery | https://attack.mitre.org/techniques/T1046/"
+  - "IANA: Service name and port number registry | https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml"
+---
+
+<Moment>
+
+“The server is down,” writes Farhan. You check, and it answers. “*Which part* is down?” you ask. A computer is not one thing. It is a house with 65,535 numbered doors, and only some of them open.
+
+</Moment>
+
+An IP address leads to a computer. But that computer runs a web server, a mail program, and a dozen other things. How does a packet find the right one? And how do two programs agree that they are talking to each other?
+
+## Ports: numbered doors
+
+A <Term id="port">port</Term> is a number from 0 to 65,535. A program that offers something *listens* at one of them. These are the ones you will see most often:
+
+| Port | Service | Port | Service |
+|---|---|---|---|
+| 22 | <Term id="ssh">SSH</Term>, remote control | 443 | HTTPS, encrypted web |
+| 25 | SMTP, mail between servers | 445 | SMB, Windows file sharing |
+| 53 | <Term id="dns">DNS</Term>, names | 3389 | RDP, Windows remote desktop |
+| 80 | HTTP, web without encryption | 389 | LDAP, directory of users |
+
+Your own side uses a port as well, a random high number such as 51022. That is how your computer tells ten open browser tabs apart.
+
+The number is only a habit. Nothing stops malware from using port 443, precisely because every firewall lets it through. **A port tells you what is expected, not what it is.**
+
+## TCP: a careful conversation
+
+<Scene id="tcp-handshake" />
+
+<Term id="tcp">TCP</Term> is like a phone call between two very polite people. Both make sure that the other one is listening, they number what they say, and they ask again if something was not clear.
+
+To end the call, both sides send FIN, “finished”. If something is wrong, one side sends RST, “reset”, and hangs up.
+
+## UDP: a postcard
+
+<Term id="udp">UDP</Term> has no greeting, no numbers, and no receipts. You write, you send, you hope. That sounds bad, but it is perfect when speed matters more than perfection.
+
+| | TCP | UDP |
+|---|---|---|
+| Start | Handshake | None |
+| Lost data | Sent again | Gone |
+| Good for | Web pages, files, email | DNS, voice, video, games |
+
+<Predict ask="A thief wants to send a message with a false return address. Is TCP or UDP easier?">
+
+UDP. With TCP, the answer to the first packet goes to the false address, so the handshake never completes. With UDP there is no handshake. Attackers use this to make other servers flood a victim with answers it never asked for.
+
+</Predict>
+
+## Three answers to one knock
+
+When you knock on a port with a SYN, one of three things happens. Learn these by heart, because they come up everywhere:
+
+- **SYN, ACK:** *come in.* The port is **open**. A program is listening.
+- **RST:** *nobody lives here.* The port is **closed**. The computer is on.
+- **Nothing:** the port is **filtered**. A firewall threw the packet away without a word.
+
+A port scanner such as <Term id="nmap">Nmap</Term> does nothing more than knock on many doors and sort these three answers. Now you know how it works, and how it looks from the other side: one address, many ports, no real conversation.
+
+## Read the signs
+
+<Lab id="three-way" />
+
+<Callout kind="law">
+
+Scanning your own computers is fine. Scanning someone else's without permission can be an offence in some countries, and it breaks the rules of most internet providers. You know the rule: own it, or have it in writing.
+
+</Callout>
+
+## What to remember
+
+- A port leads to a program. The number is a habit, not proof.
+- SYN, SYN-ACK, ACK opens a TCP connection.
+- Open answers, closed refuses, filtered stays silent.
+- One source, many ports, no conversation: that is a scan.
