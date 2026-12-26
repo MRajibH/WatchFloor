@@ -23,7 +23,7 @@ export default function Encapsulation() {
         const depth = s <= 3 ? s : s === 4 ? 0 : 3;
         return (
           <>
-            {layers.map((l, i) => <g key={l.name}><T x={14} y={l.y + 24} anchor="start" size={13} weight={500} tone={i === depth && s < 5 ? 'signal' : undefined}>{l.name}</T>{i < 3 && <path d={`M14 ${l.y + 48}H466`} stroke="var(--line)" />}</g>)}
+            {layers.map((l, i) => <g key={l.name}><T x={14} y={l.y + 24} anchor="start" size={13} weight={500} tone={i === depth && s < 5 ? 'signal' : undefined}>{l.name}</T>{i < 3 && <path d={`M14 ${l.y + 58}H466`} stroke="var(--line)" />}</g>)}
             <Show when={s !== 5}>
               <Move y={layers[depth]!.y}>
                 <Move opacity={depth >= 3 ? 1 : 0}><Chip x={112} y={6} w={44} h={30} mono size={12} tone="hostile">ETH</Chip></Move>
@@ -31,7 +31,7 @@ export default function Encapsulation() {
                 <Move opacity={depth >= 1 ? 1 : 0}><Chip x={200} y={6} w={44} h={30} mono size={12} tone="ok">TCP</Chip></Move>
                 <Chip x={246} y={6} w={122} h={30} mono size={12} tone="signal">GET /invoices</Chip>
               </Move>
-              <T x={240} y={layers[depth]!.y + 56} size={12} mono>{layers[depth]!.note}</T>
+              <T x={240} y={layers[depth]!.y + 51} size={12} mono>{layers[depth]!.note}</T>
             </Show>
             <Show when={s === 5}>
               {[['HTTPS hides this', 'signal', 246, 122, 0], ['firewall', 'ok', 200, 168, 1], ['router', 'friendly', 158, 210, 2], ['switch', 'hostile', 112, 256, 3]].map(([n, t, x, w, i]) => <Chip key={n as string} x={x as number} y={30 + (i as number) * 64} w={w as number} h={30} tone={t as 'ok'}>{n as string}</Chip>)}

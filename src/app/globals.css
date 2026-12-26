@@ -190,6 +190,7 @@
   .lesson-body :not(pre) > code, .inline-code {
     @apply rounded-sm bg-ink-2 px-1.5 py-0.5 font-mono;
     font-size: 0.88em;
+    overflow-wrap: anywhere;
   }
   .lesson-body pre {
     @apply overflow-x-auto rounded-md border border-line bg-ink-1 p-4 font-mono;
@@ -197,7 +198,7 @@
     line-height: 1.65;
     max-width: 78ch;
   }
-  .lesson-body .table-scroll { max-width: 78ch; overflow-x: auto; }
+  .lesson-body .table-scroll { position: relative; max-width: 78ch; overflow-x: auto; }
   .lesson-body table { width: 100%; border-collapse: collapse; font-size: 0.97rem; line-height: 1.5; }
   .lesson-body th { @apply border-b border-line-strong text-left font-semibold; padding: 0.5rem 0.9rem 0.5rem 0; vertical-align: bottom; }
   .lesson-body td { @apply border-b border-line; padding: 0.55rem 0.9rem 0.55rem 0; vertical-align: top; }

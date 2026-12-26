@@ -19,7 +19,7 @@ export function CvTool() {
   const setCv = useProgress((s) => s.setCv);
   const all = Object.values(cv).join('\n');
   const tips = [...weak.filter(([re]) => re.test(all)).map(([, t]) => t), ...(cv.projects && !/\d/.test(cv.projects) ? ['Add a number to at least one project. “240 sign-ins” is stronger than “many sign-ins”.'] : []), ...(cv.projects && !/github|http|www|gitlab/i.test(all) ? ['Link to your work, so that a reader can check it.'] : []), ...(all.length > 3400 ? ['This is getting long. One page is enough for a first job.'] : [])];
-  const block = (title: string, text: string, bullets = true) => text.trim() && <section className="mt-5"><h2 className="border-b border-current pb-1 text-base">{title}</h2>{bullets ? <ul className="mt-2 list-disc space-y-1 pl-5">{text.split('\n').filter((l) => l.trim()).map((l, i) => <li key={i}>{l}</li>)}</ul> : <p className="mt-2">{text}</p>}</section>;
+  const block = (title: string, text: string, bullets = true) => text.trim() && <section className="mt-5"><h3 className="border-b border-current pb-1 font-sans text-base">{title}</h3>{bullets ? <ul className="mt-2 list-disc space-y-1 pl-5">{text.split('\n').filter((l) => l.trim()).map((l, i) => <li key={i}>{l}</li>)}</ul> : <p className="mt-2">{text}</p>}</section>;
 
   return (
     <div className="grid gap-10 lg:grid-cols-2">
@@ -32,8 +32,8 @@ export function CvTool() {
       </form>
       <div>
         <button type="button" className="btn btn-go no-print mb-4" onClick={() => print()}><Icon name="print" size={18} />Print, or save as PDF</button>
-        <article aria-label="Preview of your CV" className="min-h-[40rem] rounded-sm bg-white p-8 text-[0.95rem] leading-relaxed text-neutral-900 print:min-h-0 print:p-0 [&_h2]:font-sans">
-          <h1 className="text-[1.9rem]">{cv.name || 'Your name'}</h1><p className="text-lg text-neutral-700">{cv.headline || 'Junior SOC analyst'}</p><p className="mt-1 text-neutral-700">{cv.contact}</p>
+        <article aria-label="Preview of your CV" className="min-h-[40rem] rounded-sm bg-white p-8 text-[0.95rem] leading-relaxed text-neutral-900 print:min-h-0 print:p-0">
+          <h2 className="font-display! text-[1.9rem]">{cv.name || 'Your name'}</h2><p className="text-lg text-neutral-700">{cv.headline || 'Junior SOC analyst'}</p><p className="mt-1 text-neutral-700">{cv.contact}</p>
           {block('Summary', cv.summary, false)}{block('Projects', cv.projects)}{block('Skills', cv.skills)}{block('Experience', cv.experience)}{block('Education and certificates', cv.education)}
         </article>
       </div>

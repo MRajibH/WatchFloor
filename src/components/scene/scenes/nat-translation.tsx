@@ -27,7 +27,7 @@ export default function NatTranslation() {
           <Show when={s >= 2}><T x={160} y={204} anchor="start" size={12} weight={600}>NAT table</T><Chip x={156} y={212} w={208} mono size={12} tone={s === 2 || s === 3 ? 'signal' : 'plain'}>:40001 = 10.20.10.14</Chip></Show>
           <Show when={s >= 4}><Chip x={156} y={242} w={208} mono size={12} tone={s === 4 ? 'friendly' : 'plain'}>:40002 = 10.20.10.27</Chip></Show>
           <Show when={s === 5}><Device at={[428, 240]} kind="person" tone="hostile" size={0.8} /></Show>
-          <Flow path={[[404, 232], [282, 142]]} show={s === 5} label="to :5555" tone="hostile" /><Show when={s === 5} delay={1}><Tick at={[240, 66]} good={false} /></Show>
+          <Flow path={[[404, 232], [312, 160]]} show={s === 5} label="to :5555" tone="hostile" /><Show when={s === 5} delay={1}><Tick at={[240, 66]} good={false} /></Show>
         </>
       )}
     </ScenePlayer>

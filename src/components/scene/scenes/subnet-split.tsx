@@ -20,7 +20,7 @@ export default function SubnetSplit() {
           <>
             {[...'10.20.10'.split('.'), '14'].map((o, i) => <Chip key={i} x={112 + i * 66} y={12} w={60} h={32} mono size={16} tone={i < 3 ? 'friendly' : 'signal'}>{o}</Chip>)}
             <T x={400} y={34} size={16} mono anchor="middle">{cut ? '/25' : '/24'}</T>
-            <T x={208} y={62} size={12} tone="friendly">street (24 bits)</T><T x={340} y={62} size={12} tone="signal">house (8 bits)</T>
+            <T x={208} y={62} size={12} tone="friendly">street ({cut ? 25 : 24} bits)</T><T x={340} y={62} size={12} tone="signal">house ({cut ? 7 : 8} bits)</T>
             <Show when={!cut}><Zone x={14} y={82} w={452} h={184} title="10.20.10.0/24" tone={s === 2 ? 'hostile' : 'plain'} /></Show>
             <Show when={cut}><Zone x={14} y={82} w={200} h={184} title="10.20.10.0/25" tone="friendly" /><Zone x={266} y={82} w={200} h={184} title="10.20.10.128/25" tone="signal" /></Show>
             <Show when={s === 1}><T x={240} y={150} size={22} mono>256 - 2 = 254</T><T x={240} y={178} size={13}>.0 names the network, .255 is for everyone</T></Show>

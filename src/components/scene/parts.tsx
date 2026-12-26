@@ -40,8 +40,8 @@ const shapes = {
 } as const;
 export type Shape = keyof typeof shapes;
 
-export function T({ x, y, children, size = 13, tone, mono, anchor = 'middle', weight }: { x: number; y: number; children: ReactNode; size?: number; tone?: Tone; mono?: boolean; anchor?: 'start' | 'middle' | 'end'; weight?: number }) {
-  return <text x={x} y={y} fontSize={size} textAnchor={anchor} fontWeight={weight} fill={tone && tone !== 'plain' ? ink[tone] : 'var(--text)'} fontFamily={mono ? 'var(--font-plex-mono)' : 'var(--font-plex)'}>{children}</text>;
+export function T({ x, y, children, size = 13, tone, mono, anchor = 'middle', weight, halo }: { x: number; y: number; children: ReactNode; size?: number; tone?: Tone; mono?: boolean; anchor?: 'start' | 'middle' | 'end'; weight?: number; /** Keeps the text readable where a cable passes behind it. */ halo?: boolean }) {
+  return <text x={x} y={y} fontSize={size} textAnchor={anchor} fontWeight={weight} fill={tone && tone !== 'plain' ? ink[tone] : 'var(--text)'} fontFamily={mono ? 'var(--font-plex-mono)' : 'var(--font-plex)'} {...(halo ? { stroke: 'var(--ink-1)', strokeWidth: 5, strokeLinejoin: 'round' as const, paintOrder: 'stroke' } : {})}>{children}</text>;
 }
 
 export function Device({ at: [x, y], kind, label, sub, tone = 'plain', size = 1, labelAbove }: { at: Point; kind: Shape; label?: string; sub?: string; tone?: Tone; size?: number; labelAbove?: boolean }) {
@@ -53,8 +53,8 @@ export function Device({ at: [x, y], kind, label, sub, tone = 'plain', size = 1,
       <g transform={`translate(${x} ${y}) scale(${size})`} fill="none" stroke={quiet ? 'var(--text)' : ink[tone]} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">{shapes[kind]}</g>
       {tone === 'hostile' && <g transform={`translate(${x + r - 2} ${y - r + 2})`}><path d="M0-9L9 7H-9z" fill="var(--hostile)" stroke="var(--ink-1)" strokeWidth="1.5" strokeLinejoin="round" /><path d="M0-3.5v5M0 4v.4" stroke="var(--ink-0)" strokeWidth="1.9" strokeLinecap="round" /></g>}
       {tone === 'ok' && <g transform={`translate(${x + r - 2} ${y - r + 2})`}><circle r="8" fill="var(--ok)" stroke="var(--ink-1)" strokeWidth="1.5" /><path d="M-3.5 0l2.5 2.8L3.8-2.8" stroke="var(--ink-0)" strokeWidth="1.9" fill="none" strokeLinecap="round" strokeLinejoin="round" /></g>}
-      {label && <T x={x} y={labelAbove ? y - r - 8 - (sub ? 14 : 0) : y + r + 16} weight={500}>{label}</T>}
-      {sub && <T x={x} y={labelAbove ? y - r - 8 : y + r + 31} size={12} mono>{sub}</T>}
+      {label && <T x={x} y={labelAbove ? y - r - 8 - (sub ? 14 : 0) : y + r + 16} weight={500} halo>{label}</T>}
+      {sub && <T x={x} y={labelAbove ? y - r - 8 : y + r + 31} size={12} mono halo>{sub}</T>}
     </m.g>
   );
 }

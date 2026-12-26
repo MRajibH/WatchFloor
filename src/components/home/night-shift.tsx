@@ -1,5 +1,6 @@
 'use client';
 
+import { useReducedMotion } from 'motion/react';
 import * as m from 'motion/react-m';
 import { useEffect, useState } from 'react';
 import { MotionRoot } from '@/components/scene/motion-root';
@@ -32,9 +33,17 @@ const night: Event[] = [
 ];
 const BEAT = 3000;
 
+/** Ordinary traffic, so that the network looks alive before anything goes wrong. */
+function Traffic({ from, to, delay, show }: { from: Point; to: Point; delay: number; show: boolean }) {
+  if (!show) return null;
+  return <m.circle r={3} fill="var(--friendly)" initial={{ x: from[0], y: from[1], opacity: 0 }} animate={{ x: [from[0], to[0]], y: [from[1], to[1]], opacity: [0, 0.9, 0.9, 0] }} transition={{ duration: 2.4, delay, repeat: Infinity, repeatDelay: 3.6, ease: 'linear' }} />;
+}
+
 /** A one-minute night shift. The visitor watches the log and cuts off the right machine, or does not. */
 export function NightShift() {
-  const calm = useProgress((s) => s.settings.motion === 'reduced');
+  const wantsCalm = useReducedMotion();
+  const motion = useProgress((s) => s.settings.motion);
+  const calm = motion === 'reduced' || (motion === 'system' && Boolean(wantsCalm));
   const [at, setAt] = useState(-1);
   const [auto, setAuto] = useState(true);
   const [cut, setCut] = useState<Id[]>([]);
@@ -72,6 +81,7 @@ export function NightShift() {
               const hot = [a, b].every((id) => spread.includes(id)) && !cut.some((id) => id === a || id === b);
               return <Wire key={a + b} points={[machines[a].at, machines[b].at]} on={hot} tone="hostile" base={!cut.includes(a) && !cut.includes(b)} />;
             })}
+            {!calm && !over && cables.map(([a, b], i) => <Traffic key={`t${a}${b}`} from={machines[i % 2 ? a : b].at} to={machines[i % 2 ? b : a].at} delay={i * 0.9} show={!cut.includes(a) && !cut.includes(b)} />)}
             <Wire points={[[240, 52], [410, 26]]} on={calling} tone="hostile" dashed base={at >= 3 && !cut.includes('gate')} />
             <Flow key={`c${at}`} path={[machines.gate.at, machines.gw.at, [398, 28]]} show={calling} tone="hostile" seconds={1.6} stay={false} />
             <Flow path={[machines.gate.at, machines.files.at]} show={at === 5 && !over && !cut.includes('gate')} label="admin" tone="hostile" seconds={1.3} stay={false} />
@@ -85,7 +95,6 @@ export function NightShift() {
               </g>
             ))}
             {at >= 3 && <T x={424} y={20} size={12} mono anchor="middle" tone="hostile">198.51.100.66</T>}
-            {!started && <m.circle cx={240} cy={52} r={34} fill="none" stroke="var(--signal)" strokeWidth={2} initial={{ opacity: 0.7 }} animate={{ opacity: [0.7, 0], scale: [1, 1.5] }} transition={{ duration: 2.2, repeat: Infinity }} />}
           </svg>
         </MotionRoot>
       </div>

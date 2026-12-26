@@ -14,7 +14,7 @@ export default function Home() {
   return (
     <div className="mx-auto max-w-[84rem] px-4 sm:px-6">
       <div className="grid items-end gap-x-14 gap-y-6 pt-10 pb-9 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:pt-16 lg:pb-11">
-        <h1 className="text-[2.5rem] leading-[1.03] font-bold sm:text-[3.6rem] lg:text-[4.3rem]">Learn to defend a company. Start with one alert.</h1>
+        <h1 className="text-[2.5rem] leading-[1.03] font-bold sm:text-[3.6rem] lg:text-[4.3rem]"><span className="block">Learn to defend a company.</span> <span className="block">Start with one alert.</span></h1>
         <div>
           <p className="max-w-[46ch] text-lg leading-relaxed text-text-2">A complete cybersecurity course for people with no background. You work your first alert in lesson one, and you finish with a portfolio an employer can check.</p>
           <div className="mt-5 flex flex-wrap gap-3">
@@ -45,9 +45,12 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="mt-24" aria-labelledby="see">
-        <h2 id="see" className="max-w-[22ch] text-[2rem]">See it, then do it</h2>
-        <p className="mt-4 mb-8 max-w-[62ch] text-text-2">Every lesson has an animated explainer that you step through at your own pace, a lab you work with your own hands, and questions that explain each wrong answer. This one is from the lesson on DNS. Press Next.</p>
+      <section className="mt-24 grid gap-x-14 gap-y-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]" aria-labelledby="see">
+        <div>
+          <h2 id="see" className="text-[2rem]">See it, then do it</h2>
+          <p className="mt-4 max-w-[46ch] text-text-2">Every lesson has an animated explainer that you step through at your own pace, a lab you work with your own hands, and questions that explain each wrong answer.</p>
+          <p className="mt-3 max-w-[46ch] text-text-2">This one is from the lesson on DNS. Press Next.</p>
+        </div>
         <Scene id="dns-lookup" />
       </section>
 

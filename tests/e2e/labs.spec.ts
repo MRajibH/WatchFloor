@@ -1,0 +1,137 @@
+import type { Page } from '@playwright/test';
+import pythonLab from '../../content/labs/failed-logins.ts';
+import huntLab from '../../content/labs/first-hunt.ts';
+import { expect, finished, seed, test } from './helpers.ts';
+
+const open = async (page: Page, id: string, data = {}) => {
+  await seed(page, { lessons: finished, ...data });
+  await page.goto(`/labs/${id}/`);
+  await page.getByRole('button', { name: 'Start the lab' }).click();
+};
+const done = (page: Page) => expect(page.getByText('Lab finished.')).toBeVisible({ timeout: 25_000 });
+
+test('alert desk: evidence, decision, action, and note', async ({ page }) => {
+  await open(page, 'first-alert');
+  await expect(page.getByText('You have 0.')).toBeVisible();
+  for (const name of ['Laptop updates', 'Sign-in log', 'Ask Amara', 'After the sign-in']) await page.getByRole('button', { name }).click();
+  await page.getByRole('button', { name: /False alarm/ }).click();
+  await expect(page.getByText('Check that against the evidence')).toBeVisible();
+  await page.getByRole('button', { name: /Real attack/ }).click();
+  await page.getByRole('button', { name: /End all sessions/ }).click();
+  await page.getByLabel(/Write three or four sentences/).fill('At 08:47 Amara was at the desk while 198.51.100.23 signed in. I reset the password and told Priya.');
+  await done(page);
+});
+
+test('terminal: find, record, and stop the odd process', async ({ page }) => {
+  await open(page, 'find-the-odd-process');
+  const line = page.getByLabel(/Command line/);
+  for (const c of ['ps aux', 'ls -la /tmp/.cache', 'sha256sum /tmp/.cache/kworkerd', 'sudo kill 1077']) { await line.fill(c); await line.press('Enter'); }
+  await page.getByLabel(/PID of the process/).fill('999');
+  await page.getByRole('button', { name: 'Check' }).click();
+  await expect(page.getByText('Not that one. Look again.')).toBeVisible();
+  await page.getByLabel(/PID of the process/).fill('1077');
+  await page.getByRole('button', { name: 'Check' }).click();
+  await done(page);
+  await line.press('ArrowUp');
+  await expect(line).toHaveValue('sudo kill 1077');
+});
+
+test('packet viewer: filter, choose, and answer the beacon case', async ({ page }) => {
+  await open(page, 'the-quiet-beacon');
+  const filter = page.getByLabel('Display filter');
+  await filter.fill('ip.dst = 1');
+  await page.getByRole('button', { name: 'Apply' }).click();
+  await expect(page.getByText('I cannot read the filter from here')).toBeVisible();
+  await filter.fill('ip.dst == 198.51.100.66 && tcp.flags.syn == 1 && tcp.flags.ack == 0');
+  await page.getByRole('button', { name: 'Apply' }).click();
+  await expect(page.getByText('Showing 6 of 42 packets')).toBeVisible();
+  await page.getByRole('button', { name: 'Clear' }).click();
+  await page.getByRole('button', { name: 'Open packet 32' }).click();
+  await page.getByRole('button', { name: 'Use packet 32' }).click();
+  for (const [label, text] of [[/unknown address/, '198.51.100.66'], [/name was looked up/, 'cdn-sync.example'], [/How many seconds/, '300'], [/Which file/, 'stock-list.csv']] as const) { const box = page.getByLabel(label); await box.fill(text); await box.press('Enter'); }
+  await done(page);
+});
+
+test('encoder bench: peel two layers', async ({ page }) => {
+  await open(page, 'decode-the-note', { labs: { 'decode-the-note': { goals: ['n1', 'n2', 'n3'], hints: 0 } } });
+  await page.getByRole('button', { name: 'Base64' }).click();
+  await expect(page.getByText(/not complete Base64|not text/)).toBeVisible();
+  await page.getByRole('button', { name: 'Hex' }).click();
+  await page.getByRole('button', { name: 'Base64' }).click();
+  await expect(page.getByText('call 198.51.100.66 every 5 min')).toBeVisible();
+  await done(page);
+});
+
+test('SIEM console: every question can be answered, and mistakes are explained', async ({ page }) => {
+  await open(page, 'first-hunt');
+  const editor = page.getByLabel('KQL query');
+  await editor.fill('SigninEvent | take 5');
+  await page.getByRole('button', { name: 'Run query' }).click();
+  await expect(page.getByText(/There is no table called SigninEvent.*SigninEvents/)).toBeVisible();
+  for (const [i, t] of huntLab.engine === 'siem' ? huntLab.tasks.entries() : []) {
+    await page.getByRole('button', { name: `Question ${i + 1}` }).click();
+    await editor.fill(t.solution);
+    await editor.press('Shift+Enter');
+    await expect(page.getByText('That answers the question.')).toBeVisible();
+  }
+  await done(page);
+});
+
+test('Python runs in the browser, and an endless loop can be stopped', async ({ page }) => {
+  test.setTimeout(60_000);
+  await open(page, 'failed-logins');
+  const editor = page.getByLabel('Python code');
+  const run = page.getByRole('button', { name: 'Run' });
+  await expect(run).toBeEnabled({ timeout: 30_000 });
+  await editor.fill('while True:\n    pass');
+  await run.click();
+  await page.getByRole('button', { name: 'Stop' }).click();
+  await expect(page.getByText('Stopped.')).toBeVisible();
+  await editor.fill('print(1 / 0)');
+  await run.click();
+  await expect(page.getByText('ZeroDivisionError')).toBeVisible({ timeout: 30_000 });
+  await editor.fill(pythonLab.engine === 'python' ? pythonLab.solution : '');
+  await run.click();
+  await done(page);
+});
+
+test('web sandbox: break in, repair, retest, and find the trace', async ({ page }) => {
+  await open(page, 'sql-login');
+  const go = page.getByRole('button', { name: 'Sign in' });
+  await expect(go).toBeEnabled({ timeout: 20_000 });
+  await go.click();
+  await expect(page.getByText('Wrong username or password')).toBeVisible();
+  await page.getByLabel('Username').fill("'");
+  await go.click();
+  await expect(page.getByText(/Server error/)).toBeVisible();
+  await page.getByLabel('Username').fill("admin' -- ");
+  await go.click();
+  await expect(page.getByText('Signed in as admin (administrator)')).toBeVisible();
+  await page.getByLabel('Use the fixed version').check();
+  await go.click();
+  await expect(page.getByText('Wrong username or password')).toBeVisible();
+  await page.locator('li', { hasText: 'result=success' }).getByRole('button', { name: 'Report' }).click();
+  await done(page);
+});
+
+test('attack labs stay locked until the lesson on permission is finished', async ({ page }) => {
+  await seed(page);
+  await page.goto('/labs/sql-login/');
+  await expect(page.getByText('It opens after you finish')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Start the lab' })).toHaveCount(0);
+});
+
+test('sorting, ordering, and subnet labs work with the keyboard', async ({ page }) => {
+  await open(page, 'boot-order');
+  await page.getByRole('button', { name: 'Check the order' }).press('Enter');
+  await expect(page.getByText(/of 7 are in the right place/)).toBeVisible();
+  await page.goto('/labs/subnet-drill/');
+  await page.getByRole('button', { name: 'Start the lab' }).press('Enter');
+  await page.getByLabel('Your answer').fill('1');
+  await page.getByLabel('Your answer').press('Enter');
+  await expect(page.getByText(/The answer is/)).toBeVisible();
+  await page.goto('/labs/private-or-public/');
+  await page.getByRole('button', { name: 'Start the lab' }).press('Enter');
+  for (let i = 0; i < 10; i++) await page.getByRole('button', { name: 'Private', exact: true }).press('Enter');
+  await expect(page.getByText(/4 of 10 right the first time/)).toBeVisible();
+});

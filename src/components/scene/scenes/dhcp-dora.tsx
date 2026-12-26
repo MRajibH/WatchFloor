@@ -26,7 +26,7 @@ export default function DhcpDora() {
           <Flow path={[[214, 66], [104, 84]]} show={s === 6} label="Offer!" tone="hostile" seconds={1.2} />
           <Show when={s === 4}><Chip x={36} y={178} w={124} mono size={12} tone="ok">mask /24</Chip><Chip x={178} y={178} w={124} mono size={12} tone="ok">router .90.1</Chip><Chip x={320} y={178} w={124} mono size={12} tone="ok">DNS .20.53</Chip><Chip x={178} y={214} w={124} mono size={12} tone="ok">lease 8 h</Chip></Show>
           <Show when={s === 5}><T x={240} y={176} size={12} weight={600}>DHCP log</T><Chip x={62} y={186} w={356} mono size={12}>Tue 15:02 .90.41 02:5e:11:7c:03:9a tablet</Chip><Chip x={62} y={218} w={356} mono size={12}>Tue 16:47 .90.42 02:9d:40:18:e2:07 phone</Chip></Show>
-          {s >= 1 && s <= 4 && <T x={240} y={250} size={13}>{['', 'D', 'D O', 'D O R', 'D O R A'][s]}</T>}
+          {s >= 1 && s <= 4 && <T x={240} y={264} size={13}>{['', 'D', 'D O', 'D O R', 'D O R A'][s]}</T>}
         </>
       )}
     </ScenePlayer>

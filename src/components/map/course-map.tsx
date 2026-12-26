@@ -17,12 +17,13 @@ const look: Record<ModuleState, string> = {
 const say: Record<ModuleState, string> = { done: 'Protected', started: 'In progress', ready: 'Ready', planned: 'Coming' };
 
 function Node({ mod, state, done }: { mod: ModuleIndex; state: ModuleState; done: number }) {
+  const ready = mod.lessons.filter((l) => l.ready).length;
   return (
     <Link href={moduleHref(mod)} className={`relative z-10 flex h-full flex-col rounded-md border-[1.5px] p-3.5 no-underline transition-colors ${look[state]}`}>
       <span className="flex items-center justify-between font-mono text-xs"><span className={state === 'planned' ? '' : 'text-text-2'}>{mod.number === null ? 'Track' : `Module ${mod.number}`}</span>
         <Icon name={state === 'done' ? 'check' : (icons[mod.id] ?? 'arrow')} size={18} className={state === 'done' ? 'text-ok' : state === 'started' ? 'text-signal' : 'text-text-3'} /></span>
       <span className="mt-2 font-display text-[1.02rem] leading-tight font-semibold">{mod.title.replace('Track: ', '').replace(/^./, (c) => c.toUpperCase())}</span>
-      <span className="mt-auto pt-3 text-[0.85rem]"><span className={state === 'done' ? 'text-ok' : ''}>{mod.asset}: {say[state].toLowerCase()}</span>{state === 'started' && `, ${done} of ${mod.lessons.length}`}</span>
+      <span className="mt-auto pt-3 text-[0.85rem]"><span className={state === 'done' ? 'text-ok' : ''}>{state === 'ready' && ready < mod.lessons.length ? `Preview: ${ready} of ${mod.lessons.length} lessons` : `${mod.asset}: ${say[state].toLowerCase()}`}</span>{state === 'started' && `, ${done} of ${mod.lessons.length}`}</span>
     </Link>
   );
 }

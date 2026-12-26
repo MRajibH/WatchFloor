@@ -25,8 +25,8 @@ function List({ moduleId, current, headings }: { moduleId: string; current: stri
               ? <Link href={`/learn/${mod.slug}/${l.slug}/`} aria-current={here ? 'page' : undefined} className={`block py-1.5 leading-snug no-underline hover:text-text ${here ? 'font-semibold text-text' : 'text-text-2'}`}>{l.title}{done && <span className="sr-only"> (finished)</span>}</Link>
               : <span className="block py-1.5 leading-snug text-text-3">{l.title} (coming)</span>}
             {here && headings.length > 0 && (
-              <ul className="mb-2 space-y-1 text-[0.93rem]">
-                {headings.map((h) => <li key={h.id}><a href={`#${h.id}`} className="text-text-2 no-underline hover:text-text hover:underline">{h.text}</a></li>)}
+              <ul className="mb-2 text-[0.93rem]">
+                {headings.map((h) => <li key={h.id}><a href={`#${h.id}`} className="block py-1 leading-snug text-text-2 no-underline hover:text-text hover:underline">{h.text}</a></li>)}
               </ul>
             )}
           </li>

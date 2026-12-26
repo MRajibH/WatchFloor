@@ -23,10 +23,10 @@ export default function DnsLookup() {
           {['Root', '.example', 'lanternfish'].map((n, i) => <Device key={n} at={S[i]!} kind="database" label={n} tone={s === i + 1 ? 'signal' : 'plain'} />)}
           <Flow path={[L, R]} show={s === 0} label="portal…?" seconds={1.3} />
           {[0, 1, 2].map((i) => <Flow key={i} path={[R, S[i]!]} show={s === i + 1} label="portal…?" seconds={1.2} stay={false} />)}
-          {['ask .example', 'ask lanternfish', '203.0.113.10'].map((t, i) => <Flow key={t} path={[S[i]!, [246, 150 + (i - 1) * 34]]} show={s === i + 1} label={t} tone={i === 2 ? 'ok' : 'friendly'} delay={1.3} seconds={1.2} />)}
+          {['ask .example', 'ask lanternfish', '203.0.113.10'].map((t, i) => <Flow key={t} path={[S[i]!, [298, 150 + (i - 1) * 40]]} show={s === i + 1} label={t} tone={i === 2 ? 'ok' : 'friendly'} delay={1.3} seconds={1.2} />)}
           <Flow path={[R, L]} show={s === 4} label="203.0.113.10" tone="ok" seconds={1.3} />
           <Show when={s === 4}><Chip x={128} y={220} w={124} mono size={12} tone="ok">kept for 300 s</Chip></Show>
-          <Show when={s === 5}><Chip x={14} y={218} w={292} mono size={12} align="start">09:14 .10.14 portal.lanternfish.example</Chip><Chip x={14} y={250} w={292} mono size={12} align="start" tone="hostile">02:14 .30.3 x7f3a9.badname.example</Chip><T x={160} y={210} size={12} weight={600}>DNS log</T></Show>
+          <Show when={s === 5}><Chip x={8} y={218} w={308} mono size={12} align="start">09:14 .10.14 portal.lanternfish.example</Chip><Chip x={8} y={250} w={308} mono size={12} align="start" tone="hostile">02:14 .30.3 x7f3a9.badname.example</Chip><T x={160} y={210} size={12} weight={600}>DNS log</T></Show>
         </>
       )}
     </ScenePlayer>
