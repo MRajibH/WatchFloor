@@ -80,4 +80,4 @@ export const httpRequest = (method: string, host: string, uri: string, extra: [s
 export const httpReply = (code: number, text: string, extra: [string, string][] = []) => ({
   proto: 'HTTP', info: `HTTP/1.1 ${code} ${text}`, layer: { name: 'HTTP', fields: [['Status', `${code} ${text}`], ...extra] as [string, string][] }, f: { 'http.response.code': code },
 });
-export const tls = (info: string, fields: [string, string][], name?: string) => ({ proto: 'TLS', info, layer: { name: 'TLS', fields }, f: name ? { 'tls.handshake.extensions_server_name': name } : {} });
+export const tls = (info: string, fields: [string, string][], name?: string) => ({ proto: 'TLS', info, layer: { name: 'TLS', fields }, f: (name ? { 'tls.handshake.extensions_server_name': name } : {}) as Packet['f'] });

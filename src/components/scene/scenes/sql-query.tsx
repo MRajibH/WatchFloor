@@ -26,8 +26,8 @@ export default function SqlQuery() {
             <Show when={s < 5}>
               <T x={16} y={116} anchor="start" size={12} weight={600}>What the database reads</T>
               <Chip x={14} y={124} w={452} h={32} mono align="start">SELECT role FROM drivers</Chip>
-              <Chip x={14} y={162} w={252} h={32} mono align="start" tone={bad ? 'hostile' : s === 1 ? 'signal' : 'plain'}>WHERE username = '{typed}'</Chip>
-              <g opacity={s === 3 || s === 4 ? 0.35 : 1}><Chip x={272} y={162} w={194} h={32} mono align="start">AND password = '…'</Chip></g>
+              <Chip x={14} y={162} w={252} h={32} mono align="start" tone={bad ? 'hostile' : s === 1 ? 'signal' : 'plain'}>{`WHERE username = '${typed}'`}</Chip>
+              <g opacity={s === 3 || s === 4 ? 0.35 : 1}><Chip x={272} y={162} w={194} h={32} mono align="start">{`AND password = '…'`}</Chip></g>
               <Show when={s === 3 || s === 4}><path d="M276 178H462" stroke="var(--hostile)" strokeWidth="2.5" /><T x={369} y={216} size={13} tone="hostile">ignored as a comment</T></Show>
               <Show when={s === 2}><Chip x={106} y={216} w={268} h={32} tone="hostile">Error: text is not closed</Chip></Show>
               <Show when={s === 4}><Chip x={106} y={240} w={268} h={32} tone="hostile">Welcome, admin</Chip></Show>
@@ -35,7 +35,7 @@ export default function SqlQuery() {
             </Show>
             <Show when={s === 5}>
               <T x={16} y={116} anchor="start" size={12} weight={600}>1. The question, with empty places</T><Chip x={14} y={124} w={452} h={32} mono align="start" size={12} tone="ok">… WHERE username = ? AND password = ?</Chip>
-              <T x={16} y={186} anchor="start" size={12} weight={600}>2. The values, kept apart</T><Chip x={14} y={194} w={222} h={32} mono align="start" tone="friendly">admin' --</Chip><Chip x={244} y={194} w={222} h={32} mono align="start" tone="friendly">anything</Chip>
+              <T x={16} y={186} anchor="start" size={12} weight={600}>2. The values, kept apart</T><Chip x={14} y={194} w={222} h={32} mono align="start" tone="friendly">{`admin' --`}</Chip><Chip x={244} y={194} w={222} h={32} mono align="start" tone="friendly">anything</Chip>
               <Tick at={[86, 256]} good /><T x={104} y={261} anchor="start">no user has that strange name</T>
             </Show>
           </>
