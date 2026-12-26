@@ -1,1 +1,224 @@
 @import 'tailwindcss';
+@source '../../content';
+
+@custom-variant light (&:where([data-theme='light'], [data-theme='light'] *));
+
+/*
+ * Colour roles. Names say what a colour means, not what it looks like.
+ *   signal    progress and the one thing to press
+ *   friendly  our people and systems
+ *   hostile   attackers and danger
+ *   ok        checked and safe
+ * tests/unit/tokens.test.ts measures the contrast of every text pair.
+ */
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+  --ink-0: oklch(0.17 0.02 248);
+  --ink-1: oklch(0.21 0.022 248);
+  --ink-2: oklch(0.255 0.024 248);
+  --ink-3: oklch(0.31 0.026 248);
+  --line: oklch(0.34 0.024 248);
+  --line-strong: oklch(0.55 0.024 248);
+  --text: oklch(0.95 0.008 90);
+  --text-2: oklch(0.81 0.014 240);
+  --text-3: oklch(0.7 0.02 240);
+  --signal: oklch(0.81 0.155 74);
+  --signal-soft: oklch(0.29 0.05 74);
+  --hostile: oklch(0.73 0.165 27);
+  --hostile-soft: oklch(0.28 0.06 27);
+  --friendly: oklch(0.8 0.1 210);
+  --friendly-soft: oklch(0.285 0.042 220);
+  --ok: oklch(0.8 0.14 155);
+  --ok-soft: oklch(0.28 0.045 158);
+  --grid: oklch(0.255 0.022 248);
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+  --ink-0: oklch(0.965 0.004 240);
+  --ink-1: oklch(0.995 0.002 240);
+  --ink-2: oklch(0.94 0.006 240);
+  --ink-3: oklch(0.895 0.01 240);
+  --line: oklch(0.86 0.01 240);
+  --line-strong: oklch(0.6 0.02 245);
+  --text: oklch(0.23 0.022 248);
+  --text-2: oklch(0.39 0.02 248);
+  --text-3: oklch(0.48 0.02 248);
+  --signal: oklch(0.53 0.12 60);
+  --signal-soft: oklch(0.945 0.05 82);
+  --hostile: oklch(0.52 0.2 27);
+  --hostile-soft: oklch(0.945 0.03 25);
+  --friendly: oklch(0.47 0.09 225);
+  --friendly-soft: oklch(0.945 0.022 215);
+  --ok: oklch(0.47 0.115 155);
+  --ok-soft: oklch(0.945 0.04 155);
+  --grid: oklch(0.945 0.006 240);
+}
+
+:root {
+  /* The amber button looks the same in both themes. */
+  --signal-fill: oklch(0.81 0.155 74);
+  --on-signal: oklch(0.2 0.03 74);
+
+  --code-foreground: var(--text);
+  --code-background: transparent;
+  --code-token-constant: var(--friendly);
+  --code-token-string: var(--ok);
+  --code-token-string-expression: var(--ok);
+  --code-token-comment: var(--text-3);
+  --code-token-keyword: var(--signal);
+  --code-token-parameter: var(--text);
+  --code-token-function: var(--friendly);
+  --code-token-punctuation: var(--text-2);
+  --code-token-link: var(--friendly);
+
+  --quick: 140ms;
+  --steady: 260ms;
+  --settle: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@theme inline {
+  --color-ink-0: var(--ink-0);
+  --color-ink-1: var(--ink-1);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-text: var(--text);
+  --color-text-2: var(--text-2);
+  --color-text-3: var(--text-3);
+  --color-signal: var(--signal);
+  --color-signal-soft: var(--signal-soft);
+  --color-signal-fill: var(--signal-fill);
+  --color-on-signal: var(--on-signal);
+  --color-hostile: var(--hostile);
+  --color-hostile-soft: var(--hostile-soft);
+  --color-friendly: var(--friendly);
+  --color-friendly-soft: var(--friendly-soft);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+
+  --font-sans: var(--font-plex), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-archivo), var(--font-plex), ui-sans-serif, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, 'Cascadia Code', monospace;
+
+  --radius-sm: 3px;
+  --radius-md: 5px;
+  --radius-lg: 8px;
+}
+
+@layer base {
+  html {
+    background: var(--ink-0);
+    color: var(--text);
+    font-size: calc(100% * var(--text-scale, 1));
+    scroll-padding-top: 5rem;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply font-sans antialiased;
+    line-height: 1.6;
+    overflow-wrap: break-word;
+  }
+  h1, h2, h3, h4 {
+    @apply font-display;
+    font-weight: 650;
+    font-stretch: 112%;
+    line-height: 1.15;
+    letter-spacing: -0.012em;
+    text-wrap: balance;
+  }
+  a { color: inherit; }
+  button, summary, [role='button'], select, label:has(input) { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible {
+    outline: 2px solid var(--signal);
+    outline-offset: 2px;
+  }
+  ::selection { background: var(--signal-fill); color: var(--on-signal); }
+  code, kbd, pre, samp { @apply font-mono; }
+  hr { border-color: var(--line); }
+}
+
+@layer components {
+  .panel { @apply rounded-md border border-line bg-ink-1; }
+
+  .btn {
+    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-sm border border-line-strong bg-ink-1 px-4 py-2 text-[0.95rem] font-medium text-text no-underline;
+    transition: background-color var(--quick), border-color var(--quick), translate var(--quick);
+  }
+  .btn:hover:not(:disabled) { @apply border-text-3 bg-ink-2; }
+  .btn:active:not(:disabled) { translate: 0 1px; }
+  .btn:disabled { @apply opacity-50; }
+  .btn-go { @apply border-transparent bg-signal-fill text-on-signal; }
+  .btn-go:hover:not(:disabled) { @apply border-transparent; background: color-mix(in oklch, var(--signal-fill), white 18%); }
+  .btn-quiet { @apply border-transparent bg-transparent; }
+  .btn-icon { @apply min-w-10 px-2; }
+
+  .field {
+    @apply w-full rounded-sm border border-line-strong bg-ink-0 px-3 py-2 text-text;
+  }
+  .field::placeholder { color: var(--text-3); }
+
+  .link { @apply text-signal underline decoration-1 underline-offset-4; }
+  .link:hover { text-decoration-thickness: 2px; }
+
+  /* The plotting surface behind every animated scene. */
+  .stage {
+    background-color: var(--ink-1);
+    background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 24px 24px;
+    background-position: center;
+  }
+
+  /* Lesson text */
+  .lesson-body { font-size: 1.0625rem; line-height: 1.72; }
+  .lesson-body > * + * { margin-top: 1.15em; }
+  .lesson-body > :is(p, ul, ol, h2, h3, h4) { max-width: 68ch; }
+  .lesson-body > h2 { margin-top: 2.4em; font-size: 1.6rem; scroll-margin-top: 5.5rem; }
+  .lesson-body > h3 { margin-top: 1.9em; font-size: 1.2rem; }
+  .lesson-body > h2 + *, .lesson-body > h3 + * { margin-top: 0.7em; }
+  .lesson-body :is(ul, ol) { padding-left: 1.4em; }
+  .lesson-body ul { list-style: disc; }
+  .lesson-body ol { list-style: decimal; }
+  .lesson-body li + li { margin-top: 0.4em; }
+  .lesson-body li::marker { color: var(--text-3); }
+  .lesson-body strong { font-weight: 600; }
+  .lesson-body a:not([class]) { @apply text-signal underline decoration-1 underline-offset-4; }
+  .lesson-body :not(pre) > code, .inline-code {
+    @apply rounded-sm bg-ink-2 px-1.5 py-0.5 font-mono;
+    font-size: 0.88em;
+  }
+  .lesson-body pre {
+    @apply overflow-x-auto rounded-md border border-line bg-ink-1 p-4 font-mono;
+    font-size: 0.875rem;
+    line-height: 1.65;
+    max-width: 78ch;
+  }
+  .lesson-body .table-scroll { max-width: 78ch; overflow-x: auto; }
+  .lesson-body table { width: 100%; border-collapse: collapse; font-size: 0.97rem; line-height: 1.5; }
+  .lesson-body th { @apply border-b border-line-strong text-left font-semibold; padding: 0.5rem 0.9rem 0.5rem 0; vertical-align: bottom; }
+  .lesson-body td { @apply border-b border-line; padding: 0.55rem 0.9rem 0.55rem 0; vertical-align: top; }
+}
+
+/* Moving between pages: the old page fades quickly, the new one settles in. */
+::view-transition-old(root) { animation: 90ms ease-out both page-out; }
+::view-transition-new(root) { animation: 220ms var(--settle) both page-in; }
+@keyframes page-out { to { opacity: 0; } }
+@keyframes page-in { from { opacity: 0; translate: 0 6px; } }
+
+[data-motion='reduced'] *, [data-motion='reduced'] ::before, [data-motion='reduced'] ::after,
+[data-motion='reduced']::view-transition-old(root), [data-motion='reduced']::view-transition-new(root) {
+  animation-duration: 1ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 1ms !important;
+}
+
+@media print {
+  :root, [data-theme] {
+    --ink-0: white; --ink-1: white; --ink-2: #f3f3f3; --ink-3: #e6e6e6; --line: #bbb; --line-strong: #777;
+    --text: black; --text-2: #222; --text-3: #444; --signal: #7a4a00; --signal-soft: white;
+  }
+  .no-print { display: none !important; }
+}

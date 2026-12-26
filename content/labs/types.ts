@@ -1,0 +1,104 @@
+/** Shapes of every lab file. One file per lab, one engine per kind of lab. */
+
+export type Goal = {
+  id: string;
+  text: string;
+  /** Three hints: a nudge, a pointer, and nearly the answer. */
+  hints: [string, string, string];
+};
+
+type Base = {
+  id: string;
+  title: string;
+  minutes: number;
+  /** One sentence shown before the lab starts. */
+  summary: string;
+  goals: Goal[];
+  /** Shown when every goal is met: what this was in terms of the real job. */
+  debrief: string;
+  /** Attack labs stay locked until the learner finishes the lesson on permission. */
+  needsPledge?: boolean;
+};
+
+export type SortLab = Base & {
+  engine: 'sort';
+  mode: 'groups' | 'order';
+  prompt: string;
+  groups?: { id: string; label: string }[];
+  /** In "order" mode the items are listed in the right order and shown shuffled. */
+  items: { id: string; text: string; answer?: string; why: string }[];
+  /** Right first time, needed for the second goal. */
+  passMark: number;
+};
+
+export type ChecklistLab = Base & {
+  engine: 'checklist';
+  intro: string;
+  items: { goal: string; steps: string[]; done: string }[];
+};
+
+export type Evidence = { id: string; label: string; kind: 'log' | 'profile' | 'note' | 'map'; body: string; matters: boolean; why: string };
+
+export type AlertLab = Base & {
+  engine: 'alert';
+  alert: { id: string; title: string; severity: 'Low' | 'Medium' | 'High'; time: string; rule: string; facts: [string, string][] };
+  evidence: Evidence[];
+  /** How many useful pieces must be opened before deciding. */
+  needed: number;
+  verdicts: { id: string; label: string; correct: boolean; why: string }[];
+  actions: { id: string; label: string; correct: boolean; why: string }[];
+  note: { prompt: string; checks: { label: string; test: RegExp }[]; example: string };
+};
+
+export type EncoderStep = 'binary' | 'hex' | 'base64' | 'url' | 'rot13';
+export type EncoderLab = Base & {
+  engine: 'encoder';
+  puzzles: { goal: string; from: string; given: string; layers: EncoderStep[]; answer: string }[];
+};
+
+export type SubnetLab = Base & { engine: 'subnet'; rounds: { goal: string; kind: 'mask' | 'same' | 'range' | 'fit'; count: number }[] };
+
+export type TerminalLab = Base & {
+  engine: 'terminal';
+  world: () => import('../../src/lib/engines/shell/types.ts').World;
+  intro: string;
+  checks: Record<string, (run: import('../../src/lib/engines/shell/types.ts').Run) => boolean>;
+  /** Goals the learner meets by typing an answer. */
+  answers?: Record<string, { label: string; accept: RegExp }>;
+};
+
+export type Packet = import('../../src/lib/engines/packets.ts').Packet;
+export type PacketLab = Base & {
+  engine: 'packets';
+  intro: string;
+  packets: () => Packet[];
+  tasks: (
+    | { goal: string; kind: 'select'; prompt: string; accept: number[] }
+    | { goal: string; kind: 'answer'; prompt: string; accept: RegExp }
+    | { goal: string; kind: 'filter'; prompt: string; shows: number[] }
+  )[];
+};
+
+export type PythonLab = Base & {
+  engine: 'python';
+  intro: string;
+  files: () => Record<string, string>;
+  starter: string;
+  /** Python that ends in a dict of goal id to True or False. Sees the learner's variables and `_output`. */
+  check: string;
+  solution: string;
+};
+
+export type WebLab = Base & { engine: 'web'; scenario: 'sql-login' };
+
+export type SiemLab = Base & {
+  engine: 'siem';
+  intro: string;
+  tables: () => import('../../src/lib/engines/kql/types.ts').Tables;
+  tasks: { goal: string; prompt: string; starter: string; solution: string; ordered?: boolean }[];
+};
+
+export type Lab =
+  | SortLab | ChecklistLab | AlertLab | EncoderLab | SubnetLab | TerminalLab | PacketLab | PythonLab | WebLab | SiemLab;
+
+export type LabMeta = Pick<Base, 'id' | 'title' | 'minutes' | 'summary' | 'goals' | 'debrief'> & { engine: Lab['engine']; needsPledge: boolean };

@@ -1,0 +1,81 @@
+/**
+ * Every fact that can go out of date lives here, once.
+ * Lessons show them with <Fact id="..."/> or {{id}}, so an update here
+ * updates the whole course. The build warns when `reviewBy` has passed.
+ */
+export type Fact = {
+  value: string;
+  what: string;
+  source: string;
+  url: string;
+  checked: string;
+  reviewBy: string;
+};
+
+const checked = '2026-12-26';
+const from = (source: string, url: string, reviewBy = '2027-06-30') => ({ source, url, checked, reviewBy });
+
+const secplus = from('CompTIA, Security+ V8 page', 'https://www.comptia.org/en/certifications/security/v8/');
+const aka = from('AKA Security, entry-level hiring study, October 2026', 'https://akasecurity.io/research/entry-level-security-hiring/paper/', '2027-10-31');
+const isc2 = from('ISC2, 2026 Cybersecurity Workforce Study', 'https://www.isc2.org/insights/2026/12/2026-isc2-cybersecurity-workforce-study', '2027-12-31');
+const dbir = from('Verizon, 2026 Data Breach Investigations Report news release', 'https://www.verizon.com/about/news/breach-industry-wide-dbir-finds', '2027-06-15');
+const attack = from('MITRE ATT&CK, updates page', 'https://attack.mitre.org/resources/updates/', '2027-05-15');
+
+export const facts = {
+  'secplus.code': { value: 'SY0-801', what: 'Current Security+ exam', ...secplus },
+  'secplus.launched': { value: '17 November 2026', what: 'Launch date of the current Security+ exam', ...secplus },
+  'secplus.questions': { value: '90', what: 'Maximum number of questions in Security+', ...secplus },
+  'secplus.minutes': { value: '90 minutes', what: 'Length of the Security+ exam', ...secplus },
+  'secplus.pass': { value: '750 out of 900', what: 'Security+ passing score, on a scale that starts at 100', ...secplus },
+  'secplus.old': {
+    value: 'SY0-701', what: 'Previous Security+ exam',
+    ...from('Decryption Digest, citing CompTIA', 'https://www.decryptiondigest.com/blog/security-plus-sy0-701-retirement-june-11-2027-what-holders-need-to-know', '2027-06-11'),
+  },
+  'secplus.oldEnds': {
+    value: '11 June 2027', what: 'Last day of the previous Security+ exam in English',
+    ...from('Decryption Digest, citing CompTIA', 'https://www.decryptiondigest.com/blog/security-plus-sy0-701-retirement-june-11-2027-what-holders-need-to-know', '2027-06-11'),
+  },
+  'ccna.v2': {
+    value: '3 February 2027', what: 'Start date of CCNA v2.0',
+    ...from('Cisco, CCNA page', 'https://www.cisco.com/go/ccna', '2027-08-31'),
+  },
+  'cc.closed': {
+    value: 'May 2026', what: 'When ISC2 closed its free entry-certificate programme to new people',
+    ...from('ISC2, One Million Certified in Cybersecurity', 'https://www.isc2.org/Insights/2026/04/one-million-certified-cyber-conclusion', '2027-12-31'),
+  },
+  'attack.version': { value: 'v20.2', what: 'Current version of MITRE ATT&CK', ...attack },
+  'attack.tactics': {
+    value: '15', what: 'Number of Enterprise tactics in ATT&CK',
+    ...from('MITRE ATT&CK, Enterprise tactics', 'https://attack.mitre.org/tactics/enterprise/', '2027-05-15'),
+  },
+  'owasp.web': {
+    value: 'OWASP Top 10:2025', what: 'Current OWASP list of web application risks',
+    ...from('OWASP Top 10:2025', 'https://top10.owasp.org/2025/0x00_2025-Introduction', '2027-12-31'),
+  },
+  'dbir.exploit': { value: '31%', what: 'Share of breaches that start with an exploited software flaw', ...dbir },
+  'dbir.supplier': { value: '48%', what: 'Share of breaches that involve a third party', ...dbir },
+  'dbir.mobile': { value: '40%', what: 'How much more often phone and text tricks succeed than email phishing', ...dbir },
+  'dbir.shadowai': { value: '45%', what: 'Share of employees who often use AI tools', ...dbir },
+  'jobs.python': { value: '46.6%', what: 'US entry-level security job posts that mention Python in 2026', ...aka },
+  'jobs.python2024': { value: '22.7%', what: 'US entry-level security job posts that mentioned Python in 2024', ...aka },
+  'jobs.ai': { value: '20.4%', what: 'US entry-level security job posts that expect you to use AI tools', ...aka },
+  'jobs.siem': { value: '23.2%', what: 'US entry-level security job posts that mention SIEM', ...aka },
+  'jobs.cloud': { value: '29.5%', what: 'US entry-level security job posts that mention cloud platforms', ...aka },
+  'jobs.projects': { value: '8.4%', what: 'US entry-level security job posts that mention home labs, CTFs, or personal projects', ...aka },
+  'jobs.degree': { value: '36.2%', what: 'US entry-level security job posts that firmly require a degree', ...aka },
+  'jobs.secplus': { value: '14.6%', what: 'US entry-level security job posts that mention Security+', ...aka },
+  'jobs.junior': { value: '13.6%', what: 'US security job posts stating years of experience that accept 0 to 2 years', ...aka },
+  'jobs.socAll': { value: '14%', what: 'Security operations share of all US security job posts', ...aka },
+  'jobs.socEntry': { value: '26%', what: 'Security operations share of entry-level US security job posts', ...aka },
+  'work.advanced': { value: '69%', what: 'Professionals who say entry-level roles now need more advanced skills', ...isc2 },
+  'work.newjobs': { value: '51%', what: 'Professionals who say AI has created entry-level jobs that did not exist before', ...isc2 },
+  'work.lostlearning': { value: '51%', what: 'Professionals who say AI is removing on-the-job learning for newcomers', ...isc2 },
+  'work.cuts': { value: '32%', what: 'Professionals who expect cuts to budgets, hiring, promotions, or raises within 12 months', ...isc2 },
+  'work.shortage': { value: '63%', what: 'Professionals who report a staff shortage on their security team', ...isc2 },
+  'nice.version': {
+    value: 'v2.2.0', what: 'Current NICE Framework components (US standard names for security work roles)',
+    ...from('NIST, NICE Framework v2.2.0', 'https://www.nist.gov/news-events/news/2026/04/nice-releases-nice-framework-components-v220', '2027-06-30'),
+  },
+} satisfies Record<string, Fact>;
+
+export type FactId = keyof typeof facts;
