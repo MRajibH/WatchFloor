@@ -1,0 +1,85 @@
+echo hello   world
+echo "hello   world" 'a  b' c\ d
+name=Amara; echo "$name's laptop" '$name' "\$name" $name.
+a="x  y"; echo $a; echo "$a"
+echo "$(echo inner "quoted text")" done
+echo $((2 + 3 * 4)) $(( (2+3) * 4 )) $((17 % 5)) $((-7 / 2))
+n=5; ((n++)); ((n += 10)); echo $n; ((n > 100)) || echo small
+x=5; if [ "$x" -gt 3 ]; then echo big; else echo small; fi
+if [ -f a.log ] && [ ! -d a.log ]; then echo file; elif [ -d sub ]; then echo dir; fi
+if [[ "sshd: Failed" == *Failed* ]]; then echo match; fi; [[ abc =~ ^a.c$ ]] && echo re
+[[ "10.20.10.27" =~ ^10\.20\. ]] && echo inside || echo outside
+[ -z "" ] && echo empty; [ -n "" ] || echo still; [ "a" = "b" ]; echo $?
+for f in *.log; do echo "file: $f"; done
+for f in *.nothing; do echo "$f"; done
+for i in 1 2 3; do [ $i -eq 2 ] && continue; echo $i; done
+for i in {1..5}; do if [ $i -gt 3 ]; then break; fi; echo -n "$i "; done; echo
+for w in $(cat b.log); do echo "<$w>"; done
+i=0; while [ $i -lt 3 ]; do echo $i; i=$((i + 1)); done
+while read -r line; do echo "[$line]"; done < b.log
+while IFS=, read -r who team age; do echo "$age $who ($team)"; done < names.csv
+count=0; while read -r l; do count=$((count+1)); done < a.log; echo $count
+count=0; cat a.log | while read -r l; do count=$((count+1)); done; echo $count
+grep Failed a.log | wc -l
+grep -c Failed a.log; grep -i FAILED a.log | head -1
+grep -E 'root|admin' a.log | cut -d' ' -f3; grep 'root\|admin' a.log | wc -l
+grep -v Failed a.log; grep -q nothing a.log; echo $?; grep -o '[0-9]*\.[0-9]*\.[0-9]*\.[0-9]*' a.log
+grep -n two b.log; grep -A1 one b.log; grep -w one b.log; grep -rl deep sub; grep -h . b.log sub/c.log
+awk '{print $1, $3}' a.log; awk '{print $NF}' a.log; awk '{print NR": "$0}' b.log
+awk -F, '{print $2}' names.csv; awk -F, '$3 > 28 {print $1 " " $3}' names.csv; awk 'NF' names.csv
+awk '{print $1}' a.log | sort | uniq -c | sort -rn
+sed 's/Failed/FAILED/' a.log | head -1; sed 's/o/0/g' b.log; sed -n '2p' b.log; sed '1d' b.log; sed -n '1,2p' b.log
+sed 's/^#PermitRootLogin.*/PermitRootLogin no/' conf; sed -n '/Port/p' conf; sed '/^#/d' conf; sed -E 's/([a-z]+),([a-z]+)/\2 \1/' names.csv
+sort nums.txt; sort -n nums.txt; sort -rn nums.txt | head -2; sort -u nums.txt; sort nums.txt | uniq -d
+sort -t, -k3 -n names.csv; sort -t, -k2 names.csv
+cut -d, -f1,3 names.csv; cut -d: -f1 a.log | head -2
+echo Hello | tr 'a-z' 'A-Z'; echo a-b-c | tr -d '-'; echo "a   b" | tr -s ' '; echo "a b" | tr ' ' '\n'
+echo one > out.txt; echo two >> out.txt; cat out.txt; wc -l < out.txt; rm out.txt
+cat missing.txt 2>/dev/null; echo "code $?"
+cat missing.txt b.log 2>/dev/null | head -1
+{ echo a; echo b; } | sort -r; (echo sub; exit 3); echo $?
+false && echo no; true || echo no; false || echo yes; ! false; echo $?
+echo a; echo b >&2; echo c 2>&1
+f() { echo "arg $1 of $#"; return 4; }; f x y; echo $?
+f() { local v=1; echo "$@"; }; f "a b" c; for a in "a b" c; do echo "$a"; done
+set -- one "two three" four; echo $# "$2"; shift; echo "$1"; for a in "$@"; do echo "[$a]"; done
+file=/var/log/auth.log; echo ${file##*/} ${file%/*} ${file%.log} ${#file} ${missing:-default} ${file:+set}
+v=hello; echo ${v^^} ${v:1:3} ${v/l/L} ${v//l/L}
+set -u; echo before; echo "$nope"; echo after
+set -e; echo before; false; echo after
+set -e; false || echo saved; if false; then echo x; fi; echo end
+set -eo pipefail; false | true; echo after
+false | true; echo $?; set -o pipefail; false | true; echo $?
+exit 7
+echo "last: $?"; true; echo $?; false; echo $?
+printf '%-8s|%4d|%s\n' ab 42 z; printf '%s\n' a b c; printf 'no newline'
+basename /etc/ssh/sshd_config; dirname /etc/ssh/sshd_config; basename x.log .log; seq 3; seq 2 4
+diff b.log b.log; echo $?; sed 's/two/2/' b.log > n.txt; diff b.log n.txt; echo $?; rm n.txt
+diff b.log sub/c.log; head -2 b.log > h.txt; diff h.txt b.log; diff b.log h.txt; rm h.txt
+echo "a b" > "x y.txt"; cat "x y.txt"; for f in *\ *; do echo "<$f>"; done; rm "x y.txt"
+wc -l b.log; cat b.log | wc -w; head -n 1 b.log; tail -n +2 b.log; tail -1 b.log
+echo '*' "*" \*; echo sub/*; echo [ab].log; echo ?.log
+sort nope 2>&1 >/dev/null | wc -l
+echo $(( $(grep -c Failed a.log) + 1 )); total=$(wc -l < a.log); echo "total=$total"
+until [ "$n" = "aaa" ]; do n="${n}a"; done; echo $n
+if ! grep -q zzz b.log; then echo absent; fi; if grep -q two b.log; then echo there; fi
+x=$(false); echo $?; x=$(echo hi; exit 5); echo "$x $?"
+echo "tab	here" | awk '{print $2}'; echo 'back\slash'; echo -e 'a\tb\nc'; echo -n x; echo
+test 5 -ge 5 && echo ge; [ "b" \> "a" ] && echo later; [ 1 -eq 1 -a 2 -eq 3 ] || echo and
+ls sub; ls -1 *.log; ls nope 2>/dev/null; echo $?
+[ -s empty ] || echo "nothing in it"; [ -e nope ] || echo missing; [ -r a.log ] && echo readable
+echo one; # a comment; echo two
+echo "a;b|c&d" 'e>f'; echo a\;b
+nosuchcommand; echo $?
+(cd sub; ls); ls sub | wc -l; x=1; (x=2); echo $x
+a=3; b=$((a * a + $(echo 4))); echo $b; echo $((a > 2 && b < 100))
+case_none=1; for f in a.log nope.log; do if [ -f "$f" ]; then echo "$f: $(wc -l < "$f")"; else echo "$f: missing"; fi; done
+for user in root admin farhan; do n=$(grep -c "for $user\|user $user" a.log); echo "$user=$n"; done
+awk '{print $9}' a.log | sort -u; awk '$6 == "Failed" {print $3}' a.log; awk '/invalid user/ {print $11, $13}' a.log
+grep -E '^(Port|PasswordAuthentication)' conf; grep -vE '^\s*(#|$)' conf; grep -c '^' empty; echo $?
+cp conf c2; sed -i 's/yes/no/; s/22/2222/' c2; cat c2; diff conf c2; rm c2
+echo "$(date +%Y | wc -c)"; [ "$(whoami)" != "" ] && echo someone
+msg="a|b;c&d"; echo $msg; echo "${msg}"; eval_none="x"; echo ${eval_none}y
+if [ $# -eq 0 ]; then echo "usage: check FILE"; exit 2; fi; echo never
+trap 'echo bye' EXIT 2>/dev/null; trap - EXIT; echo after
+sed -n '/^#/!p' conf; sed '2,3d; s/o/0/' b.log; sed -n '$p' b.log; sed '/two/,$d' b.log
