@@ -1,5 +1,5 @@
 /** Serves the finished site from out/ the way a plain web host would. */
-import { createServer } from 'node:http';
+import { type RequestListener, createServer } from 'node:http';
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
 
@@ -13,7 +13,7 @@ const types: Record<string, string> = {
   '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json',
 };
 
-createServer((req, res) => {
+const handler: RequestListener = (req, res) => {
   const url = new URL(req.url ?? '/', 'http://localhost');
   let path = decodeURIComponent(url.pathname);
   if (base) {
@@ -35,4 +35,26 @@ createServer((req, res) => {
   });
   if (req.method === 'HEAD' || !existsSync(file)) return void res.end();
   createReadStream(file).pipe(res);
-}).listen(port, '127.0.0.1', () => console.log(`Serving out/ at http://localhost:${port}${base}/`));
+};
+
+if (!existsSync(join(root, 'index.html'))) {
+  console.error('There is no finished site yet. Run this first: npm run build');
+  process.exit(1);
+}
+
+// "localhost" can mean the IPv4 or the IPv6 address, depending on the computer. Answer on both,
+// and only on this computer, so that nobody else on the network can reach it.
+let open = 0;
+for (const host of ['127.0.0.1', '::1']) {
+  const server = createServer(handler);
+  server.on('error', (error: NodeJS.ErrnoException) => {
+    if (error.code === 'EADDRINUSE') {
+      console.error(`Port ${port} is already in use. Close the other program, or choose another port: PORT=3100 npm run serve`);
+      process.exit(1);
+    }
+    if (host === '127.0.0.1') throw error; // No IPv6 on this computer is fine.
+  });
+  server.listen(port, host, () => {
+    if (open++ === 0) console.log(`\n  The course is open at http://localhost:${port}${base}/\n  Keep this window open. Press Ctrl+C to stop.\n`);
+  });
+}
