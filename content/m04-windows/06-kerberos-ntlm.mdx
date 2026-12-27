@@ -1,0 +1,167 @@
+---
+title: Kerberos and NTLM, step by step
+summary: You type your password once, and then open doors all day. See how tickets make that possible, and why any user can start guessing the password of a service.
+minutes: 110
+objectives:
+  - Explain a Kerberos sign-in with the words day pass and ticket
+  - Say what NTLM does differently, and why it is on its way out
+  - Recognise Kerberoasting in the log of a domain controller
+  - Protect service accounts against it
+scene: kerberos-tickets
+lab: too-many-tickets
+secplus: ["4.identity", "2.indicators", "1.crypto"]
+quiz:
+  - q: "What does the domain controller send you after a successful sign-in with Kerberos?"
+    right: "A ticket-granting ticket, a kind of day pass | With it, you ask for tickets to single services."
+    wrong:
+      - "Your password, encrypted | The password never travels."
+      - "The keys of all servers | You get one ticket at a time, and only for what you ask."
+  - q: "Why does Kerberoasting not trigger an alarm for wrong passwords?"
+    right: "The guessing happens on the attacker's own computer | The controller sees only a normal request for a ticket."
+    wrong:
+      - "It uses the right password at once | It has to guess, sometimes for days."
+      - "Windows does not record failed sign-ins | It does, but here there are none."
+  - q: "In event 4769 you read Ticket Encryption Type 0x17. What does it mean?"
+    right: "RC4, the old and weak kind | In a modern domain, you should see 0x12, which is AES."
+    wrong:
+      - "The ticket was refused | A refusal has a failure code."
+      - "The ticket is valid for 17 hours | The number names the kind of encryption."
+  - q: "What protects a service account best against Kerberoasting?"
+    right: "A long random password that a computer chooses and changes | A managed service account does this by itself."
+    wrong:
+      - "A name that nobody can guess | Every user can list all accounts that have a service name."
+      - "Locking the account after ten wrong attempts | The guessing never touches the account."
+  - q: "What is pass-the-hash?"
+    right: "Signing in with a stolen hash, without knowing the password | NTLM uses the hash itself as the proof, so the hash is as good as the password."
+    wrong:
+      - "Sending a hash to a colleague by mail | It is an attack, and not a way to share files."
+      - "Finding the password of a hash by guessing | That is cracking. Here, nobody needs the password."
+interview:
+  q: "Explain Kerberoasting, and how you would detect and prevent it."
+  a: "In a domain, every user may ask for a Kerberos ticket to any service. Part of that ticket is encrypted with a key that comes from the password of the service account. So an attacker with any normal account collects such tickets and guesses the passwords offline, where no lockout applies. I look for it in event 4769 on the domain controllers: one account that asks for many different services in a short time, or tickets with the old encryption type 0x17. To prevent it, I give service accounts long random passwords, best as group managed service accounts, allow only AES, and take them out of powerful groups, so that a cracked password would open little."
+  points:
+    - "Any user can do it, and the guessing is offline"
+    - "You name event 4769 and what stands out in it"
+    - "You mention managed service accounts and the groups"
+cards:
+  - "What is a TGT? | The day pass of Kerberos. It proves that you signed in, for ten hours by default."
+  - "With what is a service ticket encrypted? | With a key made from the password of the service account."
+  - "Which event is a request for a service ticket? | 4769. The first ticket of the day is 4768."
+  - "Encryption types 0x12 and 0x17? | AES-256 is good, RC4 is old and weak."
+  - "Which event on the controller shows NTLM? | 4776."
+  - "Why must clocks agree for Kerberos? | Tickets contain the time. More than five minutes of difference, and sign-in fails."
+  - "What is krbtgt? | The account whose key seals all day passes. If it is stolen, an attacker can make tickets for anyone."
+checked: 2026-12-28
+sources:
+  - "Microsoft Learn: Kerberos authentication overview | https://learn.microsoft.com/en-us/windows-server/security/kerberos/kerberos-authentication-overview"
+  - "Microsoft Learn: 4769, a Kerberos service ticket was requested | https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4769"
+  - "Microsoft Learn: Detect and remediate RC4 usage in Kerberos | https://learn.microsoft.com/en-us/windows-server/security/kerberos/detect-remediate-rc4-kerberos"
+  - "Microsoft: Disabling NTLM by default | https://techcommunity.microsoft.com/blog/windows-itpro-blog/advancing-windows-security-disabling-ntlm-by-default/4489526"
+  - "MITRE ATT&CK: Kerberoasting | https://attack.mitre.org/techniques/T1558/003/"
+---
+
+<Moment>
+
+Wednesday, after lunch. `svc-labels` is no longer an administrator. You are quite proud. Then Priya puts a printed page on the table: five lines from the domain controller, all from 10:45 yesterday, all within two seconds. “They did not come for Noor's files,” she says. “They came for *these*. Do you know what a ticket is?”
+
+</Moment>
+
+Think about what happens on a normal morning. You type your password once. Then you open shared folders, print, and read the intranet, all day, and nobody asks again. The password is not sent to all those servers. That would be a disaster. Something better happens, and it is called <Term id="kerberos">Kerberos</Term>.
+
+## The day pass and the tickets
+
+<Scene id="kerberos-tickets" />
+
+A fair with many rides works in the same way. You show your identity card once, at the entrance, and get a wristband. At each ride you show the wristband and get a ticket for that ride. The person at the ride never sees your identity card.
+
+| In the fair | In Kerberos | Event on the controller |
+|---|---|---|
+| Entrance | The domain controller checks you | 4768, or 4771 if it fails |
+| Wristband | <Term id="tgt">Ticket-granting ticket</Term>, TGT | |
+| Ticket for one ride | Service ticket | 4769 |
+| Ride | File server, intranet, database | 4624 there |
+
+You can look at the tickets you hold. The command is old, short, and works on every Windows computer in a domain:
+
+```powershell
+klist
+```
+
+You will see your day pass, `krbtgt/…`, and one ticket for each service you have used. `krbtgt` is the account of the controller itself. Its key seals all day passes. Whoever steals that key can print wristbands for anyone, and this is called a *golden ticket*. It is one of the reasons why a domain controller deserves the best lock in the building.
+
+One small thing causes surprising trouble: tickets contain the time. If the clock of a computer is wrong by more than five minutes, sign-in fails. When *one* computer suddenly cannot reach anything, look at its clock.
+
+## The old way: NTLM
+
+Before Kerberos, there was <Term id="ntlm">NTLM</Term>. It has no tickets. The server sends a random number, the *challenge*. Your computer mixes it with the hash of your password and sends the result back. The server asks the controller whether it is right.
+
+Two weaknesses follow from this:
+
+- **The hash is enough.** Nobody needs your password if they have its hash. This is called *pass-the-hash*, and it is why attackers want to read the memory of `lsass.exe`.
+- **Nobody proves who the server is.** An attacker in the middle can pass your answer on to another server and enter there in your name. This is called a *relay*.
+
+Windows still uses NTLM when Kerberos is not possible, for example if you type an IP address instead of a name. Microsoft wants to end this. NTLM will be switched off by default in <Fact id="win.ntlm" />. Until then, event 4776 on the controller shows you which old devices still depend on it. It is a good list to have.
+
+<Predict ask="Somebody opens \\10.20.20.20\Dispatch instead of \\lf-file-01\Dispatch. Which of the two methods is used?">
+
+NTLM. Kerberos needs the *name* of the service, because the controller looks up in the directory which key belongs to it. An address has no entry there. So one harmless habit, typing addresses, keeps the old method alive. The same is true for scripts that somebody wrote ten years ago.
+
+</Predict>
+
+## Roasting
+
+Now look again at the ticket for one ride. It is sealed with a key that is made from **the password of the service**. And the controller gives such a ticket to every user who asks, because it does not decide who may use a service. The service does that.
+
+So an attacker with *any* account can do this:
+
+1. Ask the directory which accounts have a service name. Everybody may ask.
+2. Ask for a ticket to each of them. Everybody may.
+3. Take the tickets home, and guess. For each guess, try to open the ticket. If it opens, the password was right.
+
+Step 3 happens on the attacker's own computer. No failed sign-in, no lockout, no noise. This is <Term id="kerberoasting">Kerberoasting</Term>. If the password is a word and a year, it takes minutes. If it is 30 random characters, it takes longer than anybody will live.
+
+You can do the first step yourself, as a check:
+
+```powershell
+Get-ADUser -Filter 'ServicePrincipalName -like "*"' -Properties PasswordLastSet, KerberosEncryptionType | Select-Object SamAccountName, PasswordLastSet, KerberosEncryptionType
+```
+
+One line stands out twice: a password from 2019, and only RC4.
+
+## RC4 and AES
+
+There are two kinds of keys. With the old one, **RC4**, a computer can test billions of passwords per second. With **AES**, the key is made in thousands of small steps, so each guess costs far more time. Since the updates of <Fact id="win.rc4" />, domain controllers use RC4 only for accounts that somebody has set to it by hand. That is good news, and it is not the end of the story. `svc-labels` was set to RC4 by hand in 2019, for an old label server, and so it still gets the weak kind.
+
+<Callout kind="careful" title="AES does not save a bad password">
+
+AES makes guessing slower, and a very bad password still falls. The cure is the password itself. Do not invent it, let a computer make it. Windows has **group managed service accounts** for this. The domain chooses a long random password, changes it every 30 days, and gives it only to the servers that need it. No person ever knows it, and nobody can write it into a description.
+
+</Callout>
+
+## What it looks like in the log
+
+Every request for a ticket is event 4769. A busy controller writes thousands per hour, so you need to know what is strange:
+
+- **One account, many services, few seconds.** A person opens one thing after another.
+- **Services that this person never uses.** What would Noor want from the backup account?
+- **Encryption type 0x17,** in a domain where all the others are 0x12.
+
+<Lab id="too-many-tickets" />
+
+<CheckTheAI
+  asked="Our service account svc-labels was probably kerberoasted yesterday. What should we do?"
+  claims={[
+    { text: 'Change its password to a long random one, because the attacker may be guessing the old one right now.', why: 'Yes, and today.' },
+    { text: 'Set the account to AES only, after you have checked that the label server supports it.', why: 'Right. The check matters, because the printers in the warehouse depend on it.' },
+    { text: 'Set the lockout to five attempts, so that the attacker cannot guess any more.', wrong: true, why: 'It sounds like a safe measure, and it does nothing here. The guessing happens on the attacker\'s computer, against a copy of the ticket. The domain never sees a single attempt. If you set it anyway, a typing mistake can lock the account, and the warehouse stops.' },
+    { text: 'Check in the logs whether the account has signed in from any unusual place since then.', why: 'Very good. That answers whether you are in time.' },
+  ]}
+/>
+
+## What to remember
+
+- Password once, day pass, then one ticket for each service.
+- A service ticket is sealed with the password of the service, and everyone may ask for one.
+- 4768 is the day pass, 4769 the ticket, 4771 a failure, 4776 NTLM.
+- Many services in few seconds, or 0x17, deserve your attention.
+- Service accounts: long random passwords, AES, and no powerful groups.

@@ -3,6 +3,8 @@ import pythonLab from '../../content/labs/failed-logins.ts';
 import scriptLab from '../../content/labs/check-logins.ts';
 import hardenLab from '../../content/labs/harden-the-server.ts';
 import huntLab from '../../content/labs/first-hunt.ts';
+import laptopLab from '../../content/labs/harden-the-laptop.ts';
+import eventLab from '../../content/labs/tuesday-on-the-laptop.ts';
 import { expect, finished, seed, test } from './helpers.ts';
 
 const open = async (page: Page, id: string, data = {}) => {
@@ -164,5 +166,41 @@ test('terminal: harden the server from 1 of 8 to 8 of 8', async ({ page }) => {
   await expect(page.getByText(/you would lock yourself out/)).toBeVisible();
   for (const goal of hardenLab.goals) for (const [, c] of goal.hints[2].matchAll(/`([^`]+)`/g)) { await line.fill(c!); await line.press('Enter'); }
   await expect(page.getByText('> 8 of 8 checks passed')).toBeVisible();
+  await done(page);
+});
+
+test('PowerShell: harden the laptop from 1 of 8 to 8 of 8', async ({ page }) => {
+  await open(page, 'harden-the-laptop');
+  const line = page.getByLabel(/Command line/);
+  await line.fill('Get-Proces');
+  await line.press('Enter');
+  await expect(page.getByText(/is not recognized[\s\S]*Similar names on this practice computer: Get-Process/)).toBeVisible();
+  // Tab completes a command, then a path with a blank in it, in quotation marks.
+  await line.fill('Get-LocalGroupM');
+  await line.press('Tab');
+  await expect(line).toHaveValue('Get-LocalGroupMember ');
+  await line.fill('Get-ChildItem C:\\Program');
+  await line.press('Tab');
+  await line.press('Tab');
+  await expect(line).toHaveValue(/Program/);
+  for (const goal of laptopLab.goals) for (const [, c] of goal.hints[2].matchAll(/`([^`]+)`/g)) { await line.fill(c!); await line.press('Enter'); }
+  await expect(page.getByText(/^8 of 8 checks passed\s+=>/m)).toBeVisible();
+  await done(page);
+});
+
+test('event viewer: filter, open, and answer, with the mouse and the keyboard', async ({ page }) => {
+  await open(page, 'tuesday-on-the-laptop');
+  await expect(page.getByText('68 of 68 events')).toBeVisible();
+  const ids = page.getByLabel('Event IDs');
+  await ids.fill('46x');
+  await page.getByRole('button', { name: 'Filter' }).click();
+  await expect(page.getByText(/I cannot read “46x”/)).toBeVisible();
+  for (const [i, t] of eventLab.tasks.entries()) {
+    await page.getByRole('button', { name: 'Clear' }).click();
+    const quoted = [...eventLab.goals[i]!.hints[2].matchAll(/`([^`]+)`/g)].map((m) => m[1]!);
+    if (t.kind === 'filter') { await ids.fill(quoted[0]!); await ids.press('Enter'); await expect(page.getByText(`${t.shows.length} of 68 events`)).toBeVisible(); }
+    if (t.kind === 'answer') { const box = page.getByLabel(t.prompt); await box.fill(quoted.find((q) => t.accept.test(q))!); await box.press('Enter'); }
+    if (t.kind === 'select') { await page.getByRole('button', { name: new RegExp(`^Open event ${t.accept[0]},`) }).press('Enter'); await page.getByRole('button', { name: `Use event ${t.accept[0]}` }).first().click(); }
+  }
   await done(page);
 });

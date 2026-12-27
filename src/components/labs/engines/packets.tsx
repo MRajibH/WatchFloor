@@ -2,10 +2,8 @@
 
 import { type KeyboardEvent, useMemo, useState } from 'react';
 import type { PacketLab } from '@content/labs/types.ts';
-import { Icon } from '@/components/ui/icons';
-import { RichText } from '@/components/ui/rich-text';
 import { FilterError, compileFilter } from '@/lib/engines/packets';
-import { AnswerBox, type EngineProps } from '../shared';
+import { type EngineProps, Findings, meetsFilter, nextRow } from '../shared';
 
 const tone: Record<string, string> = { DNS: 'text-friendly', ARP: 'text-signal', HTTP: 'text-ok', TLS: 'text-ok', ICMP: 'text-signal' };
 
@@ -15,7 +13,6 @@ export default function PacketEngine({ lab, done, meet }: EngineProps<PacketLab>
   const [filter, setFilter] = useState('');
   const [problem, setProblem] = useState('');
   const [picked, setPicked] = useState<number | null>(null);
-  const [wrong, setWrong] = useState<string | null>(null);
   const shown = useMemo(() => packets.filter(compileFilter(filter)), [packets, filter]);
   const packet = packets.find((p) => p.no === picked);
 
@@ -24,18 +21,15 @@ export default function PacketEngine({ lab, done, meet }: EngineProps<PacketLab>
       const list = packets.filter(compileFilter(value)).map((p) => p.no);
       setFilter(value);
       setProblem('');
-      if (value.trim()) for (const t of lab.tasks) if (t.kind === 'filter' && t.shows.length === list.length && t.shows.every((n) => list.includes(n))) meet(t.goal);
+      if (value.trim()) meetsFilter(lab.tasks, list).forEach(meet);
     } catch (e) {
       if (!(e instanceof FilterError)) throw e;
       setProblem(e.message);
     }
   };
   const onKey = (e: KeyboardEvent) => {
-    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
-    e.preventDefault();
-    const at = shown.findIndex((p) => p.no === picked);
-    const next = shown[Math.min(shown.length - 1, Math.max(0, at + (e.key === 'ArrowDown' ? 1 : -1)))];
-    if (next) { setPicked(next.no); document.getElementById(`${lab.id}-p${next.no}`)?.focus(); }
+    const next = nextRow(shown, shown.findIndex((p) => p.no === picked), e.key);
+    if (next) { e.preventDefault(); setPicked(next.no); document.getElementById(`${lab.id}-p${next.no}`)?.focus(); }
   };
 
   return (
@@ -73,19 +67,7 @@ export default function PacketEngine({ lab, done, meet }: EngineProps<PacketLab>
             </details>
           )) : <p className="text-text-3">Choose a packet in the list to open its layers.</p>}
         </div>
-        <div className="space-y-4 px-5 py-4">
-          <h4 className="text-lg">Your findings</h4>
-          {lab.tasks.map((t) => {
-            const met = done.includes(t.goal);
-            if (t.kind === 'answer') return <AnswerBox key={t.goal} label={t.prompt} accept={t.accept} done={met} onRight={() => meet(t.goal)} />;
-            return (
-              <div key={t.goal}>
-                <p className={met ? 'flex gap-2 text-text-2' : ''}>{met && <Icon name="check" className="mt-0.5 text-ok" />}<span><RichText>{t.prompt}</RichText></span></p>
-                {!met && t.kind === 'select' && <><button type="button" className="btn mt-2" disabled={picked === null} onClick={() => { if (t.accept.includes(picked!)) { setWrong(null); meet(t.goal); } else setWrong(t.goal); }}>{picked === null ? 'Choose a packet first' : `Use packet ${picked}`}</button><p role="status" className="min-h-6 text-hostile">{wrong === t.goal && 'Not that packet. Look at the Info column again.'}</p></>}
-              </div>
-            );
-          })}
-        </div>
+        <Findings tasks={lab.tasks} done={done} picked={picked} what="packet" meet={meet} />
       </div>
     </div>
   );

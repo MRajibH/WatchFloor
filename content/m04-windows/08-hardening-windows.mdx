@@ -1,0 +1,167 @@
+---
+title: Harden Windows
+summary: Go through Tuesday once more, step by step, and take away what each step needed. Then measure it, and give it to every laptop at once.
+minutes: 110
+objectives:
+  - Name the setting that would have stopped each step of the attack
+  - Protect passwords in memory and local administrator accounts
+  - Change settings by hand, and explain how Group Policy does it for everyone
+  - Prove the result with an audit before and after
+scene: windows-shields
+lab: harden-the-laptop
+secplus: ["4.hardening", "4.automation", "4.assets"]
+quiz:
+  - q: "Which single change would have stopped most steps of the attack on Noor's laptop?"
+    right: "Working without administrator rights | No new administrator, no cleared log, and much less to steal."
+    wrong:
+      - "A longer password for Noor | No password was attacked on the laptop."
+      - "A newer screen saver | Pleasant, and useless here."
+  - q: "What problem does Windows LAPS solve?"
+    right: "Every computer gets its own local administrator password, which changes by itself | So one stolen password opens one computer, and not all of them."
+    wrong:
+      - "It encrypts the disk | That is BitLocker."
+      - "It removes viruses | That is the work of Defender."
+  - q: "You set RunAsPPL to 1. Why does the audit of a careful colleague still say that LSASS is not protected?"
+    right: "Windows reads this setting only at the start | The value is right, and the restart is missing."
+    wrong:
+      - "The setting works only on servers | It works on Windows 11 as well."
+      - "The value must be 100 | 1 is correct."
+  - q: "How do you bring a new setting to 140 laptops?"
+    right: "First to a few test computers, then in groups, through Group Policy or device management | A mistake then hits five people, and not everyone."
+    wrong:
+      - "To all at once, on Friday afternoon | If something breaks, everybody stands still on Monday."
+      - "By hand, one after the other | After the tenth laptop, no two are the same."
+  - q: "An old label printer needs SMB 1. What is a good answer?"
+    right: "Allow it only for that device, separate it from the rest, write down who agreed, and set an end date | An exception with a plan."
+    wrong:
+      - "Leave SMB 1 on everywhere | One printer should not decide for 140 computers."
+      - "Switch it off and tell nobody | The warehouse will notice."
+interview:
+  q: "How would you harden the Windows laptops of a small company with little money?"
+  a: "I start with what is already in Windows and costs nothing. Nobody works as an administrator, and LAPS gives each laptop its own local administrator password. Updates install themselves. Defender, the firewall, and BitLocker are on, and I check that nobody can switch them off. I turn on LSA protection, remove SMB 1 and LLMNR, and switch on some attack surface reduction rules, first in audit mode. PowerShell and process creation are recorded and sent to a central place. I take Microsoft's security baseline as my list, so that I do not invent my own, test it on a few laptops, and roll it out with Group Policy. And I measure before and after, so that I can show what has changed."
+  points:
+    - "You begin with rights and updates, and not with products"
+    - "You use a public baseline"
+    - "You test, roll out in steps, and measure"
+cards:
+  - "What does BitLocker protect against? | A stolen or lost laptop. It does nothing against an attacker who is signed in."
+  - "What does LSA protection do? | It keeps other programs, even with administrator rights, from reading the memory of lsass.exe."
+  - "What does Credential Guard do? | It keeps password hashes and tickets in a separate, protected part of the computer."
+  - "What are ASR rules? | Switches in Defender that forbid typical malware behaviour, such as Office starting other programs."
+  - "Why switch off LLMNR? | The laptop asks everyone nearby for a name, and an attacker can answer."
+  - "Where do you find a ready list of settings? | Microsoft security baselines and the CIS Benchmarks."
+checked: 2026-12-28
+sources:
+  - "Microsoft Learn: Windows security baselines | https://learn.microsoft.com/en-us/windows/security/operating-system-security/device-management/windows-security-configuration-framework/windows-security-baselines"
+  - "Microsoft Learn: Configure added LSA protection | https://learn.microsoft.com/en-us/windows-server/security/credentials-protection-and-management/configuring-additional-lsa-protection"
+  - "Microsoft Learn: Windows LAPS overview | https://learn.microsoft.com/en-us/windows-server/identity/laps/laps-overview"
+  - "Microsoft Learn: Attack surface reduction rules reference | https://learn.microsoft.com/en-us/defender-endpoint/attack-surface-reduction-rules-reference"
+  - "Microsoft Learn: SMBv1 is not installed by default | https://learn.microsoft.com/en-us/windows-server/storage/file-server/troubleshoot/smbv1-not-installed-by-default-in-windows"
+  - "CIS Benchmarks | https://www.cisecurity.org/cis-benchmarks"
+---
+
+<Moment>
+
+Friday morning. Tomasz has a laptop under each arm. “These two go to new colleagues on Monday. I made them from the old image, as always.” He sees your face. “What?” You turn your screen round. It says: *1 of 8 checks passed*.
+
+</Moment>
+
+You know the word <Term id="hardening">hardening</Term> from the Linux server, and you know the method: go back to the attack, and ask at every step what would have stopped it. This time you have the best teacher that there is, a real Tuesday.
+
+## Tuesday, and what each step needed
+
+| Step | What it needed | What takes it away |
+|---|---|---|
+| A pasted line in the Run window | The Run window, and trust | A policy that removes it, and a short talk with everyone |
+| A program in AppData | Permission to run anything from anywhere | A list of approved apps |
+| A new administrator, a cleared log | Noor's administrator rights | A normal account |
+| Reading passwords from memory | An open `lsass.exe` | LSA protection, Credential Guard |
+| A ticket for `svc-labels` | An old, short password | A managed service account |
+| Fifteen quiet minutes | Nobody was looking | Logs that leave at once, and an alert on them |
+
+<Scene id="windows-shields" />
+
+## First, the rights
+
+If you may do only one thing this year, do this one: **nobody works as an administrator.** Old programs that “need” it usually need write access to one folder, and you now know how to give that.
+
+Every laptop still needs one local administrator for emergencies. Here is an old and expensive mistake: the same password for it on all laptops. Whoever gets it from one has all of them. **Windows LAPS** solves this. It is part of Windows, it gives each computer its own long password, changes it regularly, and keeps it in Active Directory or in Entra ID. A technician who needs it looks it up, and that leaves a trace.
+
+```powershell
+Get-LocalUser | Where-Object Enabled
+Get-LocalGroupMember Administrators
+```
+
+These two lines belong into every audit.
+
+## Protect the passwords in memory
+
+Windows must remember that you are signed in. It keeps the proof in the memory of <Term id="lsass">`lsass.exe`</Term>, and with administrator rights, an attacker can read it there. Two protections help:
+
+- **LSA protection** lets no ordinary program touch that process, not even one with administrator rights. It is one value in the registry, and it needs a restart.
+- **Credential Guard** goes further, and keeps the secrets in a small separate system beside Windows. On business editions of Windows 11, on suitable hardware and in a domain, it is on by default.
+
+```powershell
+Get-ItemProperty HKLM:\SYSTEM\CurrentControlSet\Control\Lsa -Name RunAsPPL
+```
+
+## Switch off what nobody needs
+
+- **SMB 1** is file sharing from the 1980s, and the worm *WannaCry* used it in 2017. New Windows versions no longer install it. Old images and old printers keep it alive.
+- **LLMNR** is a habit. If a laptop cannot find a name, it asks everybody nearby: “Does anyone know *lf-flie-01*?” An attacker answers: “Yes, that is me. Please sign in.” In a company with working DNS, nobody needs it.
+- **The Run window.** Most people have never opened it. After this week, Lanternfish will remove it for everyone outside IT.
+
+```powershell
+(Get-SmbServerConfiguration).EnableSMB1Protocol
+Get-NetFirewallProfile | Select-Object Name, Enabled
+```
+
+## Use what is already there
+
+You do not have to buy much. Windows brings good shields, and they are often only half switched on:
+
+| Shield | What it does |
+|---|---|
+| Microsoft Defender with *tamper protection* | Checks files, and does not let malware switch it off |
+| *Attack surface reduction* rules | Forbid typical behaviour: Office starting programs, scripts that hide what they do, reading from LSASS |
+| *App Control* or *Smart App Control* | Runs only known programs |
+| <Term id="bitlocker">BitLocker</Term> | Encrypts the disk, for the day when a laptop is left on a train |
+| Windows Update | Closes known flaws. The dullest and best one |
+
+<Predict ask="BitLocker was on, on Noor's laptop. Why did it not help on Tuesday?">
+
+Because Noor was signed in. BitLocker protects a disk that is switched off. Once Windows has started and somebody works on it, every program sees the files as usual. It is a very good answer to a different question. For every shield, know which question it answers.
+
+</Predict>
+
+## One laptop by hand, 140 by policy
+
+In the lab you will type the settings yourself, so that you know what they do. In a company you would never do that for each laptop. You put them into a <Term id="group-policy">Group Policy</Term>, or into a device management service such as Intune, and every computer fetches them. This has a second advantage: if somebody changes a setting by hand, the policy sets it back.
+
+And do not invent the list. Microsoft publishes **security baselines**, ready-made policies with hundreds of settings and the reason for each. The newest is for <Fact id="win.baseline" />. The CIS Benchmarks, which you know from Linux, exist for Windows as well. Go in rings: five test laptops, then one department, then everyone.
+
+<Callout kind="careful" title="First watch, then forbid">
+
+Many of these protections have an *audit mode*. They write down what they would have stopped, and stop nothing. Leave it on for two weeks and read the log. You will find the one strange program on which the whole warehouse depends, *before* the warehouse stands still.
+
+</Callout>
+
+<Lab id="harden-the-laptop" />
+
+<CheckTheAI
+  asked="How do I protect LSASS on Windows 11 against tools that read passwords from memory?"
+  claims={[
+    { text: 'Set the value RunAsPPL to 1 in HKLM\\SYSTEM\\CurrentControlSet\\Control\\Lsa.', why: 'Right. A DWORD with the value 1, or 2 for a variant that is not locked into the firmware.' },
+    { text: 'The protection is active as soon as you have set the value.', wrong: true, why: 'Windows reads it only when it starts. Until the next restart, the audit shows a beautiful 1, and nothing is protected. This is a common kind of mistake: the setting is right, and the effect is missing. Always check the effect. Here, the System log says after the restart that LSASS was started as a protected process.' },
+    { text: 'Credential Guard protects the secrets additionally.', why: 'Right.' },
+    { text: 'Test it first, because old smart card software can fail with it.', why: 'Good advice.' },
+  ]}
+/>
+
+## What to remember
+
+- Rights first. A normal account would have stopped half of Tuesday.
+- Each laptop gets its own local administrator password.
+- For every shield, know which question it answers.
+- A setting is not an effect. Restart, and check.
+- Watch first, then forbid. Test in rings.

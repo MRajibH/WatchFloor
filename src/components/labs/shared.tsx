@@ -1,7 +1,7 @@
 'use client';
 
 import { type KeyboardEvent, type ReactNode, useId, useRef, useState } from 'react';
-import type { Goal } from '@content/labs/types.ts';
+import type { Finding, Goal } from '@content/labs/types.ts';
 import { Icon } from '@/components/ui/icons';
 import { RichText } from '@/components/ui/rich-text';
 
@@ -48,6 +48,32 @@ export function AnswerBox({ label, accept, done, onRight }: { label: string; acc
     </form>
   );
 }
+
+/** The questions beside a list of recorded things. `picked` is the row that is open now. */
+export function Findings({ tasks, done, picked, what, meet }: { tasks: Finding[]; done: string[]; picked: number | null; what: string; meet: (goal: string) => void }) {
+  const [wrong, setWrong] = useState<string | null>(null);
+  const id = useId();
+  return (
+    <div className="space-y-4 px-5 py-4">
+      <h4 className="text-lg">Your findings</h4>
+      {tasks.map((t) => {
+        const met = done.includes(t.goal);
+        if (t.kind === 'answer') return <AnswerBox key={t.goal} label={t.prompt} accept={t.accept} done={met} onRight={() => meet(t.goal)} />;
+        return (
+          <div key={t.goal}>
+            <p id={`${id}${t.goal}`} className={met ? 'flex gap-2 text-text-2' : ''}>{met && <Icon name="check" className="mt-0.5 text-ok" />}<span><RichText>{t.prompt}</RichText></span></p>
+            {!met && t.kind === 'select' && <><button type="button" className="btn mt-2" aria-describedby={`${id}${t.goal}`} disabled={picked === null} onClick={() => { if (t.accept.includes(picked!)) { setWrong(null); meet(t.goal); } else setWrong(t.goal); }}>{picked === null ? `Choose ${what === 'event' ? 'an' : 'a'} ${what} first` : `Use ${what} ${picked}`}</button><p role="status" className="min-h-6 text-hostile">{wrong === t.goal && `Not that ${what}. Look again.`}</p></>}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+/** A filter goal is met when the list shows exactly the rows that belong to it. */
+export const meetsFilter = (tasks: Finding[], shown: number[]) => tasks.filter((t) => t.kind === 'filter' && t.shows.length === shown.length && t.shows.every((n) => shown.includes(n))).map((t) => t.goal);
+
+/** Moves through a list of rows with the arrow keys. */
+export const nextRow = <T,>(rows: T[], at: number, key: string): T | undefined => (key === 'ArrowDown' || key === 'ArrowUp' ? rows[Math.min(rows.length - 1, Math.max(0, at + (key === 'ArrowDown' ? 1 : -1)))] : undefined);
 
 const rules = {
   python: /(#[^\n]*)|("""[\s\S]*?"""|f?"(?:[^"\\\n]|\\.)*"?|f?'(?:[^'\\\n]|\\.)*'?)|\b(and|as|break|continue|def|elif|else|except|False|finally|for|from|if|import|in|is|lambda|None|not|or|pass|raise|return|True|try|while|with)\b|\b(\d+)\b/g,

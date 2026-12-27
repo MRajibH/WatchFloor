@@ -42,7 +42,7 @@ test('open labs are accessible too', async ({ page }) => {
   test.setTimeout(60_000);
   await seed(page, { lessons: { 'm00.04': { doneAt: 2 } } });
   const problems: string[] = [];
-  for (const id of ['first-alert', 'who-does-what', 'boot-order', 'protect-yourself', 'decode-the-note', 'subnet-drill', 'meet-the-system', 'who-has', 'first-hunt', 'sql-login', 'failed-logins', 'check-logins', 'harden-the-server']) {
+  for (const id of ['first-alert', 'who-does-what', 'boot-order', 'protect-yourself', 'decode-the-note', 'subnet-drill', 'meet-the-system', 'who-has', 'first-hunt', 'sql-login', 'failed-logins', 'check-logins', 'harden-the-server', 'harden-the-laptop', 'tuesday-on-the-laptop']) {
     await page.goto(`/labs/${id}/`);
     await page.getByRole('button', { name: 'Start the lab' }).click();
     await expect(page.getByRole('button', { name: 'Start this lab again' })).toBeVisible();

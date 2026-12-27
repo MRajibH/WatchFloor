@@ -1,0 +1,172 @@
+---
+title: The event logs that matter
+summary: Windows can record hundreds of kinds of events. About fifteen of them tell most stories. Learn their numbers, and rebuild a morning from them.
+minutes: 110
+objectives:
+  - Name the main Windows logs and say what is in each
+  - Recognise the fifteen event IDs an analyst meets most
+  - Read the logon type and the failure code of a sign-in
+  - Explain which records Windows does not make unless you ask
+  - Rebuild an attack from its events
+scene: event-trail
+lab: tuesday-on-the-laptop
+secplus: ["4.monitoring", "4.investigation", "2.indicators"]
+quiz:
+  - q: "You see event 4624 with logon type 10. What happened?"
+    right: "Somebody signed in through Remote Desktop | Type 10 is called RemoteInteractive."
+    wrong:
+      - "Somebody sat at the keyboard | That is type 2."
+      - "A service started | That is type 5."
+  - q: "The Security log of a laptop begins at 10:49:40 with event 1102. What do you think?"
+    right: "Somebody emptied it, and I need the copy from the log server | 1102 says so, and it names the account."
+    wrong:
+      - "The laptop was switched on at 10:49 | The start leaves other events, such as 6005 in the System log."
+      - "The log was full and started again | A full log drops old entries one by one, without event 1102."
+  - q: "Event 4688 is missing on every computer in your company. Why?"
+    right: "Windows does not record new processes unless you switch it on | And the command line is a second, separate setting."
+    wrong:
+      - "The attacker deleted it everywhere | The simpler reason is the default setting."
+      - "4688 exists only on servers | It exists on every Windows computer."
+  - q: "Which event shows what a hidden and encoded PowerShell command really did?"
+    right: "4104, script block logging | It is written after decoding, just before the text runs."
+    wrong:
+      - "4625 | That is a failed sign-in."
+      - "7045 | That is a new service."
+  - q: "One account has 40 events 4625 in ten minutes, all from its owner's own phone. What is the most likely reason?"
+    right: "The password was changed, and the phone still tries the old one | Very common, and harmless. Check it, and explain it to the owner."
+    wrong:
+      - "A certain attack, so close the account at once | Look at the source first."
+      - "A broken log server | The entries are in order."
+interview:
+  q: "Which Windows event IDs do you look at first when a computer may be compromised?"
+  a: "I start with sign-ins: 4624 and 4625, together with the logon type and the source address, and 4672 for special rights. Then what was started: 4688 with its command line, and 4104 from the PowerShell log. Then the ways to stay: 4698 for scheduled tasks, 7045 for new services, 4720 and 4732 for new accounts and new members of groups. And 1102, because a cleared log is a finding of its own. If one of these is missing, I first check whether it was ever switched on, since process creation and command lines are not recorded by default. I read them on the log server, because the copy on the computer itself could have been changed."
+  points:
+    - "You group the numbers by question, and do not just recite them"
+    - "You know what is off by default"
+    - "You trust the central copy more"
+cards:
+  - "4624 and 4625? | Sign-in worked, sign-in failed."
+  - "4688? | A new process was created. Off by default, and so is the command line."
+  - "4104? | PowerShell script block: the text that ran."
+  - "4698 and 7045? | A scheduled task was created, a service was installed."
+  - "4720 and 4732? | An account was created, a member was added to a local group."
+  - "1102? | The Security log was cleared, and by whom."
+  - "Logon types 2, 3, 5, 7, and 10? | Keyboard, network, service, unlock, Remote Desktop."
+checked: 2026-12-28
+sources:
+  - "Microsoft Learn: 4624, an account was successfully logged on | https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4624"
+  - "Microsoft Learn: 4688, a new process has been created | https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4688"
+  - "Microsoft Learn: About logging in Windows PowerShell | https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_logging_windows"
+  - "Microsoft Learn: Sysmon functionality in Windows | https://learn.microsoft.com/en-us/windows/security/operating-system-security/sysmon/overview"
+  - "MITRE ATT&CK: Clear Windows Event Logs | https://attack.mitre.org/techniques/T1070/001/"
+---
+
+<Moment>
+
+Tuesday, half past two. You open the event log on Noor's old laptop, and it is almost empty. The first entry is from 10:49:40. “They wiped it,” you say. Priya is not even surprised. “Of course they did. And since March, every laptop has been sending a copy to LF-LOG-01, seconds after it happens.” She smiles for the first time today. “Go and read the copy.”
+
+</Moment>
+
+On Linux, logs are lines of text. On Windows, they are **events**: small forms with a number and named fields. The number, the <Term id="event-id">event ID</Term>, says what kind of form it is. You do not have to know hundreds of them. You need about fifteen, and you need to know what question each one answers.
+
+## Where they live
+
+| Log | What is in it |
+|---|---|
+| **Security** | Sign-ins, processes, accounts, and rights. The most important one |
+| **System** | Windows itself: services, drivers, starts and stops |
+| **Application** | Messages from programs |
+| **PowerShell/Operational** | What PowerShell ran |
+
+There are hundreds of smaller ones. You open them with *Event Viewer*, or in one line:
+
+```powershell
+Get-WinEvent -ListLog *
+Get-WinEvent -FilterHashtable @{ LogName = 'Security'; Id = 4625 } -MaxEvents 5
+```
+
+## Fifteen numbers, sorted by question
+
+| Question | IDs |
+|---|---|
+| Who came in? | **4624** sign-in, **4625** failed sign-in, **4634** sign-out, **4672** sign-in with special rights |
+| What was started? | **4688** new process, **4104** PowerShell text |
+| Who made themselves at home? | **4698** scheduled task, **7045** new service (System log), **4720** new account, **4732** added to a local group, **4728** added to a domain group |
+| Who changed the rules? | **4719** the record settings were changed, **1102** the log was cleared |
+| On the domain controller | **4768**, **4769**, **4771**, **4776**. You will meet them in lesson 6 |
+
+<Scene id="event-trail" />
+
+## A sign-in has a type
+
+Event 4624 alone says little. A quiet laptop has dozens every hour, because services sign in too. The **logon type** makes it useful:
+
+| Type | Means | Example |
+|---|---|---|
+| 2 | At the keyboard | Noor in the morning |
+| 3 | Over the network | Opening a shared folder |
+| 4, 5 | Scheduled job, service | A computer working by itself |
+| 7 | Unlock | Back from lunch |
+| 10 | Remote Desktop | An administrator from afar, or an attacker |
+
+And a failure, 4625, has a code. `0xC000006A` means that the password was wrong. `0xC0000064` means that the *name* does not exist. Many wrong passwords for one account are <Term id="brute-force">brute force</Term>. One wrong password each for many accounts is <Term id="password-spraying">password spraying</Term>. You counted exactly this with `sort` and `uniq` on the web server. Here you can let `Group-Object` do it:
+
+```powershell
+Get-WinEvent -FilterHashtable @{ LogName = 'Security'; Id = 4624 } | Group-Object { $_.TimeCreated.Hour } | Select-Object Name, Count
+Get-WinEvent -FilterHashtable @{ LogName = 'Security'; StartTime = '2027-01-26 10:42' } | Select-Object TimeCreated, Id -Last 10
+```
+
+The second line shows ten events from the moment of the attack. `Get-WinEvent` gives the newest first, so the *last* ones are the oldest. Everybody gets this wrong once.
+
+<Predict ask="Where in Windows should you filter: with Where-Object after the pipe, or with -FilterHashtable in front?">
+
+In front. `-FilterHashtable` lets the log itself search, and only the hits travel through the pipe. `Where-Object` first fetches everything, which can be a million events. On a busy server that is the difference between two seconds and twenty minutes. The rule has a name: *filter left*.
+
+</Predict>
+
+## What Windows does not record
+
+Here is the part that surprises most people. **By default, Windows does not record new processes**, and if you switch that on, the command line is still missing. That is a second setting. Without these two, the most important line of this morning would not exist:
+
+```powershell
+auditpol /get /category:*
+auditpol /set /subcategory:"Process Creation" /success:enable
+```
+
+At Lanternfish, both are switched on through <Term id="group-policy">Group Policy</Term>, together with the text of PowerShell scripts, which is event 4104. This is called *script block logging*, and it has a wonderful property. It writes the text down *after* it has been decoded and just before it runs. So all the hiding in the command line was for nothing.
+
+If you want more, there is **Sysmon**, a tool from Microsoft that records processes with their fingerprints, network connections, and much more. For many years you had to install it yourself. Since 2026 it is an optional part of Windows 11 and Windows Server 2025, and you only have to switch it on.
+
+<Callout kind="careful" title="Command lines can hold passwords">
+
+If a command line contains a password, it is now in the log, and everyone who may read the log can read it. You will see an example in the lab. This is no reason to switch the record off. It is a reason to be careful about who may read it.
+
+</Callout>
+
+## Times
+
+Event Viewer shows the time of *your* computer, and not of the one the event came from. The time inside the event is stored in UTC. If your colleague in another country opens the same file, the hours look different. So write the time zone into every report. One sentence is enough: *all times are local time in the office*.
+
+## Now rebuild the morning
+
+You have the copy from LF-LOG-01: 68 events from three hours. Most of them are Windows talking to itself. Find the story.
+
+<Lab id="tuesday-on-the-laptop" />
+
+<CheckTheAI
+  asked="Security log, 4625 at 08:01:52 and 09:31:08 for n.haddad on LF-WS-019, then an attack at 10:42. Was this a password attack?"
+  claims={[
+    { text: 'Event 4625 is a failed sign-in.', why: 'Right.' },
+    { text: 'The two failures before the attack show that the attacker was guessing the password of n.haddad.', wrong: true, why: 'Look closer. One has logon type 2, at the keyboard, and the other type 7, unlocking the screen, and both come from the laptop itself. Twenty seconds later the right password followed. This is a person who types too fast. The attack at 10:42 needed no password at all. Two things that happen on the same day do not have to belong together.' },
+    { text: 'Check the logon type and the source address of a failure before you judge it.', why: 'Exactly what the first answer forgot.' },
+    { text: 'If the failures came from many accounts at one address, think of password spraying.', why: 'Right.' },
+  ]}
+/>
+
+## What to remember
+
+- Sort the numbers by question: who came in, what started, who stayed, who cleaned up.
+- A sign-in without its type tells you nothing.
+- Processes and command lines are not recorded unless you switch them on.
+- 1102 is a finding. The copy on another machine is the answer.
+- Filter left.

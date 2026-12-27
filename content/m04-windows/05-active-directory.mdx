@@ -1,0 +1,177 @@
+---
+title: Active Directory and Group Policy
+summary: One directory knows every person and every computer in the company. Whoever controls it controls everything, so learn to read it better than an attacker.
+minutes: 110
+objectives:
+  - Explain domain, domain controller, OU, and group in plain words
+  - Follow a policy from where it is linked to where it arrives
+  - Find everyone who is a domain administrator, also through other groups
+  - Find unused accounts, old passwords, and secrets in descriptions
+scene: directory-tree
+lab: tidy-the-directory
+secplus: ["4.identity", "4.hardening", "2.vulnerabilities"]
+quiz:
+  - q: "What is the difference between a group and an OU?"
+    right: "A group gives rights. An OU keeps things in order and receives policies | You add a person to a group, and you move a person into an OU."
+    wrong:
+      - "There is none | They look similar in the tool, and they do different work."
+      - "An OU is a group for computers | Both can hold people and computers."
+  - q: "Get-ADGroupMember 'Domain Admins' shows three entries, and one of them is a group. What do you do?"
+    right: "Ask again with -Recursive, to see everyone inside that group too | All of them are domain administrators."
+    wrong:
+      - "Nothing, only the two people count | Members of the inner group have the same power."
+      - "Delete the group | Other things may depend on it. Look first."
+  - q: "You linked a policy to the OU Workstations, and the servers do not get it. Why?"
+    right: "The servers are in another OU | A policy reaches only what lies below its link."
+    wrong:
+      - "Servers never accept policies | They do, like every computer in the domain."
+      - "You must wait a week | It takes about 90 minutes, or one restart."
+  - q: "Why does a thief want the file ntds.dit from a domain controller?"
+    right: "It holds the password hashes of every account in the domain | With it, all accounts are lost at once."
+    wrong:
+      - "It holds the Windows licence | That would hardly be worth the effort."
+      - "It holds everybody's email | Mail is stored elsewhere."
+  - q: "An account of somebody who left two years ago is still open. Why is that a risk?"
+    right: "Nobody would notice if it were used, and the old password may be known | Close it, and delete it later according to plan."
+    wrong:
+      - "It uses too much disk space | An account is tiny."
+      - "It is not a risk, since the person has left | The account has not left."
+interview:
+  q: "How would you review the privileged accounts in an Active Directory domain?"
+  a: "I list the members of the powerful groups, first of all Domain Admins, Enterprise Admins, and the built-in Administrators, and I use the recursive option, because groups inside groups are where surprises hide. I compare the result with an approved list. Then I look at service accounts: which ones have a service name, how old is the password, and are they in a powerful group? I also check that administrators have a separate account for administration, and that they do not use it on normal laptops. Whatever I remove, I discuss with the owner first, and I write it down, because in a directory everything is connected."
+  points:
+    - "You look at nested groups"
+    - "You include service accounts and the age of passwords"
+    - "You change things in agreement with the owner"
+cards:
+  - "What is a domain controller? | The server that holds the directory and checks every sign-in in the domain."
+  - "What does an OU do? | It keeps things in order, and policies can be linked to it. It gives no rights."
+  - "In which order do policies apply? | Local, site, domain, OU. The last one wins."
+  - "How often do computers fetch their policies? | At the start, and then about every 90 minutes. gpupdate /force does it now."
+  - "Which switch shows members of groups inside groups? | -Recursive"
+  - "Which command finds unused accounts? | Search-ADAccount -AccountInactive"
+  - "What is ntds.dit? | The database of the domain, with all password hashes."
+checked: 2026-12-28
+sources:
+  - "Microsoft Learn: Active Directory Domain Services overview | https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/virtual-dc/active-directory-domain-services-overview"
+  - "Microsoft Learn: Group Policy processing | https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-processing"
+  - "Microsoft Learn: Active Directory security groups | https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-security-groups"
+  - "Microsoft Learn: Best practices for securing Active Directory | https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/best-practices-for-securing-active-directory"
+  - "MITRE ATT&CK: Permission Groups Discovery, Domain Groups | https://attack.mitre.org/techniques/T1069/002/"
+---
+
+<Moment>
+
+Wednesday morning. On the board there is one line from yesterday's log: `net group "Domain Admins" /domain`. “They asked who our administrators are,” says Priya. “Can we answer that question ourselves?” Tomasz names three people without thinking. “Good,” says Priya. “And now let us ask the computer.”
+
+</Moment>
+
+Imagine that 140 people each had a separate account on every computer, every server, and every printer. Nobody could manage it. So nearly every company with Windows has one central list. It is called <Term id="active-directory">Active Directory</Term>, and it has done this work since the year 2000.
+
+## The words you need
+
+| Word | In plain language |
+|---|---|
+| <Term id="ad-domain">Domain</Term> | All people and computers that share one directory. Here: `corp.lanternfish.example` |
+| <Term id="domain-controller">Domain controller</Term> | The server that holds the directory. Here: LF-DC-01 |
+| <Term id="object">Object</Term> | One entry: a person, a computer, or a group |
+| <Term id="ou">Organizational unit</Term> | A folder for objects |
+| Group | A list of members that gets rights |
+| Forest | One or more domains that trust each other. Most companies have one of each |
+
+Every object has a full address, which is read from right to left, like the path of a file turned round:
+
+```text
+CN=Noor Haddad,OU=Office,OU=Staff,DC=corp,DC=lanternfish,DC=example
+```
+
+In the domain *corp.lanternfish.example* there is the folder *Staff*, in it the folder *Office*, and in it *Noor Haddad*.
+
+You can ask for it like for everything else in PowerShell:
+
+```powershell
+Get-ADDomain
+Get-ADUser n.haddad
+Get-ADUser n.haddad -Properties LastLogonDate, PasswordLastSet, MemberOf
+```
+
+Compare the second and the third line. **By default, the directory shows you only a few facts.** Everything else exists as well, and you have to name it with `-Properties`. If a column in your report is empty, this is nearly always the reason.
+
+## Folders, policies, and groups
+
+<Scene id="directory-tree" />
+
+### OUs receive policies
+
+A <Term id="group-policy">Group Policy</Term> object, or GPO, is a bundle of settings: a password rule, a firewall, a switch such as “record PowerShell”. It does nothing until you **link** it to the domain or to an OU. Then everything below receives it.
+
+If two policies disagree, the one closer to the object wins. The order is *local, site, domain, OU*, and the last one overwrites the others. To see what arrives in one place, and what has arrived on one computer:
+
+```powershell
+Get-GPO -All | Select-Object DisplayName, ModificationTime
+Get-GPInheritance 'OU=Workstations,DC=corp,DC=lanternfish,DC=example'
+gpresult /r
+```
+
+<Predict ask="The policy Record PowerShell is linked to Workstations. Imagine that the visitor had run PowerShell on the file server too. Would you see the script in the log?">
+
+No, or only by luck. The file server is in the OU *Servers*, and the policy never reaches it. Try `Get-GPInheritance 'OU=Servers,DC=corp,DC=lanternfish,DC=example'`. You will find the missing line there, or rather, you will not find it. Questions like this one are worth more than any new product: *where does our protection stop?*
+
+</Predict>
+
+### Groups give rights
+
+Rights belong to groups, and people belong into groups. The most powerful one is **Domain Admins**. Its members are administrators on every computer in the domain, including the domain controller. And the controller holds a file called `ntds.dit`, with the password hashes of everybody. This is why every attacker asks for this group first, and why it should be the shortest list in the company.
+
+## Groups inside groups
+
+A group may contain other groups. It is meant to save work, and it is also how a label printer becomes an administrator:
+
+```powershell
+Get-ADGroupMember 'Domain Admins' | Select-Object name, objectClass
+Get-ADGroupMember 'Domain Admins' -Recursive | Select-Object name
+```
+
+The first answer looks harmless. The second is the truth. Attackers have a free tool, *BloodHound*, that draws such chains for a whole company in a few minutes. Defenders may use it too, with permission, and they should.
+
+## What you will find in every old directory
+
+In almost every company you will find some of these. None of them is anybody's evil plan:
+
+- **Accounts of people who left.** Nobody closes them, because nobody told IT.
+- **Service accounts with old passwords.** Nobody changes them, because something might stop working.
+- **Passwords in the description.** Somebody wanted to be helpful. Every account in the domain can read descriptions.
+- **Shared accounts.** Ten seasonal workers, one name. If something happens, it was nobody.
+
+```powershell
+Search-ADAccount -AccountInactive -TimeSpan 90.00:00:00 -UsersOnly | Select-Object SamAccountName, LastLogonDate, Enabled
+Get-ADUser -Filter 'ServicePrincipalName -like "*"' -Properties PasswordLastSet, ServicePrincipalName | Select-Object SamAccountName, PasswordLastSet
+```
+
+The date of the last sign-in is not exact. The controllers share it only about every two weeks, so it can be up to 14 days too old. For the question “90 days or more”, that is good enough. For the question “yesterday?”, it is not, and you need the logs.
+
+<Lab id="tidy-the-directory" />
+
+<Callout kind="job" title="Two accounts, two computers">
+
+Tomasz reads mail as `t.zielinski` and administers as `t.zielinski.adm`, on a computer that has no mail and no browser. That sounds like a burden. Think of yesterday, and imagine that Tomasz had pasted that line instead of Noor. With one account for everything, it would have been the whole company. The rule behind it: **a powerful account never signs in on an ordinary computer**, because it leaves its keys there.
+
+</Callout>
+
+<CheckTheAI
+  asked="Give me a PowerShell command that lists all enabled users who have not signed in for 90 days, with the date."
+  claims={[
+    { text: 'You can use Get-ADUser with a filter on LastLogonDate and Enabled.', why: 'Yes, or Search-ADAccount.' },
+    { text: 'The command is: Get-ADUser -Filter * | Where-Object LastLogonDate -lt (Get-Date).AddDays(-90)', wrong: true, why: 'It forgets -Properties LastLogonDate. The property is then empty for every account, and empty counts as “older than any date”. The result is a list of all users in the company, and it looks very convincing. If you had sent it on to Disable-ADAccount, nobody could work today. Always look at the list, with its dates, before you act on it.' },
+    { text: 'Accounts that have never signed in have no date at all, so look at them separately.', why: 'Correct and easily forgotten.' },
+    { text: 'Disable these accounts first, and delete them after a waiting time.', why: 'Good practice.' },
+  ]}
+/>
+
+## What to remember
+
+- OUs keep order and receive policies. Groups give rights.
+- A policy without a link does nothing. A policy reaches only what lies below it.
+- Always ask with `-Recursive`.
+- Every account can read the directory, also a stolen one. So keep no secrets in it.
+- Powerful accounts stay on their own computers.

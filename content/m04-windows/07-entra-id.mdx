@@ -1,0 +1,156 @@
+---
+title: Entra ID and hybrid sign-in
+summary: Mail and files moved to the cloud, and so did the front door. Learn how the two directories work together, and why a new password does not throw anybody out.
+minutes: 90
+objectives:
+  - Explain how Active Directory and Entra ID differ and how they are connected
+  - Say what a token is, and what a thief can do with it
+  - Read a sign-in log from the cloud
+  - Handle a stolen account in the right order
+scene: hybrid-sign-in
+lab: the-open-session
+secplus: ["4.identity", "3.models", "4.incident"]
+quiz:
+  - q: "What is Entra ID?"
+    right: "A directory in the cloud that checks sign-ins for Microsoft 365 and other applications | It is a different system from Active Directory, not a copy of it."
+    wrong:
+      - "Active Directory on a rented server | It speaks other protocols and has no OUs or Kerberos tickets for your folders."
+      - "A second password for administrators | It is a whole directory."
+  - q: "You reset the password of a stolen account. Why may the attacker still read the mail?"
+    right: "A session that is already open can go on with its tokens | End the sessions as well."
+    wrong:
+      - "The attacker has guessed the new password within seconds | There is a simpler reason."
+      - "Password changes take a week in the cloud | They take a few minutes."
+  - q: "The log says: MFA requirement satisfied by claim in the token. What does it mean?"
+    right: "Nobody was asked for a second factor now, because the token says that it was done before | For a stolen token, this is a problem."
+    wrong:
+      - "The user has just confirmed on the phone | Then you would see the method that was used."
+      - "The second factor is switched off | It is on, and it was passed earlier."
+  - q: "What does Conditional Access do?"
+    right: "It decides at sign-in, by device, place, risk, and application | For example: only company laptops may open the HR site."
+    wrong:
+      - "It copies passwords to the cloud | That is the work of the synchronisation."
+      - "It encrypts the disks of all laptops | That is BitLocker."
+  - q: "Which rule would have made the stolen token useless on the attacker's computer?"
+    right: "Access only from devices that belong to the company | The token alone would not have been enough."
+    wrong:
+      - "Passwords with at least 14 characters | No password was used."
+      - "A new password every 30 days | The token was two days old."
+interview:
+  q: "A user's Microsoft 365 account has been taken over. What do you do, and in which order?"
+  a: "First I stop the access: I end all sessions, because tokens survive a password change, and if I must, I block sign-in for the account for a moment. Second, I check which sign-in methods are registered, and remove any phone or app that the user does not know, since attackers add their own. Then I reset the password, in the right directory if the company is hybrid. Third, I look at what was done: the sign-in log, inbox rules, forwarding, consent given to applications, and downloaded files. I talk to the user, I write down every step with its time, and at the end I ask which rule would have stopped it, such as access only from managed devices."
+  points:
+    - "Sessions first, then methods, then the password"
+    - "You think of inbox rules and added sign-in methods"
+    - "You end with a lasting improvement"
+cards:
+  - "What was Entra ID called before? | Azure Active Directory, Azure AD."
+  - "What does hybrid mean here? | People and groups exist in Active Directory and are copied to Entra ID."
+  - "What is a token? | A digital pass that you get after signing in. Whoever holds it is treated as you."
+  - "Stolen account, right order? | End sessions, check sign-in methods, reset the password, then investigate."
+  - "What is phishing-resistant sign-in? | A passkey or a security key. A fake website cannot use what you give it."
+  - "What is an emergency access account? | An administrator account outside the normal rules, locked away and watched, for the day when nobody can sign in."
+checked: 2026-12-28
+sources:
+  - "Microsoft Learn: What is Microsoft Entra ID | https://learn.microsoft.com/en-us/entra/fundamentals/what-is-entra"
+  - "Microsoft Learn: Password hash synchronization | https://learn.microsoft.com/en-us/entra/identity/hybrid/connect/whatis-phs"
+  - "Microsoft Learn: Revoke user access in an emergency | https://learn.microsoft.com/en-us/entra/identity/users/users-revoke-access"
+  - "Microsoft Learn: Protecting tokens in Microsoft Entra | https://learn.microsoft.com/en-us/entra/identity/devices/protecting-tokens-microsoft-entra-id"
+  - "MITRE ATT&CK: Steal Web Session Cookie | https://attack.mitre.org/techniques/T1539/"
+---
+
+<Moment>
+
+Thursday, twenty-five to nine. The coffee is not ready yet. On the screen is a new alert, from last night: a successful sign-in as Noor, from an address you have seen before. “But we changed the password on Tuesday,” says Tomasz. Nobody answers. Then Priya says quietly: “Yes. We changed the *password*.”
+
+</Moment>
+
+Until now, everything in this module happened inside the building. But Lanternfish reads its mail in Microsoft 365 and keeps files in SharePoint. Those are not in the server room. They have their own front door, and it is called <Term id="entra-id">Entra ID</Term>.
+
+## Two directories
+
+| | Active Directory | Entra ID |
+|---|---|---|
+| Lives | On your own domain controllers | In Microsoft's cloud |
+| Opens | Computers, folders, printers | Microsoft 365, Azure, web applications |
+| Proof | Kerberos tickets | <Term id="token">Tokens</Term> |
+| Order | OUs and Group Policy | Groups and <Term id="conditional-access">Conditional Access</Term> |
+| Reached from | The company network | Anywhere in the world |
+
+The last row changes everything. An attacker had to get *into* the building, by cable or by program, to talk to LF-DC-01. Entra ID answers everybody, everywhere, at any time. **In the cloud, identity is the wall.**
+
+## How they are connected
+
+Most companies have both. That is called *hybrid*. A small program copies people and groups from Active Directory to the cloud every few minutes. With them it sends a hash *of the password hash*, so that Noor can use one password for both. Two such programs exist: *Entra Connect Sync* is the older one, and *Cloud Sync* is the newer and lighter one, to which Microsoft asks companies to move if it can do what they need.
+
+<Scene id="hybrid-sign-in" />
+
+This connection works in both directions for an attacker. If they own the server room, they can soon reach the cloud. So the computer that runs the synchronisation deserves the same protection as a domain controller. And one rule is worth writing in big letters: **the administrators of the cloud should not be accounts from Active Directory.** Then, when one side falls, the other still stands.
+
+## Tokens
+
+After a sign-in, your browser gets tokens. One kind works for about an hour. Another kind fetches new ones, for days or weeks, without asking you. Nobody would want to type a code forty times a day, so this is fine.
+
+But a token is like a cloakroom ticket. **Whoever holds it gets the coat.** The program on Noor's laptop did what thousands of such programs do every day: it copied the tokens and cookies from the browser. This kind of malware is called an *infostealer*. Its operator then does not need the password, and the second factor has already been passed.
+
+You can recognise it in the sign-in log by four small things:
+
+```text
+Sign-in type               Non-interactive (a token was used)
+Authentication details     MFA requirement satisfied by claim in the token
+Device                     Not registered
+IP address                 192.0.2.91
+```
+
+No question was asked, and nobody answered. The device is unknown. The address is new. None of these is proof by itself. All four together are.
+
+<Predict ask="Noor has a second factor. So was it useless?">
+
+Not at all. Without it, a guessed or stolen *password* would be enough, and that is still a very common way in. The second factor protects the moment of signing in. It does not protect what happens afterwards. For that you need other rules, and the next part is about them.
+
+</Predict>
+
+## Rules at the front door
+
+Conditional Access looks at every sign-in and asks: who, from which device, from where, to which application, and how risky does it look? Good rules to begin with are:
+
+| Rule | What it stops |
+|---|---|
+| A second factor for everyone, always | Stolen and guessed passwords |
+| <Term id="passkey">Passkeys</Term> or security keys for administrators | Fake sign-in pages, which can pass on a code but not a passkey |
+| No old sign-in methods without a second factor | A side door that many forget |
+| Important applications only from company devices | A stolen token on the attacker's own computer |
+| No sign-in with a *device code*, except where it is needed | A trick in which the victim types a code into the real Microsoft page and signs the attacker in |
+
+And one warning. A wrong rule can lock out the whole company, including you. That is why there are *emergency access accounts*: two of them, not covered by the rules, with very long passwords in a safe. An alarm goes off whenever one is used. New rules first run in a mode called *report-only*, where they write down what they would have done.
+
+<Callout kind="careful" title="The order for a stolen account">
+
+1. **End the sessions.** In the portal this is *Revoke sessions*. In PowerShell it is `Revoke-MgUserSignInSession`. Applications can still take up to an hour to notice, so for a serious case, block the account for that time as well.
+2. **Check the sign-in methods.** Remove every phone and app that the user does not know.
+3. **Reset the password,** in Active Directory if the account comes from there.
+4. **Then look at what was done:** files, mail rules, forwarding, and applications that were given permission.
+
+Most checklists begin with step 3. You will now see why that is not enough.
+
+</Callout>
+
+<Lab id="the-open-session" />
+
+<CheckTheAI
+  asked="An attacker stole a session token of one of our users. We reset the password. Are we safe?"
+  claims={[
+    { text: 'A token is issued after sign-in and can be used without the password.', why: 'Right.' },
+    { text: 'Resetting the password makes every token invalid at once, so the attacker is locked out immediately.', wrong: true, why: 'A dangerous half-truth. Some tokens do end after a password reset, others live on until they expire, and an application with its own session may not ask Entra ID for a long time. In a hybrid company the way of the change matters too. End the sessions yourself, and check that it worked. Do not rely on a side effect.' },
+    { text: 'Look for new sign-in methods, inbox rules, and application permissions.', why: 'Yes, these are the ways back.' },
+    { text: 'A rule that allows only managed devices would limit such an attack in the future.', why: 'Right.' },
+  ]}
+/>
+
+## What to remember
+
+- Two directories, one connection, and attackers walk over it in both directions.
+- A token is a cloakroom ticket.
+- Sessions, methods, password, traces. In this order.
+- The second factor protects the sign-in. Device rules protect what comes after.
+- Test new rules in report-only, and keep two emergency accounts.

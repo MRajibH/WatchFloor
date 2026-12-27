@@ -1,0 +1,155 @@
+---
+title: Windows from the inside
+summary: Behind the desktop, Windows runs more than a hundred programs that nobody ever clicks on. Learn who they are, and you will notice the one that does not belong.
+minutes: 80
+objectives:
+  - Name the most important Windows processes and say who starts them
+  - Explain what the registry is and why investigators love it
+  - Judge a process by its name, its folder, and its parent
+  - List four ways in which a program can come back after a restart
+scene: run-window
+lab: windows-or-not
+secplus: ["2.indicators", "4.hardening"]
+quiz:
+  - q: "You see eleven processes called `svchost.exe`. What do you think?"
+    right: "That is normal. Each one carries a group of services | Check the folder and the parent, and not the number."
+    wrong:
+      - "Ten of them are malware | Every Windows computer runs many of them at the same time."
+      - "Windows is damaged and must be installed again | It is working as designed."
+  - q: "Which `lsass.exe` deserves your attention?"
+    right: "One that runs from C:\\Windows\\Temp | The real one lives in System32, and there is only one."
+    wrong:
+      - "One that was started by wininit.exe | This is exactly the right parent."
+      - "One that runs as SYSTEM | The real one does."
+  - q: "What is the registry?"
+    right: "A big tree of settings for Windows and its programs | It also remembers habits, such as the last lines typed in the Run window."
+    wrong:
+      - "A list of all software that you have paid for | It has nothing to do with licences alone."
+      - "A log of everything that happened | It stores the present state, not a history. The event logs are the history."
+  - q: "Why do many malicious programs live under `C:\\Users\\…\\AppData`?"
+    right: "A normal user may write there, without administrator rights | So the attacker needs no extra permission."
+    wrong:
+      - "Windows never shows this folder to anyone | It is hidden from view by default, but anyone can open it."
+      - "Programs run faster there | The folder has no influence on speed."
+  - q: "A web page asks you to press Windows + R, paste something, and press Enter, “to prove that you are human”. What is it?"
+    right: "An attack. You would start the attacker's program yourself | No honest website ever needs the Run window."
+    wrong:
+      - "A new kind of security check | Real checks stay inside the browser."
+      - "Harmless, because you typed it and not the website | That is the trick. Windows trusts what you type."
+interview:
+  q: "You sit in front of a Windows computer that might be infected. How do you tell a normal process from a bad one?"
+  a: "I ask three questions about each process: is the name right, is the folder right, and is the parent right? svchost.exe, for example, must live in System32 and be started by services.exe. Then I look at who runs it, whether the file is signed, and how old it is. Unsigned programs in AppData or in Temp come first. After that I look at the network connections and at the places from which programs start by themselves: Run keys, services, and scheduled tasks. A single odd sign is not proof, but two or three together are a case."
+  points:
+    - "You have a method, and not only a feeling"
+    - "You know at least one correct parent and folder by heart"
+    - "You mention how programs come back after a restart"
+cards:
+  - "What does explorer.exe do? | It is the desktop, the taskbar, and the file window. It starts what a person clicks."
+  - "Who starts svchost.exe? | services.exe, always, from C:\\Windows\\System32."
+  - "What does lsass.exe do? | It checks passwords and keeps the proof of who is signed in."
+  - "What are HKLM and HKCU? | Registry branches: one for the whole computer, one for the signed-in person."
+  - "What is in the registry key RunMRU? | The last lines that were typed into the Run window, Windows + R."
+  - "Three questions about any process? | Is the name right, is the folder right, is the parent right?"
+  - "Four ways to start again after a restart? | Run keys, services, scheduled tasks, and the Startup folder."
+checked: 2026-12-28
+sources:
+  - "Microsoft Learn: Windows registry information | https://learn.microsoft.com/en-us/troubleshoot/windows-server/performance/windows-registry-advanced-users"
+  - "Microsoft Learn: Run and RunOnce registry keys | https://learn.microsoft.com/en-us/windows/win32/setupapi/run-and-runonce-registry-keys"
+  - "Microsoft Learn: Service host grouping in Windows | https://learn.microsoft.com/en-us/windows/application-management/svchost-service-refactoring"
+  - "Microsoft Security Blog: Think before you Click(Fix) | https://www.microsoft.com/en-us/security/blog/2025/08/21/think-before-you-clickfix-analyzing-the-clickfix-social-engineering-technique/"
+  - "MITRE ATT&CK: Masquerading | https://attack.mitre.org/techniques/T1036/"
+---
+
+<Moment>
+
+It is Tuesday, 26 January, ten to eleven. Noor from human resources calls. “I wanted to see the portfolio of a candidate. The page said I should prove that I am not a robot: press Windows and R, then paste, then Enter. A blue window flashed. And now I have a bad feeling.” Priya is already on her way. “Come,” she says to you. “Noor did the best thing possible: call at once.”
+
+</Moment>
+
+You know processes from module 1 and services from module 3. Windows has the same ideas, with other names and in other places. Before you can say what is wrong with Noor's laptop, you have to know what a healthy one looks like.
+
+## The people behind the stage
+
+A Windows computer that seems to do nothing runs a hundred programs or more. You only need to know a few of them by heart:
+
+| Process | What it does | Started by |
+|---|---|---|
+| `explorer.exe` | Desktop, taskbar, file window. Starts what a person clicks | `userinit.exe`, which then closes |
+| `services.exe` | Starts and stops the services | `wininit.exe` |
+| `svchost.exe` | A container for services. There are always many | `services.exe` |
+| <Term id="lsass">`lsass.exe`</Term> | Checks passwords, and remembers who is signed in | `wininit.exe` |
+| `MsMpEng.exe` | Microsoft Defender. Often near the top of the list | `services.exe` |
+
+A <Term id="service">service</Term> in Windows is what you know from Linux: a program without a window, which often starts with the computer. The account it uses is usually `SYSTEM`, and `SYSTEM` can do even more than an administrator.
+
+<Scene id="run-window" />
+
+## Three questions
+
+Malware does not call itself `virus.exe`. It calls itself `svchost.exe`, because there are twelve of those anyway. So the name alone proves nothing. Ask three questions, always in the same order:
+
+1. **Is the name right?** `scvhost.exe` and `svchost.exe` look the same at the end of a long day.
+2. **Is the folder right?** The real one lives in `C:\Windows\System32`, or in `SysWOW64` for older 32-bit programs. Not in `Temp`, not in `Public`, and not in `AppData`.
+3. **Is the parent right?** Every process was started by another one. `svchost.exe` has exactly one correct parent. And Word has no reason to start PowerShell.
+
+`C:\Users\NAME\AppData` deserves a special mention. The folder is hidden, and yet every normal user may write into it. Some honest programs install themselves there for this reason. So do most dishonest ones.
+
+<Predict ask="Noor pasted one line into the Run window. Which program will be the parent of whatever started then?">
+
+`explorer.exe`. The Run window belongs to it, just like the desktop and the start menu. In a log, it looks as if Noor had clicked on something. This is why the trick is so popular: for Windows, a pasted command is a wish of the user, and not an attack from outside. Attackers call it by many names. The best known is **ClickFix**.
+
+</Predict>
+
+## The registry
+
+On Linux, settings live in text files under `/etc`. Windows keeps most of them in the <Term id="registry">registry</Term>, one big tree of keys and values. Two of its branches matter to you:
+
+- **HKLM** (`HKEY_LOCAL_MACHINE`) is for the whole computer. Only administrators can change it.
+- **HKCU** (`HKEY_CURRENT_USER`) is for the person who is signed in, and that person can change it.
+
+You can look at it with the program `regedit`, or with a command. You will learn the command properly in the next lesson, but this is what it looks like:
+
+```powershell
+Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Run
+```
+
+Investigators love the registry for a second reason: **it remembers.** The key `RunMRU` holds the last lines from the Run window. Others hold the last opened documents and the last USB sticks. Nobody planned this as a diary. It is only there for comfort, and it has solved many cases.
+
+## How a program comes back
+
+A program in memory is gone after a restart. So whoever wants to stay needs a way back. You will meet these four again and again:
+
+| Place | Where to look |
+|---|---|
+| Run keys | `…\CurrentVersion\Run` in HKLM and HKCU |
+| Services | The list of services, the same idea as in Linux |
+| <Term id="scheduled-task">Scheduled tasks</Term> | The counterpart of cron |
+| Startup folder | A folder in the start menu. What lies there starts at sign-in |
+
+There are many more. These four cover most of what you will see in your first year. Microsoft has a free tool called **Autoruns** that lists them all, and it is worth installing on your own computer tonight, just to be surprised.
+
+<Lab id="windows-or-not" />
+
+<Callout kind="job" title="What Noor did right">
+
+Noor pasted a dangerous line. Ten minutes later, Noor told somebody. The second thing is worth far more than the first one cost. In many companies people wait for a day, out of shame, and that day decides how bad it gets. So your first sentence to somebody like Noor should be: “Thank you for calling so quickly.” Not because it is kind, although it is. Because then the next person will call as well.
+
+</Callout>
+
+<CheckTheAI
+  asked="Is it a problem that svchost.exe runs from C:\Users\Public on a laptop?"
+  claims={[
+    { text: 'svchost.exe is a normal part of Windows and hosts services.', why: 'True, for the real one.' },
+    { text: 'It is normal to see many copies of it at once.', why: 'True as well.' },
+    { text: 'So this is harmless, and you can ignore it.', wrong: true, why: 'Two true sentences, and a wrong conclusion. The question was about the folder, and the answer never mentioned it. The real svchost.exe runs from System32 only. A copy in Users\\Public is almost certainly a disguise.' },
+    { text: 'You could check who signed the file and which process started it.', why: 'Good advice. The real one is signed by Microsoft and was started by services.exe.' },
+  ]}
+/>
+
+## What to remember
+
+- Name, folder, parent. Always these three, always in this order.
+- `services.exe` starts `svchost.exe`, and `explorer.exe` starts what people click.
+- The registry holds settings, and it remembers habits.
+- Look for the way back: Run keys, services, scheduled tasks, Startup folder.
+- No honest website asks you to press Windows + R.

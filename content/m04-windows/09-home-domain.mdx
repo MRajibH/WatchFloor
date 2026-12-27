@@ -1,0 +1,184 @@
+---
+title: Build a small domain at home
+summary: This week you have seen somebody else's domain. Now build your own, with two virtual machines, one evening, and good notes.
+minutes: 140
+objectives:
+  - Plan a small domain with names, addresses, and rules
+  - Build a domain controller and join a client to it
+  - Set a policy, and prove that it arrived
+  - Find your own sign-in in the logs of both machines
+  - Write build notes that you can show to an employer
+scene: domain-build
+lab: build-the-domain
+secplus: ["4.identity", "4.hardening", "3.infrastructure"]
+quiz:
+  - q: "Why does a domain controller need a fixed address?"
+    right: "All computers in the domain ask it for names and tickets, so they must always find it | It is also their DNS server."
+    wrong:
+      - "Windows Server cannot use DHCP | It can. For this job it should not."
+      - "It is faster | The speed is the same."
+  - q: "Your client cannot join the domain: “The domain could not be contacted.” What do you check first?"
+    right: "Which DNS server the client asks. It must be the domain controller | This is the reason in nine cases out of ten."
+    wrong:
+      - "Whether the client has enough memory | Then it would hardly have started."
+      - "Whether the password is long enough | It has not even been asked for yet."
+  - q: "Why `lab.internal` and not `lab.com`?"
+    right: "`.internal` is reserved for private networks, so it can never collide with a real website | lab.com belongs to somebody."
+    wrong:
+      - "Windows allows only this ending | It allows many."
+      - "It is shorter | It is longer."
+  - q: "You made a policy and linked it. The client does not show it. What do you do first?"
+    right: "Run gpupdate /force and gpresult /r on the client, and check in which OU the computer is | New computers land in the container Computers, which receives only the policies of the domain."
+    wrong:
+      - "Delete the domain and start again | Look first. It is usually one small thing."
+      - "Wait until tomorrow | About 90 minutes would be enough, and you can ask for it now."
+  - q: "What makes build notes worth reading for an employer?"
+    right: "The problems you had, and how you found the reason | Anybody can copy a list of commands."
+    wrong:
+      - "As many screenshots as possible | A few good ones are better."
+      - "The names of all tools | Names show little."
+interview:
+  q: "Tell me about something you have built yourself."
+  a: "I built a small Windows domain at home, with one controller and one client on an isolated network. I planned names and addresses first, promoted the server with PowerShell, made OUs, normal accounts, and a separate administrator, and set a policy that records PowerShell scripts. The client did not join at first, because it asked my router for names and not the controller. I found that with nslookup. In the end I signed in as a normal user and found my own sign-in in both logs: 4768 on the controller, and 4624 on the client. My notes are on GitHub, with a diagram and a list of what I would do better next time."
+  points:
+    - "A real thing, in order: plan, build, test"
+    - "One honest problem, and how you found the reason"
+    - "You proved that it works"
+cards:
+  - "Which role makes a server a domain controller? | AD-Domain-Services, and then Install-ADDSForest for the first one."
+  - "Which DNS server must a client in the domain ask? | The domain controller."
+  - "How do you join a computer to a domain? | Add-Computer -DomainName lab.internal -Restart"
+  - "Which commands show whether a policy arrived? | gpupdate /force, and then gpresult /r"
+  - "Where do newly joined computers land? | In the container Computers. Move them into your OU."
+  - "Why snapshots before every big step? | So that a mistake costs you two minutes and not an evening."
+checked: 2026-12-28
+sources:
+  - "Microsoft Learn: Install Active Directory Domain Services | https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/deploy/install-active-directory-domain-services--level-100-"
+  - "Microsoft Learn: Install-ADDSForest | https://learn.microsoft.com/en-us/powershell/module/addsdeployment/install-addsforest"
+  - "Microsoft Evaluation Center: Windows Server 2025 | https://www.microsoft.com/en-us/evalcenter/evaluate-windows-server-2025"
+  - "Microsoft Evaluation Center: Windows 11 Enterprise | https://www.microsoft.com/en-us/evalcenter/evaluate-windows-11-enterprise"
+  - "ICANN: The Board reserves .internal for private use | https://www.icann.org/en/board-activities-and-meetings/materials/approved-resolutions-special-meeting-of-the-icann-board-29-07-2024-en"
+---
+
+<Moment>
+
+Friday, five o'clock. The case file is with Ingrid, the laptops are hardened, and Noor has brought cake. “You learned a lot this week,” says Priya. “On our systems, with us beside you. Do you want to know when I really understood Active Directory?” She takes the last piece. “When I had built one myself, at the kitchen table, and it did not work.”
+
+</Moment>
+
+Now it is your turn. You will build a domain twice. First in the practice computer of this course, where a restart takes no time. Then on your own computer, where it will take an evening. The second one goes into your portfolio.
+
+## The plan
+
+Do not start with an installer. Start with a sheet of paper:
+
+| | Controller | Client |
+|---|---|---|
+| Name | `LAB-DC-01` | `LAB-WS-01` |
+| Address | `10.0.50.10/24`, fixed | `10.0.50.20/24`, fixed |
+| DNS server | `127.0.0.1`, itself | `10.0.50.10`, the controller |
+| System | Windows Server 2025, trial | Windows 11 Enterprise, trial |
+| Memory and disk | 4 GB, 60 GB | 4 GB, 64 GB |
+
+The domain is called `lab.internal`. The ending `.internal` has been reserved for private networks since 2024, so it can never belong to a real website. Many old instructions say `.local`. It works, and it can disturb other devices at home.
+
+<Scene id="domain-build" />
+
+## In the practice computer
+
+Every command here is the one you will type on the real server. Read what each one does before you press Enter. Remember three things that people get wrong:
+
+- **Name first, then the domain.** Changing the name of a controller later is painful.
+- **A policy without a link does nothing.**
+- **Two accounts for you:** a normal one, and one for administration.
+
+<Lab id="build-the-domain" />
+
+## On your own computer
+
+You need about 16 GB of memory and 130 GB of free disk space. With 8 GB, build only the controller, or stay with the practice computer. That is a perfectly good way to learn, and you can write notes about it too.
+
+**1. Get the two systems.** Both are free trials from Microsoft's *Evaluation Center*. The server runs for <Fact id="win.evalServer" />, and the client for <Fact id="win.evalClient" />. Download them only there. The server must reach the internet once within the first ten days to activate the trial, so do step 3 before you close the wall.
+
+**2. Make two virtual machines** in the hypervisor from [module 1](/learn/computers/build-your-lab/). For the server, choose *Standard Evaluation (Desktop Experience)*. Without these last two words, you get a server without a desktop. Windows 11 wants a virtual TPM and Secure Boot, and VirtualBox offers both in the settings of the machine. When Windows 11 asks for an account, choose *work or school*, then the sign-in options, and there *domain join instead*. This makes a local account.
+
+**3. Install all updates on both,** while they still have the internet. Check on the server that the trial is activated. Then take a <Term id="snapshot">snapshot</Term> called “clean”.
+
+**4. Build the wall.** Shut both down, and change their network adapters to *Internal Network*, both with the same name. From now on they see only each other.
+
+**5. Build the controller,** with the commands from the practice computer.
+
+**6. Prepare the client and join it.** In PowerShell, as administrator, on the client:
+
+```text
+New-NetIPAddress -InterfaceAlias Ethernet -IPAddress 10.0.50.20 -PrefixLength 24
+Set-DnsClientServerAddress Ethernet 10.0.50.10
+Resolve-DnsName lab.internal
+Rename-Computer LAB-WS-01 -Restart
+Add-Computer -DomainName lab.internal -Restart
+```
+
+The third line is the test: if the client finds `lab.internal`, the join will work. If not, stop here and repair DNS first.
+
+**7. Put the client in its place.** On the controller, move it into your OU, because new computers land in the container *Computers*, which your policy does not reach:
+
+```text
+Get-ADComputer LAB-WS-01 | Move-ADObject -TargetPath 'OU=Workstations,DC=lab,DC=internal'
+```
+
+<Predict ask="You sign in on the client as LAB\a.okafor for the first time. Which of your two machines has checked the password?">
+
+The controller. The client has never heard of Amara. It asked for a day pass in Amara's name, and the controller gave it. You can see it on both sides: event 4768 on LAB-DC-01, and one second later event 4624 with type 2 on LAB-WS-01. If you then switch the controller off and sign in again, it still works, with type 11. Windows has kept a proof of the last sign-in for travellers.
+
+</Predict>
+
+## Prove that it works
+
+A lab that you only believe in is no lab. Do these five tests, and write down each result:
+
+1. Sign in as `LAB\a.okafor`, and type `whoami`.
+2. Type `klist`. You see your day pass from `LAB.INTERNAL`.
+3. Run `gpupdate /force` and then `gpresult /r`. *Record PowerShell* is in the list.
+4. Run any PowerShell command, and find event 4104 with your text in it.
+5. Find your own sign-in on both machines. If 4768 is missing on the controller, switch the record on with `auditpol`, as in lesson 4.
+
+Then break something on purpose. Type a wrong password three times, and look at 4771 and its code. Set the clock of the client ten minutes forward, and see what happens. Go back to the snapshot. **Mistakes that you make yourself are the ones you will recognise at work.**
+
+<Callout kind="law" title="Your lab, your rules, your wall">
+
+Inside this wall you may try everything you have read about this week, because all of it belongs to you. The wall is what makes that true. Never connect the lab to a network at work or at school, and never point a tool from it at a machine outside.
+
+</Callout>
+
+## Your portfolio piece
+
+Write two or three pages in the [portfolio page](/toolkit/portfolio/):
+
+1. **A diagram:** two machines, their names and addresses, and the wall around them.
+2. **The plan:** the table from above, with your own values.
+3. **What you built:** each step in one sentence, with the command.
+4. **The rules you set, and why:** password length, separate administrator, recorded PowerShell.
+5. **Your proof:** the five tests with their results.
+6. **What went wrong.** At least one thing, how you noticed, and how you found the reason. This is the part that people read twice.
+
+Leave out passwords, also those of a lab. Readers notice.
+
+<CheckTheAI
+  asked="My Windows 11 client cannot join lab.internal. The error says that the domain could not be contacted. What is wrong?"
+  claims={[
+    { text: 'Most often the client asks the wrong DNS server. It must ask the domain controller.', why: 'Right, this is by far the most common reason.' },
+    { text: 'Test it with Resolve-DnsName lab.internal on the client.', why: 'Right. If this fails, the join must fail too.' },
+    { text: 'As a second DNS server, add 8.8.8.8, so that both your domain and the internet work.', wrong: true, why: 'This advice is everywhere, and it causes strange faults that come and go. A public DNS server does not know lab.internal and answers “does not exist”. Whenever Windows happens to ask it, the domain is gone. A computer in a domain asks only domain controllers. The controller itself can pass on questions about the internet.' },
+    { text: 'Check that both machines are in the same internal network and can reach each other.', why: 'Good second step. Remember that the Windows firewall may refuse a ping although everything else works.' },
+  ]}
+/>
+
+## You finished module 4
+
+A week ago, Windows was the thing with the desktop. Now you can question a computer in one line, read its diary, follow a ticket, find a hidden administrator, and close the doors behind you. And you know why Noor's call, ten minutes after a mistake, was the most valuable event of the week.
+
+You typed many commands by hand, and some of them again and again. Next you will let the computer do the repeating. Module 5 is about Python.
+
+- Plan, snapshot, build, prove.
+- If a domain does strange things, look at DNS first, and then at the clock.
+- Write down what went wrong. It is the best page of your portfolio.

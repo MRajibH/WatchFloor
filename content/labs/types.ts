@@ -67,16 +67,36 @@ export type TerminalLab = Base & {
   answers?: Record<string, { label: string; accept: RegExp }>;
 };
 
+/** The same idea as the terminal, on a Windows computer with PowerShell. */
+export type PowerShellLab = Base & {
+  engine: 'powershell';
+  world: () => import('../../src/lib/engines/powershell/types.ts').PsWorld;
+  intro: string;
+  checks: Record<string, (run: import('../../src/lib/engines/powershell/types.ts').Run) => boolean>;
+  answers?: Record<string, { label: string; accept: RegExp }>;
+};
+
+/** What a learner reports from a list of recorded things: packets, or events. */
+export type Finding =
+  | { goal: string; kind: 'select'; prompt: string; accept: number[] }
+  | { goal: string; kind: 'answer'; prompt: string; accept: RegExp }
+  | { goal: string; kind: 'filter'; prompt: string; shows: number[] };
+
+export type EventLab = Base & {
+  engine: 'events';
+  intro: string;
+  /** The name of the log server or the file, shown above the list. */
+  from: string;
+  events: () => import('../../src/lib/engines/events.ts').WinEvent[];
+  tasks: Finding[];
+};
+
 export type Packet = import('../../src/lib/engines/packets.ts').Packet;
 export type PacketLab = Base & {
   engine: 'packets';
   intro: string;
   packets: () => Packet[];
-  tasks: (
-    | { goal: string; kind: 'select'; prompt: string; accept: number[] }
-    | { goal: string; kind: 'answer'; prompt: string; accept: RegExp }
-    | { goal: string; kind: 'filter'; prompt: string; shows: number[] }
-  )[];
+  tasks: Finding[];
 };
 
 export type PythonLab = Base & {
@@ -113,6 +133,6 @@ export type SiemLab = Base & {
 };
 
 export type Lab =
-  | SortLab | ChecklistLab | AlertLab | EncoderLab | SubnetLab | TerminalLab | PacketLab | PythonLab | ScriptLab | WebLab | SiemLab;
+  | SortLab | ChecklistLab | AlertLab | EncoderLab | SubnetLab | TerminalLab | PowerShellLab | PacketLab | EventLab | PythonLab | ScriptLab | WebLab | SiemLab;
 
 export type LabMeta = Pick<Base, 'id' | 'title' | 'minutes' | 'summary' | 'goals' | 'debrief'> & { engine: Lab['engine']; needsPledge: boolean };

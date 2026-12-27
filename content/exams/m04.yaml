@@ -1,0 +1,56 @@
+questions:
+  - q: "`svchost.exe` runs from C:\\Users\\Public and its parent is explorer.exe. How many things are wrong?"
+    right: "Two: the folder and the parent | The real one runs from System32 and is started by services.exe."
+    wrong:
+      - "None, svchost is part of Windows | The name is right, and nothing else is."
+      - "One: there should be only one svchost | There are always many. The number says nothing."
+  - q: "Which line shows the processes that run from a user's folder?"
+    right: "`Get-Process | Where-Object Path -like 'C:\\Users\\*'` | It filters by the property Path."
+    wrong:
+      - "`Get-Process | Format-Table Path | Where-Object Users` | After Format-Table there are no processes left to filter."
+      - "`Get-Process -Path Users` | Get-Process has no such parameter."
+  - q: "On a share, Domain Users may change files. On the folder behind it, only HR-Staff may. Can someone from sales read a file there?"
+    right: "No. They pass the first gate and are stopped at the second | Share and folder must both allow it."
+    wrong:
+      - "Yes, the share allows it | The folder has the last word here."
+      - "Only at night | Rights do not depend on the time here."
+  - q: "What do the events 4698 and 7045 have in common?"
+    right: "Both show a way for a program to come back: a scheduled task and a service | Look at them first when you ask who has made themselves at home."
+    wrong:
+      - "Both are failed sign-ins | That is 4625."
+      - "Both appear only on domain controllers | They exist on every Windows computer."
+  - q: "You open the Security log of a laptop after an attack. There is not a single event 4688. What is the best explanation to check first?"
+    right: "The record of new processes was never switched on | It is off by default."
+    wrong:
+      - "No program was started | Even an idle Windows starts programs all the time."
+      - "The attacker knows how to hide single events | Possible, and much rarer than a default setting."
+  - q: "A policy is linked to the OU Workstations. A laptop in the container Computers does not get it. What is the repair?"
+    right: "Move the laptop into the OU Workstations | Policies reach only what lies below the link."
+    wrong:
+      - "Link the policy to the group Domain Admins | Policies are linked to the domain, to OUs, or to sites, and not to groups."
+      - "Install Windows again | Nothing is broken."
+  - q: "One account asks for tickets to nine services in three seconds, and one ticket has the encryption type 0x17. What do you suspect?"
+    right: "Kerberoasting | Many services in no time, and one with the weak RC4."
+    wrong:
+      - "A user who opens many programs at once | Nobody opens nine services in three seconds."
+      - "A broken clock | Then the tickets would be refused."
+  - q: "Why is pass-the-hash possible with NTLM?"
+    right: "The proof is calculated from the hash, so nobody needs the password itself | That is why hashes must be protected like passwords."
+    wrong:
+      - "NTLM sends the password in plain text | It does not."
+      - "The hash is short and easy to guess | It is stolen, and not guessed."
+  - q: "Stolen cloud account. Which order is right?"
+    right: "End the sessions, check the sign-in methods, reset the password, look at what was done | The new password alone does not end an open session."
+    wrong:
+      - "Reset the password, and close the case | Tokens and added phones survive."
+      - "Delete the account, then ask the user | You destroy evidence and stop somebody's work."
+  - q: "What does Windows LAPS give you?"
+    right: "A different local administrator password on each computer, changed regularly | One stolen password then opens one computer."
+    wrong:
+      - "One strong password for all computers | That is the problem it solves."
+      - "A list of all viruses | It has nothing to do with malware."
+  - q: "`Search-ADAccount -AccountInactive -TimeSpan 90.00:00:00` lists an account whose last sign-in was 95 days ago, according to the directory. Can the person have signed in last week?"
+    right: "No. The date can be up to about two weeks too old, and not three months | It is good enough for this question."
+    wrong:
+      - "Yes, the date means nothing | It is not exact, and it is far from useless."
+      - "Yes, because the command counts only weekends | It counts all days."

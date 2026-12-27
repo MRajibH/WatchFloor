@@ -12,8 +12,7 @@ export type Fact = {
   reviewBy: string;
 };
 
-const checked = '2026-12-26';
-const from = (source: string, url: string, reviewBy = '2027-06-30') => ({ source, url, checked, reviewBy });
+const from = (source: string, url: string, reviewBy = '2027-06-30', checked = '2026-12-26') => ({ source, url, checked, reviewBy });
 
 const secplus = from('CompTIA, Security+ V8 page', 'https://www.comptia.org/en/certifications/security/v8/');
 const aka = from('AKA Security, entry-level hiring study, October 2026', 'https://akasecurity.io/research/entry-level-security-hiring/paper/', '2027-10-31');
@@ -75,6 +74,30 @@ export const facts = {
   'nice.version': {
     value: 'v2.2.0', what: 'Current NICE Framework components (US standard names for security work roles)',
     ...from('NIST, NICE Framework v2.2.0', 'https://www.nist.gov/news-events/news/2026/04/nice-releases-nice-framework-components-v220', '2027-06-30'),
+  },
+  'win.rc4': {
+    value: 'July 2026', what: 'Since these updates, domain controllers use the old RC4 only for accounts that ask for it by name',
+    ...from('Microsoft, KB5073381', 'https://support.microsoft.com/en-us/kb/5073381', '2027-06-30', '2026-12-28'),
+  },
+  'win.ntlm': {
+    value: 'the next major version of Windows Server', what: 'When Microsoft plans to switch NTLM off by default',
+    ...from('Microsoft, Disabling NTLM by default', 'https://techcommunity.microsoft.com/blog/windows-itpro-blog/advancing-windows-security-disabling-ntlm-by-default/4489526', '2027-06-30', '2026-12-28'),
+  },
+  'win.pwsh': {
+    value: 'PowerShell 7.6', what: 'Current long-term version of PowerShell',
+    ...from('Microsoft, PowerShell support lifecycle', 'https://learn.microsoft.com/en-us/powershell/scripting/install/powershell-support-lifecycle', '2027-11-30', '2026-12-28'),
+  },
+  'win.evalServer': {
+    value: '180 days', what: 'How long the free trial of Windows Server 2025 runs',
+    ...from('Microsoft Evaluation Center', 'https://www.microsoft.com/en-us/evalcenter/evaluate-windows-server-2025', '2027-06-30', '2026-12-28'),
+  },
+  'win.evalClient': {
+    value: '90 days', what: 'How long the free trial of Windows 11 Enterprise runs',
+    ...from('Microsoft Evaluation Center', 'https://www.microsoft.com/en-us/evalcenter/evaluate-windows-11-enterprise', '2027-06-30', '2026-12-28'),
+  },
+  'win.baseline': {
+    value: 'Windows 11, version 26H2', what: 'Newest Windows version with a published Microsoft security baseline',
+    ...from('Microsoft Security Baselines blog', 'https://techcommunity.microsoft.com/blog/microsoft-security-baselines/windows-11-version-26h2-security-baseline/4560382', '2027-10-31', '2026-12-28'),
   },
 } satisfies Record<string, Fact>;
 

@@ -1,0 +1,192 @@
+---
+title: Accounts and permissions
+summary: A stolen account can do whatever its owner could do. Learn how Windows decides who may open what, and measure how far a visitor could have gone.
+minutes: 100
+objectives:
+  - Tell a local account from a domain account, and explain what an SID is
+  - Explain what an access token is and why a program inherits your rights
+  - Read the rights on a folder, and repair them in a safe order
+  - Say why nobody should work as an administrator all day
+scene: access-token
+lab: who-can-open-payroll
+secplus: ["4.identity", "4.hardening", "3.data"]
+quiz:
+  - q: "A share allows Change for everyone, and the folder behind it allows only Read. You come over the network. What may you do?"
+    right: "Read | Both gates must agree, so the stricter one wins."
+    wrong:
+      - "Change | The share says yes, and then the folder says no."
+      - "Nothing | Reading is allowed at both gates."
+  - q: "What is an access token?"
+    right: "A badge with your number and the numbers of your groups. Every program you start carries a copy | So malware that you start has your rights."
+    wrong:
+      - "Your encrypted password | The password is not in it."
+      - "A file on the desktop | It exists only in memory."
+  - q: "Noor's account was deleted and made again with the same name. What happens with the old rights?"
+    right: "They are gone, because the new account has a new SID | Windows knows numbers, not names."
+    wrong:
+      - "Everything works as before | The lists still name the old number."
+      - "The new account gets more rights than before | It starts with none of the old ones."
+  - q: "What does `BUILTIN\\Users:(I)(OI)(CI)(RX)` tell you?"
+    right: "Users may read and run, also in the folders inside, and this right comes from above | (I) means inherited."
+    wrong:
+      - "Users have full control | Full control would be (F)."
+      - "Only one person called Users may open it | It is a group."
+  - q: "You want to replace `Everyone` with the right group. In which order?"
+    right: "Save the present rights, give the group its rights, then remove Everyone | So nobody is locked out in between."
+    wrong:
+      - "Remove Everyone first, and wait for complaints | The people who need the folder stand still meanwhile."
+      - "Delete the folder and restore it from the backup | That changes nothing about the rights, and risks the data."
+interview:
+  q: "What is the principle of least privilege, and how would you check it on a Windows file server?"
+  a: "Everybody gets the rights they need for their work, and no more, so that a stolen account does limited harm. On a file server I look at three places. First the shares, with Get-SmbShare and Get-SmbShareAccess. Then the rights on the folders behind them, with icacls or Get-Acl, and I search for wide groups such as Everyone, Authenticated Users, or Domain Users with more than read. Third, the local group Administrators, because its members can change all the rest. I compare the result with what the owner of the data says, and not with what IT remembers. And I give rights to groups, never to single people."
+  points:
+    - "You name both gates: share and folder"
+    - "You look for wide groups"
+    - "You ask the owner of the data"
+cards:
+  - "What is an SID? | The number by which Windows knows an account or a group. Names can change, the number stays."
+  - "What does (F), (M), (RX), and (R) mean in icacls? | Full control, change, read and run, read."
+  - "Share rights and folder rights: which one counts? | Both. The stricter one wins."
+  - "What does UAC do? | It asks before a program gets administrator rights."
+  - "How do you list the local administrators? | Get-LocalGroupMember Administrators"
+  - "Why give rights to groups and not to people? | People come and go. You change the group, and all lists stay as they are."
+checked: 2026-12-28
+sources:
+  - "Microsoft Learn: Access control overview | https://learn.microsoft.com/en-us/windows/security/identity-protection/access-control/access-control"
+  - "Microsoft Learn: icacls | https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/icacls"
+  - "Microsoft Learn: Access tokens | https://learn.microsoft.com/en-us/windows/win32/secauthz/access-tokens"
+  - "Microsoft Learn: Administrator protection | https://learn.microsoft.com/en-us/windows/security/application-security/application-control/administrator-protection/"
+  - "MITRE ATT&CK: Valid Accounts | https://attack.mitre.org/techniques/T1078/"
+---
+
+<Moment>
+
+The cable is out. Noor has a new laptop and a cup of tea. In the meeting room, Tomasz writes a number on the board: *16 minutes*. “From 10:42 to 10:58, somebody had Noor's hands on our network,” Priya says. “I do not want to know what they did yet. First I want to know: **what could they do?**”
+
+</Moment>
+
+This is the right question, and you can answer it without a single log. An attacker with a stolen account does not need any flaw. They may do whatever the owner may do. So you look at the rights.
+
+## Two kinds of accounts
+
+| | Local account | Domain account |
+|---|---|---|
+| Lives | On one computer | In Active Directory |
+| Written | `LF-WS-019\lfadmin` | `LANTERNFISH\n.haddad` |
+| Works | Only there | On every computer in the domain |
+| You see it with | `Get-LocalUser` | `Get-ADUser` |
+
+Then there are accounts without a person. `SYSTEM` belongs to Windows itself and can do more than any administrator. And a <Term id="service-account">service account</Term> belongs to a program.
+
+The name is only for people. Windows knows every account and every group by a number, the <Term id="sid">SID</Term>:
+
+```powershell
+whoami /user
+whoami /groups
+```
+
+If you delete an account and make a new one with the same name, it has a new number, and none of the old rights. That is why it is usually wiser to *disable* an account than to delete it.
+
+## The badge
+
+<Scene id="access-token" />
+
+At sign-in, Windows checks you once and gives you an <Term id="access-token">access token</Term>. From then on, nobody asks who you are. Your programs show the badge. This is comfortable, and it is the heart of the problem: **the program that Noor started by mistake shows a genuine badge.**
+
+## Administrators, and the question in the middle of the screen
+
+Members of the local group `Administrators` can change everything on that computer:
+
+```powershell
+Get-LocalGroupMember Administrators
+```
+
+For years, companies gave this right to everybody, because one old program needed it. You can guess what that means for a morning like this one.
+
+Windows knows the danger. When an administrator signs in, everyday programs get a badge with the dangerous parts removed. Only when a program really needs them, Windows asks: *Do you want to allow this app to make changes?* This is <Term id="uac">UAC</Term>. It is a good idea with one weakness: people click Yes. Noor did too, at 10:43, because the web page had said that Windows would ask. Newer versions of Windows 11 can go further, if the company switches it on. With **administrator protection**, the rights live in a separate, hidden account, and you must confirm with your face, your finger, or a PIN.
+
+A question to Noor would never have been needed if Noor had not been an administrator in the first place. This is <Term id="least-privilege">least privilege</Term>, and you have met it on Linux.
+
+## The list on the folder
+
+Every file and every folder has an <Term id="acl">access control list</Term>. The tool `icacls` shows it in a short form:
+
+```powershell
+icacls D:\Shares\Personnel
+```
+
+```text
+D:\Shares\Personnel NT AUTHORITY\SYSTEM:(OI)(CI)(F)
+                    BUILTIN\Administrators:(OI)(CI)(F)
+                    LANTERNFISH\HR-Staff:(OI)(CI)(M)
+```
+
+| Sign | Means |
+|---|---|
+| `(F)` | Full control, including changing this list |
+| `(M)` | Modify: read, write, and delete |
+| `(RX)`, `(R)` | Read and run, read |
+| `(OI)(CI)` | Also for the files and folders inside |
+| `(I)` | Inherited from the folder above |
+
+PowerShell shows the same as objects, which is better if you want to filter:
+
+```powershell
+(Get-Acl D:\Shares\Personnel).Access | Select-Object IdentityReference, FileSystemRights, IsInherited
+```
+
+Rights flow down from folder to folder, unless somebody stops the inheritance. That is practical, and it hides surprises. **The most dangerous folder is usually not the one at the top, but one deep inside, where somebody made an exception.**
+
+## Two gates
+
+If you come over the network, there is one more gate. The *share* has its own small list:
+
+```powershell
+Get-SmbShare
+Get-SmbShareAccess Personnel
+```
+
+You must pass both, and the stricter one wins. Most companies leave the share wide open and do the real work on the folder. That is fine, as long as the folder is right.
+
+<Predict ask="The folder Personnel is closed to everyone but HR. The folder Payroll inside it allows Everyone. Can Daniel from the warehouse open Payroll?">
+
+Yes, if he knows or guesses the path. Windows does not check every folder on the way. By default, all users have the right to *pass through* folders that they cannot open. So Daniel cannot see Payroll in the list, and can still type the whole path. A closed door in front does not repair an open one behind it.
+
+</Predict>
+
+## Repair in the right order
+
+You will now change rights on a server that people are working on. There is a safe order, and it is the same as with the firewall in module 3:
+
+1. **Save** what is there now, so that you can go back.
+2. **Give** the right group what it needs.
+3. **Take** away what is too much.
+4. **Check**, together with somebody from that group.
+
+If you start with step 3, the salaries will not be ready on Friday, and nobody will remember that you wanted to protect them.
+
+<Lab id="who-can-open-payroll" />
+
+<Callout kind="law" title="These were salaries">
+
+Personal data was open to somebody outside the company, and perhaps read. In many countries, the company must now decide quickly whether to tell the authorities and the people concerned. In the EU, there are 72 hours for the report to the authority. That decision is not yours, and it cannot be made without your facts. So write down what you know, what you assume, and what you cannot know, and give it to Priya today.
+
+</Callout>
+
+<CheckTheAI
+  asked="How do I remove the group Everyone from a folder and give the group HR-Payroll the right to change files?"
+  claims={[
+    { text: 'icacls can do both: /grant gives rights, and /remove:g takes granted rights away.', why: 'Right.' },
+    { text: 'Use (OI)(CI)M so that files and folders inside are included.', why: 'Right.' },
+    { text: 'In PowerShell, type: icacls D:\\Payroll /grant HR-Payroll:(OI)(CI)M', wrong: true, why: 'It works in the old command prompt and fails in PowerShell, because round brackets have a meaning there. Put quotation marks around that part: "HR-Payroll:(OI)(CI)M". You will find this mistake in very many instructions on the internet.' },
+    { text: 'Save the old rights first with /save.', why: 'Yes. It costs five seconds.' },
+  ]}
+/>
+
+## What to remember
+
+- An account that is stolen can do what its owner could do. So measure rights before you read logs.
+- Programs carry your badge.
+- Share and folder must both say yes.
+- Look for wide groups, and for exceptions deep inside.
+- Save, give, take, check.

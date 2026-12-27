@@ -7,9 +7,11 @@ import { describe, expect, it } from 'vitest';
 import type { Lab } from '@content/labs/types.ts';
 import { decoders } from '@/lib/engines/encode.ts';
 import { runKql, sameResult } from '@/lib/engines/kql/run.ts';
+import { filterEvents } from '@/lib/engines/events.ts';
 import { compileFilter } from '@/lib/engines/packets.ts';
 import { lookup } from '@/lib/engines/shell/fs.ts';
 import { runLine } from '@/lib/engines/shell/run.ts';
+import { runPs } from '@/lib/engines/powershell/run.ts';
 import { goalsMet, runScript } from '@/lib/engines/shell/script-lab.ts';
 import { safeQuery, seedSql, unsafeQuery } from '@/lib/engines/sql-login.ts';
 
@@ -68,6 +70,40 @@ describe.each(labs.map((l) => [l.id, l] as const))('%s', (_, lab) => {
       const world = lab.world();
       const first = runLine('true', world);
       for (const [id, check] of Object.entries(lab.checks)) expect(check(first), id).toBe(false);
+    });
+  }
+  if (lab.engine === 'powershell') {
+    it('is solved by typing the command in each last hint, and each goal waits for its own commands', () => {
+      const world = lab.world();
+      const met = new Set<string>();
+      for (const goal of lab.goals) {
+        expect(met.has(goal.id), `goal "${goal.id}" was already met by an earlier one`).toBe(false);
+        for (const [, line] of goal.hints[2].matchAll(/`([^`]+)`/g)) {
+          if (lab.answers?.[goal.id]?.accept.test(line!)) { met.add(goal.id); continue; }
+          const run = runPs(line!, world);
+          expect(run.ok, `${line}\n${run.out}`).toBe(true);
+          for (const [id, check] of Object.entries(lab.checks)) if (check(run)) met.add(id);
+        }
+        expect(met.has(goal.id), `goal "${goal.id}" was not met by: ${goal.hints[2]}`).toBe(true);
+      }
+      expect([...Object.keys(lab.checks), ...Object.keys(lab.answers ?? {})].sort()).toEqual(lab.goals.map((g) => g.id).sort());
+    });
+    it('starts with no goal already met', () => {
+      const world = lab.world();
+      for (const line of ['', 'hostname', 'Get-Process', 'Get-ChildItem']) for (const [id, check] of Object.entries(lab.checks)) expect(check(runPs(line, world)), `${id} after ${line}`).toBe(false);
+    });
+  }
+  if (lab.engine === 'events') {
+    it('asks about events that exist, and its last hints give the way', () => {
+      const events = lab.events();
+      expect(lab.tasks.map((t) => t.goal)).toEqual(lab.goals.map((g) => g.id));
+      for (const t of lab.tasks) {
+        const hint = lab.goals.find((g) => g.id === t.goal)!.hints[2];
+        const quoted = [...hint.matchAll(/`([^`]+)`/g)].map((m) => m[1]!);
+        if (t.kind === 'select') { expect(t.accept.length, t.goal).toBeGreaterThan(0); expect([...hint.matchAll(/\b\d{6,}\b/g)].some((m) => t.accept.includes(Number(m[0]))), `last hint of "${t.goal}" should name one of ${t.accept}`).toBe(true); }
+        if (t.kind === 'answer') expect(quoted.some((q) => t.accept.test(q)), `last hint of "${t.goal}" should contain the answer`).toBe(true);
+        if (t.kind === 'filter') { const q = { log: '', ids: quoted[0]!, text: quoted[1] ?? '', audit: '' as const }; expect(filterEvents(events, q).map((e) => e.no)).toEqual(t.shows); expect(t.shows.length).toBeGreaterThan(0); }
+      }
     });
   }
   if (lab.engine === 'script') {

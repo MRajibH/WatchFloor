@@ -4,8 +4,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { Lab, PythonLab, SiemLab } from '@content/labs/types.ts';
+import { lanternfishDomain } from '@content/datasets/directory.ts';
 import { labWorld } from '@content/datasets/lab-world.ts';
+import { windowsPc } from '@content/datasets/windows-pc.ts';
 import { runKql } from '@/lib/engines/kql/run.ts';
+import { runPs } from '@/lib/engines/powershell/run.ts';
 import { commands, runLine } from '@/lib/engines/shell/run.ts';
 
 /** Code that a learner reads must work. Every sample in every lesson is run here. */
@@ -43,6 +46,17 @@ for (const lesson of lessons) {
     for (const code of shell) {
       const { out } = runLine(code, world);
       expect(out, code).not.toMatch(/command not found|syntax error|No such file|invalid option|cannot read|not known|Permission denied|usage:/i);
+    }
+  });
+  // PowerShell samples run on the Windows computer of the lesson. Each line must work, and must show something.
+  const windows = of('powershell');
+  if (windows.length) it(`PowerShell in ${lesson.name}`, async () => {
+    const lab = await labOf(lesson.lab);
+    const world = lab.engine === 'powershell' ? lab.world() : windowsPc({ ad: lanternfishDomain(), ...(lab.engine === 'events' ? { events: lab.events } : {}) });
+    for (const line of windows.flatMap((code) => code.trim().split('\n'))) {
+      const run = runPs(line, world);
+      expect(run.ok, `${line}\n${run.out}`).toBe(true);
+      if (!/^\$|Export-Csv|^Set-/.test(line)) expect(run.out.trim(), line).not.toBe('');
     }
   });
 }
