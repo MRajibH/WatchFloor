@@ -7,6 +7,7 @@ import { RichText } from '@/components/ui/rich-text';
 import { findLesson, lessonHref } from '@/lib/content';
 import type { Question } from '@/lib/content/schema';
 import { PASS } from '@/lib/progress/types';
+import { useStarted } from '@/lib/use-started';
 
 /**
  * One question at a time. Every option gets an explanation after answering,
@@ -23,6 +24,7 @@ export function Quiz({ questions, onFinish, exam, passText, failText }: {
   const [at, setAt] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [picked, setPicked] = useState<number | null>(null);
+  const started = useStarted();
   const [finished, setFinished] = useState(false);
   const heading = useRef<HTMLParagraphElement>(null);
 
@@ -106,7 +108,7 @@ export function Quiz({ questions, onFinish, exam, passText, failText }: {
             const tone = show && choice.correct ? 'border-ok bg-ok-soft' : show && mine ? 'border-hostile bg-hostile-soft' : mine ? 'border-signal bg-signal-soft' : 'border-line-strong';
             return (
               <label key={i} className={`flex gap-3 rounded-sm border px-4 py-3 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-signal ${tone} ${checked ? 'cursor-default' : 'hover:bg-ink-2'}`}>
-                <input type="radio" name={question.id} className="mt-1.5 size-4 shrink-0 accent-[var(--signal-fill)]" checked={mine} disabled={checked} onChange={() => setPicked(i)} />
+                <input type="radio" name={question.id} className="mt-1.5 size-4 shrink-0 accent-[var(--signal-fill)]" checked={mine} disabled={checked || !started} onChange={() => setPicked(i)} />
                 <span>
                   <RichText>{choice.text}</RichText>
                   {show && (

@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Icon } from '@/components/ui/icons';
 import { RichText } from '@/components/ui/rich-text';
+import { useStarted } from '@/lib/use-started';
 
 type Claim = { text: string; wrong?: boolean; why: string };
 
@@ -10,6 +11,7 @@ type Claim = { text: string; wrong?: boolean; why: string };
 export function CheckTheAI({ asked, claims }: { asked: string; claims: Claim[] }) {
   const [picked, setPicked] = useState<number[]>([]);
   const [shown, setShown] = useState(false);
+  const started = useStarted();
   const mistakes = claims.filter((c) => c.wrong).length;
   const allRight = claims.every((c, i) => Boolean(c.wrong) === picked.includes(i));
   const toggle = (i: number) => setPicked((p) => (p.includes(i) ? p.filter((x) => x !== i) : [...p, i]));
@@ -27,7 +29,7 @@ export function CheckTheAI({ asked, claims }: { asked: string; claims: Claim[] }
           return (
             <li key={i}>
               <label className={`flex gap-3 px-5 py-3.5 has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-signal ${on ? 'bg-ink-2' : ''}`}>
-                <input type="checkbox" className="mt-1.5 size-4 shrink-0 accent-[var(--signal-fill)]" checked={on} disabled={shown} onChange={() => toggle(i)} />
+                <input type="checkbox" className="mt-1.5 size-4 shrink-0 accent-[var(--signal-fill)]" checked={on} disabled={shown || !started} onChange={() => toggle(i)} />
                 <span>
                   <RichText>{claim.text}</RichText>
                   {shown && (

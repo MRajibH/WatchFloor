@@ -192,7 +192,8 @@
     font-size: 0.88em;
     overflow-wrap: anywhere;
   }
-  .lesson-body pre {
+  /* Labs bring their own look, the same as on their own page. */
+  .lesson-body pre:not(#lab *) {
     @apply overflow-x-auto rounded-md border border-line bg-ink-1 p-4 font-mono;
     font-size: 0.875rem;
     line-height: 1.65;

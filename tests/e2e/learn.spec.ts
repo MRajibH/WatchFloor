@@ -23,7 +23,7 @@ test('a learner finishes a lesson with a quiz, and it is still finished after a 
   await page.reload();
   await expect(page.getByText('You finished this lesson.')).toBeVisible();
   await page.goto('/course/');
-  await expect(page.getByText('1 of 29')).toBeVisible();
+  await expect(page.getByText(`1 of ${Object.keys(lessons).length}`)).toBeVisible();
   await expect(page.getByRole('link', { name: 'Review 6 cards first' })).toBeVisible();
 });
 
@@ -88,6 +88,19 @@ test('passing a module exam finishes its lessons', async ({ page }) => {
   const state = await saved(page);
   expect(Object.keys(state.lessons!)).toHaveLength(6);
   expect(Object.keys(state.cards!).length).toBeGreaterThan(30);
+});
+
+test('nothing typed on a slow connection is lost', async ({ page }) => {
+  // The page arrives first, and the scripts a second later.
+  await page.route('**/_next/static/**/*.js', async (route) => { await new Promise((go) => setTimeout(go, 1000)); await route.continue(); });
+  await page.goto('/learn/networks/layers/', { waitUntil: 'commit' });
+  const note = page.locator('#notes');
+  await note.waitFor();
+  await expect(note).not.toBeEditable();
+  await expect(page.getByRole('radio').first()).toBeDisabled();
+  await expect(note).toBeEditable({ timeout: 10_000 });
+  await note.fill('Written as soon as it was possible.');
+  expect((await saved(page)).notes).toEqual({ 'm02.02': 'Written as soon as it was possible.' });
 });
 
 test('notes, theme, backup, and restore', async ({ page }) => {

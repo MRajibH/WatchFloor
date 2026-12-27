@@ -7,6 +7,7 @@ import { RichText } from '@/components/ui/rich-text';
 import { findLesson, lessonHref, nextReady } from '@/lib/content';
 import type { Question } from '@/lib/content/schema';
 import { useProgress } from '@/lib/progress/store';
+import { useStarted } from '@/lib/use-started';
 import { Quiz } from './quiz';
 
 export function LessonQuiz({ lesson, questions, cardIds }: { lesson: string; questions: Question[]; cardIds: string[] }) {
@@ -28,11 +29,12 @@ export function Interview({ id, question, answer, points }: { id: string; questi
   const saved = useProgress((s) => s.interview[id] ?? '');
   const setText = useProgress((s) => s.setText);
   const [shown, setShown] = useState(false);
+  const started = useStarted();
   return (
     <div className="panel px-5 py-5">
       <label htmlFor={`i-${id}`} className="block max-w-[60ch] text-lg leading-snug font-medium">“{question}”</label>
       <p className="mt-1 text-text-2">Answer out loud in about one minute, or write it here first.</p>
-      <textarea id={`i-${id}`} rows={4} value={saved} onChange={(e) => setText('interview', id, e.target.value)} className="field mt-3" />
+      <textarea id={`i-${id}`} rows={4} readOnly={!started} value={saved} onChange={(e) => setText('interview', id, e.target.value)} className="field mt-3" />
       {shown ? (
         <div className="mt-4 max-w-[68ch] border-t border-line pt-4">
           <h3 className="mb-1.5 text-lg">One strong answer</h3>
@@ -47,11 +49,12 @@ export function Interview({ id, question, answer, points }: { id: string; questi
 
 export function Notes({ lesson }: { lesson: string }) {
   const text = useProgress((s) => s.notes[lesson] ?? '');
+  const started = useStarted();
   const setText = useProgress((s) => s.setText);
   return (
     <div>
       <label htmlFor="notes" className="mb-2 block text-text-2">Write the one thing you want to remember. It saves as you type.</label>
-      <textarea id="notes" rows={4} value={text} onChange={(e) => setText('notes', lesson, e.target.value)} className="field" />
+      <textarea id="notes" rows={4} readOnly={!started} value={text} onChange={(e) => setText('notes', lesson, e.target.value)} className="field" />
     </div>
   );
 }
