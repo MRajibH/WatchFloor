@@ -197,7 +197,6 @@
     @apply overflow-x-auto rounded-md border border-line bg-ink-1 p-4 font-mono;
     font-size: 0.875rem;
     line-height: 1.65;
-    max-width: 78ch;
   }
   .lesson-body .table-scroll { position: relative; max-width: 78ch; overflow-x: auto; }
   .lesson-body table { width: 100%; border-collapse: collapse; font-size: 0.97rem; line-height: 1.5; }
