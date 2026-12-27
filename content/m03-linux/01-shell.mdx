@@ -1,0 +1,167 @@
+---
+title: Meet the shell
+summary: Most servers have no mouse and no windows, only a line that waits for you. Learn to move, look, and write there without fear.
+minutes: 75
+objectives:
+  - Read a prompt and say who, where, and in which folder you are
+  - Take a command apart into what, how, and to what
+  - Move around, look into files, and create your own
+  - Find help and recover from mistakes
+scene: command-line
+lab: shell-warmup
+secplus: ["4.hardening"]
+quiz:
+  - q: "The prompt says `trainee@lf-web-01:/var/log$`. What does it tell you?"
+    right: "You are the user trainee, on the computer lf-web-01, in the folder /var/log | And the $ sign says that you are a normal user."
+    wrong:
+      - "You are signed in to a website called lf-web-01 | It is a computer, and you are in its shell."
+      - "The computer is reading the folder /var/log and is busy | The prompt means that it is waiting for you."
+  - q: "What does the shell do with the word `-l` in `ls -l /etc`?"
+    right: "It hands it to the program ls, which decides what it means | The same letter can mean something else in another command."
+    wrong:
+      - "It subtracts the letter l | A dash before a word marks an option."
+      - "It looks for a file with this name | Only if the command treats it as a file."
+  - q: "You typed a command that runs and runs. How do you stop it?"
+    right: "Press Ctrl and C together | This interrupts the running command and gives you the prompt back."
+    wrong:
+      - "Switch off the server | You would stop it for everyone."
+      - "Close the window and hope | On some systems the program goes on running."
+  - q: "What happens to a file that you delete with `rm`?"
+    right: "It is gone. There is no recycle bin | So check with ls first, with exactly the same pattern."
+    wrong:
+      - "It moves to the recycle bin | The shell has none."
+      - "It is kept for 30 days | Not unless a backup exists."
+  - q: "A website tells you to run `curl https://… | sudo bash`. What does this line do?"
+    right: "It downloads a script and runs it at once, as administrator, without anyone reading it | Download it, read it, and only then decide."
+    wrong:
+      - "It shows the content of the website | That would be curl alone."
+      - "It checks a download for viruses | Nothing is checked at all."
+interview:
+  q: "How comfortable are you with the Linux command line?"
+  a: "I use it every day in my lab. I move around, search logs, and manage services there, and I am quicker in the shell than in a file manager. When I do not know a command, I look at its manual page or its help option, and I try it on a test machine first. I am careful with anything that changes or deletes: I list first with the same pattern, and I use sudo only for the one command that needs it. I would be happy to show you, if you have a terminal here."
+  points:
+    - "You name real tasks, not only commands"
+    - "You say how you help yourself"
+    - "You are careful, without being afraid"
+cards:
+  - "What does the $ at the end of a prompt mean? | You are a normal user. A # means root."
+  - "What are the three parts of a command such as ls -l /etc? | The command, its options, and its target."
+  - "Which commands show where you are, and move you? | pwd and cd."
+  - "What does cd do without a path? | It takes you to your home folder."
+  - "What does the Tab key do in the shell? | It completes a name, and it saves you from typing mistakes."
+  - "How do you stop a running command? | Ctrl and C."
+  - "What is the difference between > and >> ? | > replaces the file. >> adds to its end."
+checked: 2026-12-27
+sources:
+  - "GNU Bash manual | https://www.gnu.org/software/bash/manual/bash.html"
+  - "Linux manual pages | https://man7.org/linux/man-pages/"
+  - "Ubuntu: The Linux command line for beginners | https://ubuntu.com/tutorials/command-line-for-beginners"
+---
+
+<Moment>
+
+Thursday afternoon. “You know computers and networks now,” says Priya, “so it is time to meet the machine that runs our customer portal.” She opens a black window with one short line in it, and pushes the keyboard over to you. “It is waiting.”
+
+</Moment>
+
+Most of the servers in the world run Linux, and most of them have no screen. Nobody clicks there. If you want to know what happened on such a machine, you have to be able to talk to it in its own way. That is less difficult than it looks. You need about twenty words, and you have already used eight of them.
+
+## Three words that people mix up
+
+- The <Term id="terminal">terminal</Term> is the window. It shows text and takes your typing.
+- The <Term id="shell">shell</Term> is the program inside it, which reads your line and carries it out. On most systems it is called **Bash**.
+- A <Term id="distribution">distribution</Term> is a complete Linux system, such as Ubuntu, Debian, or Red Hat. The shell is nearly the same on all of them.
+
+## What happens when you press Enter
+
+<Scene id="command-line" />
+
+So every line has the same shape: **what, how, to what.**
+
+```bash
+ls -l /etc
+```
+
+`ls` is the command, `-l` is an option, and `/etc` is the target. Options are usually one letter after one dash, and you can join them: `ls -l -t` is the same as `ls -lt`. Longer names come after two dashes, as in `--help`.
+
+## The ten commands for the first day
+
+| Command | What it does | Remember it as |
+|---|---|---|
+| `pwd` | Shows the folder you are in | print working directory |
+| `ls` | Lists files | list |
+| `cd /var/log` | Goes to a folder | change directory |
+| `cat file` | Prints a whole file | concatenate |
+| `head file`, `tail file` | Print the beginning or the end | head and tail of a fish |
+| `less file` | Lets you scroll through a long file. Press q to leave | less is more |
+| `mkdir name` | Makes a folder | make directory |
+| `cp a b`, `mv a b` | Copy, and move or rename | copy, move |
+| `rm file` | Deletes, for good | remove |
+| `echo text` | Prints text | echo |
+
+Try to say the long name in your head while you type. After a week you will not need it any more.
+
+### Writing to a file
+
+`echo` prints to the screen. With `>` you send the same text into a file:
+
+```bash
+echo "Checked the web server" > notes.txt
+echo "All services are running" >> notes.txt
+cat notes.txt
+```
+
+One arrow **replaces** the file. Two arrows **add** to the end. Mixing these up is how people lose a day of notes.
+
+<Predict ask="What is in notes.txt if you now run the first of the three lines again?">
+
+Only “Checked the web server”. One arrow starts with an empty file, every time, and it does not ask.
+
+</Predict>
+
+## Four habits that make you fast
+
+1. **Tab.** Type the first letters of a name and press Tab. The shell completes it. If nothing happens, there is no such name, or there are several. This saves time, and it also prevents typing mistakes.
+2. **The up arrow.** It brings back earlier commands. Change one word and run them again.
+3. **Ctrl + C** stops the command that is running. **Ctrl + L** clears the screen.
+4. **`man ls`** opens the manual page of a command, and `ls --help` gives a short version. Nobody knows all the options. Professionals look them up all day long.
+
+## Three ways to hurt yourself
+
+**`rm` has no undo.** There is no recycle bin. Before you delete with a pattern, list with the same pattern:
+
+```bash
+ls *.txt
+rm notes.txt
+```
+
+If `ls` shows something you did not expect, you have just saved yourself an evening.
+
+**A space in the wrong place.** `rm -r /srv/old` deletes one folder. `rm -r / srv/old` starts at the top of the whole system. Modern versions refuse this. Do not test it.
+
+**Commands from the internet.** Many websites say: “just paste this line”. Look at it first:
+
+```text
+curl https://example.com/install.sh | sudo bash
+```
+
+It downloads a program and runs it at once, as administrator, without anyone having read it. Attackers copy popular instructions and change one word. A web page can even put a different text on your clipboard than the one you see. So paste into a text file first, read it, and look up every word you do not know.
+
+<Callout kind="job">
+
+On a real server, everything you type may be recorded, and that is good. It protects you too. Work as if a colleague were reading along: small steps, clear commands, and no experiments on a machine that customers use.
+
+</Callout>
+
+## Look around
+
+The server in this lab is a copy. Break whatever you like.
+
+<Lab id="shell-warmup" />
+
+## What to remember
+
+- What, how, to what. Every command has this shape.
+- The prompt always tells you who and where you are. Read it before you press Enter.
+- Tab, up arrow, Ctrl + C, and `man` are your best friends.
+- List before you delete, and read before you paste.

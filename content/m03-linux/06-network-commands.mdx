@@ -1,0 +1,175 @@
+---
+title: Networking from the command line
+summary: Every open door on a server has a program behind it. Learn to go from a port to the program, the file, and the address it talks to.
+minutes: 90
+objectives:
+  - List the open ports of a server and read each line
+  - Tell a door for everyone from a door for this machine only
+  - Follow a port to its process, its file, and its connections
+  - Test a service with curl
+scene: open-doors
+lab: who-is-listening
+secplus: ["2.indicators", "4.hardening", "4.investigation"]
+quiz:
+  - q: "`ss -tulpn` shows a service on `127.0.0.1:5432`. Who can reach it over the network?"
+    right: "Only programs on the same machine | 127.0.0.1 is the computer itself."
+    wrong:
+      - "Everyone in the same subnet | For that it would have to listen on the server's own address, or on 0.0.0.0."
+      - "Everyone on the internet | That would need 0.0.0.0 and an open firewall."
+  - q: "You run `ss -tulpn` without sudo, and the column with the programs is mostly empty. Why?"
+    right: "Linux shows you only your own programs | With sudo, you see all of them."
+    wrong:
+      - "The programs have ended | Then the ports would be closed."
+      - "The server was attacked | It is the normal behaviour."
+  - q: "What is the difference between LISTEN and ESTAB?"
+    right: "LISTEN waits for visitors. ESTAB is a conversation that is going on now | You need both to understand what a program does."
+    wrong:
+      - "LISTEN is safe and ESTAB is dangerous | Both are normal."
+      - "They are two words for the same thing | One is an open door, the other an open conversation."
+  - q: "A server documentation lists ports 22, 80, and 443. You find 4444 as well. What next?"
+    right: "Find the program behind it, and where that program lives | The number alone proves nothing."
+    wrong:
+      - "Block 4444 and forget it | You would not know what it was, or where else it runs."
+      - "Ignore it, because 4444 is a normal port | Nothing standard uses it, and nobody documented it."
+  - q: "Which connection is typical for a server that has been taken over?"
+    right: "An outgoing connection to an unknown address, at regular intervals | Servers mostly answer. When one starts to call out, ask why."
+    wrong:
+      - "Many incoming connections to port 443 | That is a website with visitors."
+      - "One incoming SSH connection from the office | That may be you."
+interview:
+  q: "You find an unknown open port on a Linux server. How do you find out what it is?"
+  a: "I use ss with the options for listening ports and programs, run with sudo, and get the name and the process number. With the number I look at the process: which user, when it started, which command, and which parent. The link /proc/PID/exe shows me the real file, even if the name is false. Then I check whether the file belongs to an installed package, take its hash, and look for open connections of the same process. After that I can say whether it is a forgotten service or something worse, and I look for the same port on other servers."
+  points:
+    - "Port, process, file, package, connections, in this order"
+    - "You do not trust the name of a process"
+    - "You think of the other servers"
+cards:
+  - "Which command lists all listening ports with their programs? | sudo ss -tulpn"
+  - "What do the letters in -tulpn mean? | TCP, UDP, listening, program, numbers."
+  - "0.0.0.0 or 127.0.0.1: which one can be reached from outside? | 0.0.0.0"
+  - "How do you see the open connections with their programs? | sudo ss -tnp"
+  - "What does curl -I do? | It asks a website only for its headers."
+  - "What does /proc/PID/exe show? | The real file of a running process."
+checked: 2026-12-27
+sources:
+  - "Linux manual: ss | https://man7.org/linux/man-pages/man8/ss.8.html"
+  - "Linux manual: the proc file system | https://man7.org/linux/man-pages/man5/proc.5.html"
+  - "curl: manual page | https://curl.se/docs/manpage.html"
+  - "MITRE ATT&CK: Non-Standard Port | https://attack.mitre.org/techniques/T1571/"
+---
+
+<Moment>
+
+“We have two web servers,” Tomasz says slowly. “They are twins. Same setup, same passwords.” Nobody speaks for a second. Then Priya hands you the second address. “This time, start from the outside.”
+
+</Moment>
+
+In the last lesson you looked at the list of services. That works when the intruder uses a service. But there is a second way to find a guest, and it does not depend on names at all: **whoever wants to talk to the world needs a connection.** You learned about ports, handshakes, and beacons in module 2. Now you look at them from the inside.
+
+## Which doors are open?
+
+<Scene id="open-doors" />
+
+```bash
+sudo ss -tulpn
+```
+
+`ss` stands for *socket statistics*. The options are worth learning as one word, **tulpn**: TCP, UDP, listening, program, numbers. In older guides you will find `netstat -tulpn`. It is the same idea.
+
+Read every line with three questions:
+
+1. **Which port?** 22, 443, 5432. You know the usual ones from [DHCP and the services in every office](/learn/networks/office-services/).
+2. **Open to whom?**
+3. **Which program?**
+
+### Open to whom
+
+This is the part that most people skip:
+
+| Local address | Who can knock |
+|---|---|
+| `0.0.0.0:443` | Everybody who can reach this server |
+| `10.20.20.31:22` | Everybody who can reach this one address |
+| `127.0.0.1:5432` | Only programs on this machine |
+| `[::]:443` | Everybody, over IPv6, and usually over IPv4 as well |
+
+A database on `127.0.0.1` is fine. The same database on `0.0.0.0` is on the internet as soon as the firewall has a bad day. One line in a settings file makes the difference, and it is among the most common mistakes in the cloud.
+
+<Predict ask="Why should you not rely on the port number to tell you what runs there?">
+
+Because the number is only a habit. Any program can listen on any port. Malware likes 443, because everyone expects encrypted traffic there. That is why the third question, *which program*, is the one that counts.
+
+</Predict>
+
+## From the port to the file
+
+`ss` gives you a process number. From there it is a short walk:
+
+```bash
+ps aux | grep 40211
+ls -la /opt/.telemetry
+sha256sum /opt/.telemetry/helper
+```
+
+Do not trust the name of a process. A program can call itself whatever it likes. On a real system, Linux keeps the truth in a special place: `/proc/40211/exe` is a link to the file that is really running, and `/proc/40211/cwd` shows the folder it works in.
+
+Two more questions help you decide. *Who owns this file?* On Ubuntu, `dpkg -S /path/to/file` names the package it came from. If the answer is “no path found”, nobody installed it in the normal way. And *when did it arrive?* The date of the file and the start time of the process belong together in your notes.
+
+## Who is talking right now?
+
+Leave out the `l` for listening, and you see open conversations:
+
+```bash
+sudo ss -tnp
+```
+
+`ESTAB` means *established*: the <Term id="tcp">three-way handshake</Term> is done, and both sides are talking. Look at the *peer* address, the other side. A web server mostly **answers**. If it starts to **call out** to an address nobody knows, ask why.
+
+`lsof` shows the same from another side. It is useful when you know the port and want everything about it:
+
+```bash
+sudo lsof -i :22
+```
+
+## Ask the service itself
+
+Is the website still working? You do not need a browser:
+
+```bash
+curl -I http://localhost
+curl http://localhost
+```
+
+`-I` fetches only the headers. The first line is the status, which you know from [What happens when you open a website](/learn/networks/web-and-tls/). Look at the header `Server` too. It often names the software and its version, for you and for everybody else.
+
+`curl` is honest and exact, and it does not run any scripts. So it is also the safer way to look at a strange address. Even so, use it only from your lab, because the other side sees that somebody asked.
+
+## The same questions about yourself
+
+These you already know from module 2, and they work here as well:
+
+```bash
+ip addr
+ip route
+ping -c 2 lf-file-01
+dig +short portal.lanternfish.example
+```
+
+If you meet a server for the first time, start with them. *Which addresses do I have, where is the way out, and does the name lookup work?*
+
+## Check the twin
+
+<Lab id="who-is-listening" />
+
+<Callout kind="job" title="One finding, then the whole house">
+
+You found the first server because of an account, and the second because you asked: *where else could this be?* Make it a habit. For each finding, write down what could give it away on other machines: the port, the path, the hash, the address. Then search for each of them everywhere. That list has a name, **indicators of compromise**, and in module 11 you will turn it into detection rules.
+
+</Callout>
+
+## What to remember
+
+- `sudo ss -tulpn`: which port, open to whom, which program.
+- `0.0.0.0` is for everybody, `127.0.0.1` is for this machine.
+- Port, process, file, connections. Do not trust the name.
+- Servers answer. A server that calls out needs an explanation.

@@ -1,6 +1,6 @@
 import { sha256 } from '../sha256.ts';
 import { toInt, toIp } from '../subnet.ts';
-import { bad, clock, clockDate, fileDate, human, join, lines, longLine, ok, options, pattern, reach, read, strange, toRegex, unescape, write } from './common.ts';
+import { bad, clock, clockDate, fileDate, join, lines, longLine, ok, options, pattern, reach, read, strange, toRegex, unescape, write } from './common.ts';
 import { can, dir, lookup, modeText, newMode, parent, resolve, sizeOf } from './fs.ts';
 import type { Cmd, FsNode, Socket, World } from './types.ts';
 
@@ -101,10 +101,11 @@ export const basics: Record<string, Cmd> = {
   find: {
     group: 'files', help: 'Find files by name, owner, type, age, size, or permission: find / -name "*.log"',
     run: (args, w) => {
-      const start = args[0] && !args[0].startsWith('-') ? args[0] : '.';
+      const first = args.findIndex((a) => a.startsWith('-'));
+      const starts = first === 0 || !args.length ? ['.'] : args.slice(0, first < 0 ? undefined : first);
       const tests: ((n: FsNode, name: string) => boolean)[] = [];
       let deepest = Infinity;
-      for (let i = start === args[0] ? 1 : 0; i < args.length; i += 2) {
+      for (let i = first < 0 ? args.length : first; i < args.length; i += 2) {
         const [k, v] = [args[i], args[i + 1]];
         if (v === undefined) return bad(`find: ${k} needs a value`);
         if (k === '-name' || k === '-iname') { const re = new RegExp(`^${v.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.')}$`, k === '-iname' ? 'i' : ''); tests.push((_, n) => re.test(n)); }
@@ -128,7 +129,7 @@ export const basics: Record<string, Cmd> = {
         if (!can(w, f.node, 4)) return void errors.push(`find: '${p}': Permission denied`);
         for (const n of Object.keys(f.node.children).sort()) walk(`${p.replace(/\/$/, '')}/${n}`, n, depth + 1);
       };
-      walk(start, start.split('/').pop() || start, 0);
+      for (const start of starts) walk(start, start.split('/').pop() || start, 0);
       return join(out, errors);
     },
   },
@@ -148,7 +149,19 @@ export const basics: Record<string, Cmd> = {
     },
   },
   uniq: { group: 'text', help: 'Merge repeated lines that touch. -c counts them', run: (a, w, s) => { const { rest, has } = options(a); const { texts, errors } = read('uniq', w, rest, s); const out: [string, number][] = []; for (const l of texts.flatMap(([, t]) => lines(t))) { const last = out.at(-1); if (last && last[0] === l) last[1]++; else out.push([l, 1]); } return join(out.filter(([, n]) => (!has('d') || n > 1) && (!has('u') || n === 1)).map(([l, n]) => (has('c') ? `${String(n).padStart(7)} ${l}` : l)), errors); } },
-  cut: { group: 'text', help: 'Keep one part of each line: cut -d" " -f1', run: (a, w, s) => { const { flags, rest } = options(a, 'df'); const { texts, errors } = read('cut', w, rest, s); const want = (flags.get('f') ?? '').split(',').flatMap((x) => { const [lo, hi] = x.split('-').map(Number); return hi ? Array.from({ length: hi - lo! + 1 }, (_, i) => lo! + i) : [lo!]; }); if (!want[0]) return bad('cut: say which part to keep, such as -f1'); const d = flags.get('d') || '\t'; return join(texts.flatMap(([, t]) => lines(t)).map((l) => (l.includes(d) ? want.map((n) => l.split(d)[n - 1] ?? '').filter(Boolean).join(d) : l)), errors); } },
+  cut: {
+    group: 'text', help: 'Keep one part of each line: cut -d" " -f1, or the first characters: cut -c1-15',
+    run: (a, w, s) => {
+      const { flags, rest } = options(a, 'dfc');
+      const { texts, errors } = read('cut', w, rest, s);
+      const spec = flags.get('f') ?? flags.get('c') ?? '';
+      const spans = spec.split(',').filter(Boolean).map((x) => { const [lo, hi] = x.includes('-') ? x.split('-') : [x, x]; return [Number(lo || 1), hi === '' ? Infinity : Number(hi)] as const; });
+      if (!spans.length || spans.some(([lo, hi]) => !(lo > 0) || !(hi >= lo))) return bad('cut: say which part to keep, such as -f1 or -c1-15');
+      const keep = (n: number) => spans.some(([lo, hi]) => n >= lo && n <= hi);
+      const d = flags.get('d') || '\t';
+      return join(texts.flatMap(([, t]) => lines(t)).map((l) => (flags.has('c') ? [...l].filter((_, i) => keep(i + 1)).join('') : l.includes(d) ? l.split(d).filter((_, i) => keep(i + 1)).join(d) : l)), errors);
+    },
+  },
   touch: { group: 'files', help: 'Create an empty file', run: ([p], w) => write(w, p, (old) => old ?? '', 'touch') },
   mkdir: { group: 'files', help: 'Create a folder', run: (a, w) => { const p = a.find((x) => !x.startsWith('-')); if (!p) return bad('mkdir: missing operand'); const at = parent(w, p); if ('error' in at) return bad(`mkdir: cannot create directory '${p}': ${at.error}`); if (at.dir.children[at.name]) return a.includes('-p') ? ok() : bad(`mkdir: cannot create directory '${p}': File exists`); if (!can(w, at.dir, 2)) return bad(`mkdir: cannot create directory '${p}': Permission denied`); at.dir.children[at.name] = dir({}, { owner: w.user, group: w.groups[0]!, time: clock(w) }); return ok(); } },
   rm: { group: 'files', help: 'Delete a file. -r deletes a folder. There is no undo', run: (args, w) => { const { rest, has } = options(args); if (!rest.length) return bad('rm: missing operand'); for (const p of rest) { const f = lookup(w, p); if ('error' in f) { if (has('f')) continue; return bad(`rm: cannot remove '${p}': ${f.error}`); } if (f.node.type === 'dir' && !has('r')) return bad(`rm: cannot remove '${p}': Is a directory`); const at = parent(w, p); if ('error' in at || !can(w, at.dir, 2)) return bad(`rm: cannot remove '${p}': Permission denied`); delete at.dir.children[at.name]; } return ok(); } },

@@ -35,7 +35,7 @@ function stopService(w: World, s: Service) {
   s.active = false;
   s.since = w.date;
 }
-const sshProblem = (text: string): string | null => { const all = lines(text); const i = all.findIndex((l) => l.trim() && !l.trim().startsWith('#') && !/^\s*[A-Z][A-Za-z]+\s+\S+/.test(l)); return i < 0 ? null : `/etc/ssh/sshd_config: line ${i + 1}: Bad configuration option: ${all[i]!.trim().split(/\s+/)[0]}`; };
+const sshProblem = (text: string): string | null => { const all = lines(text); const i = all.findIndex((l) => l.trim() && !l.trim().startsWith('#') && !/^\s*[A-Z][A-Za-z0-9]+\s+\S+/.test(l)); return i < 0 ? null : `/etc/ssh/sshd_config: line ${i + 1}: Bad configuration option: ${all[i]!.trim().split(/\s+/)[0]}`; };
 
 function systemctl(args: string[], w: World): Result {
   const { rest, has } = options(args);

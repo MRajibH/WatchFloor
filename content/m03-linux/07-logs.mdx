@@ -1,0 +1,177 @@
+---
+title: Logs, and what normal looks like
+summary: The sign-in log remembers everything. Learn its language on a quiet day, then read one bad night line by line and write its timeline.
+minutes: 120
+objectives:
+  - Find the right log on a Linux system and read a line
+  - Describe what normal looks like before you look for trouble
+  - Rebuild an attack from the sign-in log
+  - Write a timeline that others can check
+scene: day-and-night
+lab: a-night-in-the-log
+secplus: ["2.indicators", "4.investigation", "4.monitoring", "4.incident"]
+quiz:
+  - q: "Your server shows 14 failed sign-ins from strangers over a whole day. What is this?"
+    right: "Ordinary background noise of the internet | Know it, note it, and look for what differs from it."
+    wrong:
+      - "A serious attack that has to be reported at once | Every public server sees this every day."
+      - "A sign that the log is broken | It is working well."
+  - q: "212 failed sign-ins from one address, and then nothing. What is the most important next question?"
+    right: "Is there a successful sign-in from the same address? | The attacker may have stopped because it worked."
+    wrong:
+      - "Which country is the address from? | Interesting later. It does not decide what to do now."
+      - "How strong was the internet connection? | It makes no difference."
+  - q: "What does `Accepted publickey for t.zielinski` mean?"
+    right: "Tomasz signed in with an SSH key | This is what you want to see, instead of a password."
+    wrong:
+      - "Tomasz changed the password | The line is about signing in."
+      - "Somebody published a key of Tomasz | publickey is the name of the method."
+  - q: "Why do companies send a copy of each log to another machine?"
+    right: "An intruder with administrator rights can change the logs on the server, but not the copy | It is the difference between evidence and a story."
+    wrong:
+      - "To save space on the server | A nice side effect, and not the reason."
+      - "Because Linux cannot store logs for longer than one day | It can."
+  - q: "Which sentence belongs in a timeline?"
+    right: "“02:38:51 UTC: sign-in as deploy from 198.51.100.77 with a password (auth.log on lf-web-01)” | Time, fact, and source."
+    wrong:
+      - "“In the night, hackers got in through deploy” | No exact time and no source."
+      - "“02:38 the attacker was probably happy” | A guess about feelings is not a fact."
+interview:
+  q: "Walk me through how you investigate a possible SSH break-in on a Linux server."
+  a: "I start with the sign-in log, auth.log on Ubuntu or secure on Red Hat, or journalctl. First I look at the successful sign-ins of the last days, to see what is normal: who, from where, and with a key or a password. Then I count the failures for each address. If one stands out, I check whether the same address has a successful sign-in, because that decides everything. From that moment I read forward: sudo commands, new users, changes to services and keys. I write a timeline in UTC with the source of every line, and I compare with the central log server, because the local log could have been changed."
+  points:
+    - "You learn what is normal first"
+    - "You look for the success after the failures"
+    - "You know that local logs can be changed"
+cards:
+  - "Which file holds sign-ins on Ubuntu, and which on Red Hat? | /var/log/auth.log and /var/log/secure."
+  - "How do you read the journal of one service? | journalctl -u ssh"
+  - "What do Failed and Accepted mean in the SSH log? | A sign-in that did not work, and one that did."
+  - "What do you check after many failures from one address? | Whether the same address also has an Accepted."
+  - "What belongs in every line of a timeline? | The time with its time zone, the fact, and the source."
+  - "Why keep a copy of the logs on another machine? | An intruder with root can change the logs on the server itself."
+checked: 2026-12-27
+sources:
+  - "systemd: journalctl manual | https://www.freedesktop.org/software/systemd/man/latest/journalctl.html"
+  - "OpenSSH release notes | https://www.openssh.com/releasenotes.html"
+  - "MITRE ATT&CK: Brute Force, Password Guessing | https://attack.mitre.org/techniques/T1110/001/"
+  - "NIST SP 800-92: Guide to Computer Security Log Management | https://csrc.nist.gov/pubs/sp/800/92/final"
+---
+
+<Moment>
+
+Three machines, one address, and a name that nobody invited. “We know *what*,” says Priya. “We do not know *how*. And if we do not know how, they will be back.” She pulls up a chair. “The door has a diary. Read it to me.”
+
+</Moment>
+
+Today you put everything together: the pipes from lesson 3, the accounts from lesson 4, and the services from lesson 5. This lesson has one new idea, and it is the most important one in the whole job. **You can only recognise what is strange if you know what is normal.**
+
+## Where the diaries are
+
+| Log | What it knows |
+|---|---|
+| `/var/log/auth.log` (Red Hat: `secure`) | Sign-ins, `sudo`, new users |
+| `/var/log/syslog` (Red Hat: `messages`) | Almost everything else |
+| `/var/log/nginx/access.log` | Every visit to the website |
+| The <Term id="journal">journal</Term>, read with `journalctl` | All services, in one place |
+
+Many systems keep both, the text files and the journal. The journal is comfortable, because it can filter by service and by time:
+
+```bash
+journalctl -u ssh -n 5
+journalctl -u ssh --since "2027-01-22 08:00"
+```
+
+The text files are easier to combine with your pipes. Use whatever is there.
+
+## One line, taken apart
+
+```text
+Jan 22 02:38:51 lf-web-01 sshd[3935]: Accepted password for deploy from 198.51.100.77 port 40021 ssh2
+```
+
+| Part | Value | Meaning |
+|---|---|---|
+| Time | `Jan 22 02:38:51` | When. There is no year and no time zone. This server runs on UTC |
+| Host | `lf-web-01` | Which machine wrote the line |
+| Program | `sshd[3935]` | Which program, with its process number |
+| Message | `Accepted password for…` | What happened, to whom, and from where |
+
+Small differences between systems are normal. Newer ones write the time as `2027-01-22T02:38:51+00:00`, which is much better, and newer versions of SSH call themselves `sshd-session`. So always do what you learned: **look at one line before you count.**
+
+All lines with the same number in brackets belong to the same connection. That is a gift:
+
+```bash
+grep "sshd\[3935\]" /var/log/auth.log
+```
+
+## What does a normal day look like?
+
+<Scene id="day-and-night" />
+
+Before you look for the attacker, spend five minutes on the good people. Who signs in, from where, and how?
+
+```bash
+grep Accepted /var/log/auth.log | awk '{print $9, $11, $7}' | sort | uniq -c
+```
+
+The three columns are the user, the address, and the method. Tomasz comes from 10.20.10.12 with a key. Farhan comes from 10.20.10.27 with a key. **That is your <Term id="baseline">baseline</Term>.** Every line in this list that does not fit the pattern is a question. You may have seen some already.
+
+<Predict ask="Farhan has one failed sign-in at 13:02, and a successful one nine seconds later. Suspicious?">
+
+No. The address is the usual one, and the time is the end of a lunch break. It is a typing mistake. If you treated every failure as an attack, you would never finish. The baseline gives you permission to move on.
+
+</Predict>
+
+## The background noise
+
+Any server that can be reached from the internet is tried all day long, by programs that go through the whole world with names such as `admin`, `test`, and `oracle`. Fourteen attempts a day are nothing. You cannot stop it, and you do not need to. What you need is to see when the noise turns into something else:
+
+- **More:** hundreds instead of a handful
+- **Focused:** one address, and names that really exist here
+- **Followed by silence:** because it worked
+
+The third one is the one that people miss.
+
+## A log can be changed
+
+An intruder with administrator rights can delete lines, or the whole file. Then you find a gap: hours without a single line, although a job should have written something every hour at 17 minutes past. **A hole in a log is a finding too.**
+
+That is why companies send every line to another machine at once. At Lanternfish, this is `LF-LOG-01`. What has already left the server cannot be taken back. If your local log and the copy differ, you know where to look.
+
+## The night of 22 January
+
+<Lab id="a-night-in-the-log" />
+
+## Write the timeline
+
+A timeline is the heart of every incident report. The rules are simple: one line for each fact, time first, in UTC, and always with the source.
+
+| Time (UTC) | What happened | Source |
+|---|---|---|
+| 02:11:03 | First of 212 failed sign-ins from 198.51.100.77 | auth.log, lf-web-01 |
+| 02:38:51 | Sign-in as `deploy` with a password, from the same address | auth.log, lf-web-01 |
+| 02:39:20 | `deploy` creates the account `sysupdate` | auth.log, lf-web-01 |
+| 02:39:41 | `sysupdate` is added to the group `sudo` | auth.log, lf-web-01 |
+| 02:52:10 | Sign-in as `sysupdate`, from the same address | auth.log, lf-web-01 |
+| 02:53:02 | Service `telemetry-helper` starts | journal, lf-web-01 |
+| 02:58:21 | Last session ends | auth.log, lf-web-01 |
+
+Now ask what it shows. From the first guess to full control took 28 minutes. Between the first success and the new administrator lie **50 seconds**, so somebody had prepared this. And the cause is not mysterious at all: a weak password, on an account with administrator rights, on a server that accepts passwords from the whole world. *Three* small mistakes, and any one of them alone would have been harmless.
+
+<CheckTheAI
+  asked="Summarise the attack on lf-web-01 from the sign-in log."
+  claims={[
+    { text: 'From 02:11 on, 198.51.100.77 tried passwords 212 times and got into the account deploy at 02:38:51.', why: 'Both facts are in the log.' },
+    { text: 'The attacker created the account sysupdate and made it an administrator.', why: 'Two sudo lines show it, at 02:39:20 and 02:39:41.' },
+    { text: 'The attacker copied the customer database before leaving at 02:58.', wrong: true, why: 'The sign-in log says nothing about data. It may have happened, and it has to be checked, in the database log and in the network traffic. But writing it as a fact could trigger legal duties, or a panic, on the basis of a guess.' },
+    { text: 'The sign-in used a password, and not a key.', why: 'Right: “Accepted password”. This detail points directly at the repair.' },
+  ]}
+/>
+
+## What to remember
+
+- Learn the good days first. Then the bad line will find you.
+- Many failures, then silence: look for `Accepted`.
+- A gap in a log is a finding.
+- A timeline has the time, the fact, and the source. Nothing else.

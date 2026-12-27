@@ -1,11 +1,16 @@
-import { readdirSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readdirSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import initSqlJs from 'sql.js';
 import { describe, expect, it } from 'vitest';
 import type { Lab } from '@content/labs/types.ts';
 import { decoders } from '@/lib/engines/encode.ts';
 import { runKql, sameResult } from '@/lib/engines/kql/run.ts';
 import { compileFilter } from '@/lib/engines/packets.ts';
+import { lookup } from '@/lib/engines/shell/fs.ts';
 import { runLine } from '@/lib/engines/shell/run.ts';
+import { goalsMet, runScript } from '@/lib/engines/shell/script-lab.ts';
 import { safeQuery, seedSql, unsafeQuery } from '@/lib/engines/sql-login.ts';
 
 const files = readdirSync(new URL('../../content/labs/', import.meta.url)).filter((f) => f.endsWith('.ts') && f !== 'types.ts');
@@ -61,8 +66,23 @@ describe.each(labs.map((l) => [l.id, l] as const))('%s', (_, lab) => {
     });
     it('starts with no goal already met', () => {
       const world = lab.world();
-      const first = runLine('pwd', world);
+      const first = runLine('true', world);
       for (const [id, check] of Object.entries(lab.checks)) expect(check(first), id).toBe(false);
+    });
+  }
+  if (lab.engine === 'script') {
+    it('has a solution that meets every goal, a start that meets none, and both are valid Bash', () => {
+      expect(goalsMet(lab, lab.solution).sort()).toEqual(lab.goals.map((g) => g.id).sort());
+      expect(goalsMet(lab, lab.starter)).toEqual([]);
+      for (const text of [lab.solution, lab.starter]) expect(execFileSync('bash', ['-n'], { input: text, encoding: 'utf8' })).toBe('');
+    });
+    it('gives the same output in the real Bash', () => {
+      const w = lab.world();
+      const log = lookup({ ...w, user: 'root' }, '/var/log/auth.log');
+      const path = join(mkdtempSync(join(tmpdir(), 'wf-')), 'auth.log');
+      writeFileSync(path, 'node' in log && log.node.type === 'file' ? log.node.content : '');
+      const real = execFileSync('bash', ['-c', lab.solution, 'check', path], { encoding: 'utf8' }).replace(path, '/var/log/auth.log').trimEnd();
+      expect(runScript(lab, lab.solution).out).toBe(real);
     });
   }
   if (lab.engine === 'packets') {

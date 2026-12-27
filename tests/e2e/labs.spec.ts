@@ -1,5 +1,7 @@
 import type { Page } from '@playwright/test';
 import pythonLab from '../../content/labs/failed-logins.ts';
+import scriptLab from '../../content/labs/check-logins.ts';
+import hardenLab from '../../content/labs/harden-the-server.ts';
 import huntLab from '../../content/labs/first-hunt.ts';
 import { expect, finished, seed, test } from './helpers.ts';
 
@@ -134,4 +136,33 @@ test('sorting, ordering, and subnet labs work with the keyboard', async ({ page 
   await page.getByRole('button', { name: 'Start the lab' }).press('Enter');
   for (let i = 0; i < 10; i++) await page.getByRole('button', { name: 'Private', exact: true }).press('Enter');
   await expect(page.getByText(/4 of 10 right the first time/)).toBeVisible();
+});
+
+test('script lab: run the start, use an argument, and finish with the solution', async ({ page }) => {
+  await open(page, 'check-logins');
+  const editor = page.getByLabel('The script check-logins.sh');
+  await page.getByRole('button', { name: 'Run the script' }).click();
+  await expect(page.getByText('Checked: /var/log/auth.log')).toBeVisible();
+  await editor.fill('if true; then echo');
+  await editor.press('Shift+Enter');
+  await expect(page.getByText(/syntax error/)).toBeVisible();
+  await editor.fill(scriptLab.engine === 'script' ? scriptLab.solution : '');
+  await page.getByRole('button', { name: './check-logins.sh missing.log' }).click();
+  await expect(page.getByText('Cannot read missing.log')).toBeVisible();
+  await expect(page.locator('pre').getByText('exit code 1')).toBeVisible();
+  await page.getByLabel('With this after its name').fill('');
+  await page.getByRole('button', { name: 'Run the script' }).click();
+  await expect(page.getByText('WARNING: 198.51.100.77 failed 212 times')).toBeVisible();
+  await done(page);
+});
+
+test('terminal: harden the server from 1 of 8 to 8 of 8', async ({ page }) => {
+  await open(page, 'harden-the-server');
+  const line = page.getByLabel(/Command line/);
+  await line.fill('sudo ufw enable');
+  await line.press('Enter');
+  await expect(page.getByText(/you would lock yourself out/)).toBeVisible();
+  for (const goal of hardenLab.goals) for (const [, c] of goal.hints[2].matchAll(/`([^`]+)`/g)) { await line.fill(c!); await line.press('Enter'); }
+  await expect(page.getByText('> 8 of 8 checks passed')).toBeVisible();
+  await done(page);
 });

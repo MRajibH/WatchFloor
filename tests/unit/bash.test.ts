@@ -17,7 +17,8 @@ const home = mkdtempSync(join(tmpdir(), 'wf-bash-'));
 for (const [n, t] of Object.entries(files)) writeFileSync(join(home, n), t);
 mkdirSync(join(home, 'sub')); writeFileSync(join(home, 'sub', 'c.log'), 'deep\n');
 
-const world = () => labWorld({ home: { ...Object.fromEntries(Object.entries(files).map(([n, t]) => [n, file(t, owner)])), sub: dir({ 'c.log': file('deep\n', owner) }, owner) } });
+const world = () => { const w = plain(); const f = lookup(w, '/home/trainee'); if ('node' in f && f.node.type === 'dir') delete f.node.children['welcome.txt']; return w; };
+const plain = () => labWorld({ home: { ...Object.fromEntries(Object.entries(files).map(([n, t]) => [n, file(t, owner)])), sub: dir({ 'c.log': file('deep\n', owner) }, owner) } });
 const outside = mkdtempSync(join(tmpdir(), 'wf-script-'));
 const real = (code: string) => {
   const path = join(outside, 's.sh');

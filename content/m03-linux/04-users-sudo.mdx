@@ -1,0 +1,174 @@
+---
+title: Users, groups, and sudo
+summary: Who has power on this server, and who gave it to them? Learn to read the lists, and find an administrator whom nobody invited.
+minutes: 90
+objectives:
+  - Explain users, groups, and root
+  - Use sudo for one command, and find its traces in the log
+  - List everyone with administrator rights and compare with an approved list
+  - Lock an account without destroying evidence
+scene: sudo-gate
+lab: who-is-admin
+secplus: ["4.identity", "4.hardening", "2.indicators"]
+quiz:
+  - q: "Why is `sudo` better than signing in as root?"
+    right: "It gives power for one command only, and it writes down who used it | So mistakes stay small, and you can see who did what."
+    wrong:
+      - "It makes commands faster | Speed is the same."
+      - "It protects against every mistake | A wrong command with sudo does just as much harm."
+  - q: "What is in `/etc/shadow`?"
+    right: "The password hashes, readable only by the administrator | That is why it is a target, and why its permissions matter."
+    wrong:
+      - "The passwords in plain text | Linux does not store them like that."
+      - "A backup of /etc/passwd | It holds different information."
+  - q: "You find an unknown account with administrator rights. What do you do first?"
+    right: "Lock it, take away the rights, and keep it as evidence | Its home folder and its times will tell you more later."
+    wrong:
+      - "Delete it with everything that belongs to it | You would throw away the best traces."
+      - "Write to it and ask who it is | You would only warn the intruder."
+  - q: "The account `www-data` has `/usr/sbin/nologin` as its shell. What does this mean?"
+    right: "It is there for a service, and nobody can sign in with it | Exactly right for a web server."
+    wrong:
+      - "The account is locked because of an attack | It is the normal setting for service accounts."
+      - "Its password has expired | The shell has nothing to do with the password."
+  - q: "Which account in `/etc/passwd` is an alarm?"
+    right: "A second one with user number 0 | Number 0 is root, whatever the name says."
+    wrong:
+      - "One with user number 1003 | Normal people start at 1000."
+      - "One called daemon | It belongs to the system."
+interview:
+  q: "How do you find out who has administrator rights on a Linux server?"
+  a: "On Ubuntu I start with the members of the group sudo, on Red Hat it is the group wheel. Then I read the sudoers file and the folder sudoers.d, because rights can be given there without any group. I check /etc/passwd for a second account with user number 0. And I look at who can become an administrator in a roundabout way, for example through the docker group or a script that runs as root and that others may change. Then I compare the result with an approved list, because without that list I can only say who has the power, and not who should have it."
+  points:
+    - "You check more places than only one group"
+    - "You know user number 0"
+    - "You compare with what was approved"
+cards:
+  - "Which account may do everything on Linux? | root, with user number 0."
+  - "Which group gives sudo rights on Ubuntu? | sudo. On Red Hat it is wheel."
+  - "How do you show the members of a group? | getent group sudo"
+  - "Where are users and password hashes stored? | Users in /etc/passwd, hashes in /etc/shadow."
+  - "How do you lock an account but keep it? | sudo usermod -L name"
+  - "Where does sudo leave a trace? | In the sign-in log, with who, when, and which command."
+checked: 2026-12-27
+sources:
+  - "Linux manual: sudo | https://man7.org/linux/man-pages/man8/sudo.8.html"
+  - "Linux manual: passwd file | https://man7.org/linux/man-pages/man5/passwd.5.html"
+  - "MITRE ATT&CK: Create Account, Local Account | https://attack.mitre.org/techniques/T1136/001/"
+  - "MITRE ATT&CK: Abuse Elevation Control Mechanism, Sudo | https://attack.mitre.org/techniques/T1548/003/"
+---
+
+<Moment>
+
+It is Friday, five past nine. Tomasz checks the web server once a month, and today he frowns. “I approved two administrators. The list shows four.” He turns the screen towards you. “One of them is called *sysupdate*. Did you do that?” You did not.
+
+</Moment>
+
+Every action on a Linux system belongs to a user. So the first question about any server is always: **who are the users here, and what may they do?**
+
+## Users are lines in a file
+
+```bash
+cat /etc/passwd
+```
+
+```text
+t.zielinski:x:1001:1001:Tomasz Zielinski:/home/t.zielinski:/bin/bash
+www-data:x:33:33:www-data:/var/www:/usr/sbin/nologin
+```
+
+The colons cut each line into parts: name, a placeholder, user number, group number, full name, home folder, and shell. Two things are worth a look:
+
+- **The number.** People start at 1000. Lower numbers belong to the system. **Number 0 is root**, whatever the name in front of it says. Two lines with number 0 are an alarm.
+- **The shell at the end.** `nologin` means that nobody can sign in with this account. It exists so that a service has an identity of its own, with few rights. That is <Term id="least-privilege">least privilege</Term> at work.
+
+The file is called `passwd`, but the passwords are not in it. Their <Term id="hash">hashes</Term> are in `/etc/shadow`, and only the administrator can read that one.
+
+**Groups** collect users, so that you can give rights to many people at once. You can see your own with `groups`, and those of someone else with `id`:
+
+```bash
+groups
+id deploy
+```
+
+## root, and why you should not be it
+
+<Term id="root">root</Term> may do anything: read every file, stop every process, delete the whole system. The computer does not ask twice. So nobody works as root all day, for the same reason that nobody carries the master key of a building on a string round their neck.
+
+<Scene id="sudo-gate" />
+
+<Term id="sudo">`sudo`</Term> lends you that power for one command:
+
+```bash
+sudo cat /etc/shadow | head -n 3
+sudo tail -n 2 /var/log/auth.log
+```
+
+Look at the second result. **Your own first command is in the log**, with your name, the time, and the exact words. That is the real advantage. If five people shared the root password, the log would only say “root did it”.
+
+<Predict ask="Why does this fail, although you use sudo: sudo echo hello > /etc/motd ?">
+
+`sudo` gives power to `echo`. But the arrow is carried out by *your* shell, which is still a normal user and may not write to `/etc`. The usual way round it is `echo hello | sudo tee /etc/motd`. Here the program that writes the file, `tee`, is the one that has the power.
+
+</Predict>
+
+## Who has the power here?
+
+On Ubuntu and Debian, members of the group `sudo` are administrators. On Red Hat, the group is called `wheel`.
+
+```bash
+getent group sudo
+```
+
+That is the short answer. A careful one checks four places:
+
+1. **The group** `sudo` or `wheel`.
+2. **The rules** in `/etc/sudoers` and in the folder `/etc/sudoers.d`. Rights can be given there without any group:
+
+```bash
+sudo cat /etc/sudoers.d/webteam
+```
+
+   Farhan is not in the group `sudo`, and may still run *one* command as root: reload the website settings. This is how it should be done. If the last word were `ALL`, Farhan would be an administrator whom the group does not show.
+
+3. **User number 0**, given to a second account:
+
+```bash
+awk -F: '$3 == 0 {print $1}' /etc/passwd
+```
+
+4. **The side doors.** Whoever is in the group `docker` can become root with one command. And if a script runs as root and others may change it, then all of those others are administrators too. You found one of those yesterday.
+
+Then compare the result with a list of who *should* have the power. Without such a list, you can only say what is, and not whether it is right. Keeping that list is dull work, and it is what made Tomasz stop this morning.
+
+## Taking power away
+
+| You want to | Command |
+|---|---|
+| Lock the password of an account | `sudo usermod -L name` |
+| Take someone out of a group | `sudo gpasswd -d name group` |
+| Stop sign-ins completely | `sudo usermod -s /usr/sbin/nologin name` |
+| Delete an account | `sudo userdel -r name` |
+
+With a normal colleague who leaves the company, you would work through this table over some weeks. With an intruder's account, **stop before the last line.** The account, its home folder, and its times are evidence. Lock it, take away its rights, and leave the rest for the investigation.
+
+One warning: locking the *password* does not stop someone who signs in with an SSH key. So look into the file `.ssh/authorized_keys` in the home folder as well. In a real case, you would also end open sessions, as you did in your very first alert.
+
+<Lab id="who-is-admin" />
+
+<CheckTheAI
+  asked="The account sysupdate is in the sudo group on our web server. Is that a problem?"
+  claims={[
+    { text: 'The group sudo gives full administrator rights on Ubuntu.', why: 'Correct.' },
+    { text: 'sysupdate is a standard Ubuntu account that installs security updates, so you can leave it.', wrong: true, why: 'No such account exists. Ubuntu installs updates as root, through a service. The name was invented to sound like that, and the AI fell for it in the same way as a hurried administrator would. The user number, 1004, already shows that somebody created it by hand.' },
+    { text: 'Check when its home folder was created and who created it.', why: 'Good advice. The folder and the sign-in log both know.' },
+    { text: 'Compare the members with a list of approved administrators.', why: 'Yes. That is how it was noticed in the first place.' },
+  ]}
+/>
+
+## What to remember
+
+- Users in `/etc/passwd`, hashes in `/etc/shadow`, groups in `/etc/group`.
+- User number 0 is root, whatever its name.
+- `sudo` is for one command, and it leaves a trace.
+- For an intruder's account: lock, remove rights, keep as evidence.

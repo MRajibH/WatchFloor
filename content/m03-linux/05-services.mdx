@@ -1,0 +1,182 @@
+---
+title: Processes and services
+summary: What runs on this server, who started it, and will it come back tomorrow? Find a false helper and remove it so that it stays gone.
+minutes: 90
+objectives:
+  - Tell a process, a service, and a scheduled job apart
+  - Read the state and the unit file of a service
+  - Explain the difference between stop and disable
+  - Find the three usual places where an intruder arranges to come back
+scene: service-life
+lab: stop-the-service
+secplus: ["2.indicators", "4.hardening", "4.incident"]
+quiz:
+  - q: "You stop a service with `systemctl stop`. What happens at the next restart of the computer?"
+    right: "If it is enabled, it starts again | stop is for now. disable is for the next start."
+    wrong:
+      - "It stays off for ever | Only if it is also disabled."
+      - "The computer asks whether to start it | It never asks."
+  - q: "What does a unit file tell you?"
+    right: "What the service runs, as which user, and when it starts | The line ExecStart is the most interesting one."
+    wrong:
+      - "How much memory the service has used today | That is not stored there."
+      - "The password of the service | It should never be there."
+  - q: "You kill a suspicious process, and one second later it is back with a new number. Why?"
+    right: "Something restarts it, probably systemd or a scheduled job | Find what starts it, and switch that off."
+    wrong:
+      - "The kill command is broken | It worked. The process was started again."
+      - "The process number was wrong | Then the first process would still be there."
+  - q: "Where should the unit file of a normal Ubuntu package be?"
+    right: "In /usr/lib/systemd/system | Files in /etc/systemd/system were added or changed by somebody on this machine."
+    wrong:
+      - "In /tmp | No serious software keeps it there."
+      - "In the home folder of root | Not for system services."
+  - q: "What does the line `*/5 * * * * root /opt/x.sh` in /etc/cron.d mean?"
+    right: "Run /opt/x.sh as root every five minutes | The five fields are minute, hour, day, month, and weekday."
+    wrong:
+      - "Run it at five o'clock every day | That would be 0 5 * * *."
+      - "Run it five times and then stop | cron has no such limit."
+interview:
+  q: "How would an attacker stay on a Linux server after a restart, and how would you find it?"
+  a: "The common ways are a new systemd service, a scheduled job in cron, a new SSH key, an extra account, or a line in a start-up file such as .bashrc. I look at each of them: enabled services whose unit file is in /etc and is recent, the cron folders and the crontabs of every user, authorized_keys files, and accounts. I sort by time and compare with a healthy server of the same kind, because the comparison shows quickly what is extra. Before I remove anything, I save a copy and the hash."
+  points:
+    - "You name several ways, not only one"
+    - "You compare with a healthy machine"
+    - "You save evidence before you clean up"
+cards:
+  - "What is systemd? | The first process on most Linux systems. It starts and looks after all services."
+  - "stop or disable: which one lasts after a restart? | disable. Use disable --now for both."
+  - "Which line of a unit file says what is run? | ExecStart."
+  - "Name three places where an intruder can arrange to come back on Linux. | A service, a scheduled job, and an SSH key."
+  - "What are the five time fields of cron? | Minute, hour, day of the month, month, and weekday."
+  - "How do you list all running services? | systemctl list-units --type=service"
+checked: 2026-12-27
+sources:
+  - "systemd: systemctl manual | https://www.freedesktop.org/software/systemd/man/latest/systemctl.html"
+  - "Linux manual: crontab file | https://man7.org/linux/man-pages/man5/crontab.5.html"
+  - "MITRE ATT&CK: Create or Modify System Process, Systemd Service | https://attack.mitre.org/techniques/T1543/002/"
+  - "MITRE ATT&CK: Scheduled Task, Cron | https://attack.mitre.org/techniques/T1053/003/"
+---
+
+<Moment>
+
+“A new account does not come alone,” says Priya. “Whoever made it wanted to stay. Look for something that starts by itself.” It is half past nine. Your coffee is getting cold.
+
+</Moment>
+
+In module 1 you found a crypto miner in the process list. You stopped it, and it was gone. On a server it is seldom so easy, because Linux has a very reliable caretaker that starts things again. It does not know whether they are good or bad.
+
+## Three kinds of running
+
+| | What it is | How long it lives |
+|---|---|---|
+| <Term id="process">Process</Term> | A program that is running now | Until it ends or somebody stops it |
+| <Term id="service">Service</Term> | A process that systemd looks after | Started at every boot, restarted after a crash |
+| Scheduled job | A command that <Term id="cron">cron</Term> runs at fixed times | Short, but again and again |
+
+You already know how to look at processes:
+
+```bash
+ps aux | head -n 5
+ps aux | sort -k3 -rn | head -n 3
+```
+
+The second line sorts by the third column, which is the use of the processor. That is the quickest answer to “why is it so slow?”.
+
+## The caretaker
+
+<Scene id="service-life" />
+
+<Term id="systemd">systemd</Term> is process number 1. Everything else is started by it, or by one of its children. You talk to it with `systemctl`:
+
+```bash
+systemctl status nginx
+systemctl is-enabled nginx
+systemctl cat nginx
+```
+
+The last command prints the <Term id="unit-file">unit file</Term>. It is short enough to read in full:
+
+```text
+[Service]
+ExecStart=/usr/sbin/nginx -g "daemon off;"
+User=root
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
+```
+
+*Run this, as this user, and start it again if it stops.* Check three things in every unit file that you do not know: **what** does it run, **as whom**, and **where** is the file?
+
+The place is a good clue. Unit files that come with Ubuntu packages are in `/usr/lib/systemd/system`. Files in `/etc/systemd/system` were put there by somebody on *this* machine. That is often fine, for the company's own software. But it makes a short list of things to look at:
+
+```bash
+ls -lt /etc/systemd/system
+```
+
+## Now, and next time
+
+The most common misunderstanding about services fits in one table:
+
+| Command | Effect now | Effect at the next start |
+|---|---|---|
+| `start`, `stop` | Yes | None |
+| `enable`, `disable` | None | Yes |
+| `enable --now`, `disable --now` | Yes | Yes |
+
+Many administrators have “removed” malware with `stop`, and met it again on Monday after the restart.
+
+<Predict ask="A service is active but disabled. What does that tell you?">
+
+It is running now, but it will not start at the next boot. Somebody started it by hand, perhaps for a test, or they forgot to enable it. The opposite, enabled but not active, usually means that it has crashed. Both are worth a question.
+
+</Predict>
+
+## Jobs on a timer
+
+**cron** runs commands at fixed times. A line in `/etc/cron.d` looks like this:
+
+```text
+17 * * * *  root  /usr/local/bin/rotate-reports
+```
+
+The five fields are minute, hour, day, month, and weekday, and a star means *every*. So this one runs at 17 minutes past every hour. `*/5` in the first field means *every five minutes*.
+
+There are several places to look, and an investigator checks all of them:
+
+```bash
+ls -l /etc/cron.d
+sudo crontab -l -u root
+```
+
+Newer systems also use *systemd timers*, which do the same job. `systemctl list-timers` shows them.
+
+## How intruders come back
+
+The word for this is **persistence**, and you know it from [From the power button to an app](/learn/computers/power-button/). On Linux, look here first:
+
+1. **Services:** new unit files in `/etc/systemd/system`
+2. **Scheduled jobs:** `/etc/cron.d`, and the crontabs of all users
+3. **SSH keys:** `.ssh/authorized_keys` in every home folder, also the one of root
+4. **Accounts:** which you checked in the last lesson
+5. **Start-up files** of the shell, such as `.bashrc`
+
+Careful attackers use *two* at once, so that one can bring back the other. If you find one, keep looking.
+
+## Find the helper
+
+<Lab id="stop-the-service" />
+
+<Callout kind="job" title="The order matters">
+
+Read, record, stop, then search for the second one. If you stop it first, you warn the intruder and may lose what was only in memory. If you never look for the second, you will be back tomorrow. And tell the people who depend on this server *before* you change anything on it, unless data is being stolen right now.
+
+</Callout>
+
+## What to remember
+
+- systemd starts services and picks them up again, the good and the bad.
+- `stop` is for now, `disable` is for next time, and `--now` does both.
+- Read ExecStart, the user, and the place of the unit file.
+- One way back is seldom the only one.

@@ -142,6 +142,21 @@ export const glossary = {
   vulnerability: t('Vulnerability', 'A weakness that an attacker could use.'),
   wireshark: t('Wireshark', 'A free tool that records network traffic and shows it packet by packet.'),
   'zero-trust': t('Zero trust', 'A way of building security where being inside the network earns no trust. Every request is checked.'),
+  baseline: t('Baseline', 'A picture of what is normal, so that you can notice what is not.'),
+  cron: t('cron', 'The Linux service that runs jobs at fixed times, such as every night at two.'),
+  distribution: t('Distribution', 'A complete Linux system, put together by one project. Ubuntu, Debian, and Red Hat are examples.'),
+  'exit-code': t('Exit code', 'The number a command leaves behind when it ends. 0 means that it went well.'),
+  hardening: t('Hardening', 'Making a system safer by closing doors, removing what nobody needs, and tightening settings.'),
+  journal: t('Journal', 'The central diary of a modern Linux system. You read it with journalctl.'),
+  path: t('PATH', 'The list of folders in which the shell looks for a command.'),
+  pipe: t('Pipe', 'The | sign. It hands the output of one command to the next.'),
+  regex: t('Regular expression', 'A short pattern that describes text, such as “four numbers with dots between them”. Often called regex.'),
+  script: t('Script', 'A text file with commands that the computer carries out one after another.'),
+  shell: t('Shell', 'The program that reads what you type in a terminal and carries it out. On most Linux systems it is Bash.'),
+  'ssh-key': t('SSH key', 'A pair of files that proves who you are to a server. It replaces the password and cannot be guessed.'),
+  sudo: t('sudo', 'The command that runs one other command with administrator rights, and writes down who did it.'),
+  systemd: t('systemd', 'The first program on most Linux systems. It starts all services and looks after them.'),
+  'unit-file': t('Unit file', 'A short text file that tells systemd what to run, as which user, and when.'),
 } satisfies Record<string, Term>;
 
 export type TermId = keyof typeof glossary;

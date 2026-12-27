@@ -1,0 +1,232 @@
+---
+title: Bash scripts that save you time
+summary: Write down what you would otherwise type again and again. By the end you have a tool that would have raised the alarm that night.
+minutes: 150
+objectives:
+  - Write, start, and debug a Bash script
+  - Use variables, arguments, if, and loops
+  - Check input and stop with a clear message
+  - Build a script that warns about password attacks
+scene: script-steps
+lab: check-logins
+secplus: ["4.automation", "4.monitoring"]
+quiz:
+  - q: "Why do experienced people write `\"$file\"` with quotes and not `$file`?"
+    right: "Without quotes, a name with a space falls apart into two words | This is the most common mistake in Bash."
+    wrong:
+      - "The quotes make the script faster | They change the meaning, not the speed."
+      - "Variables without quotes are not allowed | They are, and that is the problem."
+  - q: "What does `total=$(grep -c Failed auth.log)` do?"
+    right: "It runs grep and keeps what it prints in the variable total | $( ) stands for the output of a command."
+    wrong:
+      - "It stores the text grep -c Failed auth.log | For that you would write quotes without $( )."
+      - "It adds up the failures and prints them | Nothing is printed until you use echo."
+  - q: "What does `exit 1` tell the program that started your script?"
+    right: "That something went wrong | 0 means success. Every other number is an error."
+    wrong:
+      - "That there is one result | The number does not count results."
+      - "That it should start the script again | It is only a message."
+  - q: "`./check.sh` answers “Permission denied”. What is missing?"
+    right: "The permission to run the file: chmod +x check.sh | You could also start it with bash check.sh."
+    wrong:
+      - "An administrator password | Your own script does not need one."
+      - "The first line with #!/bin/bash | A useful line, but the error would be a different one."
+  - q: "Which of these belongs in a script on a server?"
+    right: "A clear message, and a stop, if the log file cannot be read | Otherwise it reports zero attacks, and everybody feels safe."
+    wrong:
+      - "The administrator password, so that it runs by itself | Everyone who can read the script would have it."
+      - "rm -rf \"$folder\"/* without checking the variable | If the variable is empty, this means everything."
+interview:
+  q: "Tell me about something you have automated."
+  a: "I wrote a Bash script that reads the SSH log, counts the failed sign-ins for each address, and warns when one of them goes above a limit. I had seen an attack in a training case where 212 failures went unnoticed for half an hour. The script takes the file as an argument, stops with a clear message if it cannot read it, and it prints nothing alarming on a normal day. I tested it with three small logs for which I knew the right answer. It is on my GitHub page, with a short text about why the limit is 20."
+  points:
+    - "A real reason, not automation for its own sake"
+    - "You checked input and errors"
+    - "You tested it with known data"
+cards:
+  - "What is the first line of a Bash script? | #!/bin/bash"
+  - "How do you make a script runnable? | chmod +x name.sh"
+  - "What is in $1, $#, and $? | The first argument, the number of arguments, and the last exit code."
+  - "What does ${1:-default} mean? | The first argument, or this default if there is none."
+  - "How do you keep the output of a command in a variable? | name=$(command)"
+  - "Why put variables in double quotes? | So that names with spaces stay one word."
+  - "What does set -euo pipefail do? | It stops the script at the first error, also inside a pipe, and at unknown variables."
+checked: 2026-12-27
+sources:
+  - "GNU Bash manual | https://www.gnu.org/software/bash/manual/bash.html"
+  - "ShellCheck: finds mistakes in shell scripts | https://www.shellcheck.net/"
+  - "Google Shell Style Guide | https://google.github.io/styleguide/shellguide.html"
+---
+
+<Moment>
+
+“How long did it take you to find the 212 failures?” asks Priya. About two minutes. “And who will do that tonight? And tomorrow night?” You look at your pipe from this morning, still there in the terminal. It only needs somebody to press Enter every ten minutes. Or something.
+
+</Moment>
+
+A <Term id="script">script</Term> is nothing more than the commands you would have typed, saved in a file. You already know the commands. What is new is that the script can **remember**, **decide**, and **repeat**. Here is the tool that you will have at the end of this lesson:
+
+<Scene id="script-steps" />
+
+## Your first script
+
+Save these lines as `hello.sh`:
+
+```bash
+#!/bin/bash
+# Says who and where you are
+echo "You are $(whoami) on $(hostname)"
+echo "It is $(date +%H:%M)"
+```
+
+The first line, called *shebang*, says which program reads the file. Lines that start with `#` are notes for people. Then give yourself the permission to run it, and start it:
+
+```text
+chmod +x hello.sh
+./hello.sh
+```
+
+Why `./` in front? The <Term id="shell">shell</Term> looks for commands only in the folders of the <Term id="path">PATH</Term>. The folder you are in is not one of them, on purpose. Otherwise somebody could put a file called `ls` there and wait for you.
+
+## Remember: variables
+
+```bash
+name="lf-web-01"
+failures=$(grep -c Failed /var/log/auth.log)
+echo "$name had $failures failed sign-ins"
+```
+
+Three rules, and each one catches everybody once:
+
+- **No spaces around `=`.** `name = "x"` is an error, because the shell looks for a command called `name`.
+- **`$( … )`** runs a command and puts its output in this place.
+- **Double quotes around every variable.** `"$name"`, always.
+
+<Predict ask="A file is called my report.txt. What does rm $file do without the quotes, if file holds this name?">
+
+It tries to delete two files, `my` and `report.txt`. If one with such a name exists, it is gone. With `rm "$file"` the name stays in one piece. In a security tool, this kind of mistake is worse: whoever can choose a file name can decide what your script does.
+
+</Predict>
+
+## Decide: if
+
+```bash
+if [ "$failures" -ge 100 ]; then
+  echo "This needs a look"
+else
+  echo "A normal day"
+fi
+```
+
+The square brackets are a test, and they need spaces on the inside. These are the tests you will use most:
+
+| Test | True if |
+|---|---|
+| `[ "$n" -ge 20 ]` | n is 20 or more. Also: `-gt`, `-lt`, `-le`, `-eq` |
+| `[ "$a" = "$b" ]` | The two texts are the same |
+| `[ -f "$file" ]` | The file exists |
+| `[ -r "$file" ]` | The file can be read |
+| `[ -z "$x" ]` | The text is empty |
+| `[ ! … ]` | The opposite |
+
+`if` does not only work with brackets. It looks at the <Term id="exit-code">exit code</Term> of any command:
+
+```bash
+if grep -q "Accepted password" /var/log/auth.log; then
+  echo "Somebody signed in with a password"
+fi
+```
+
+`-q` means *quiet*: print nothing, only say yes or no.
+
+## Repeat: for and while
+
+`for` goes through a list:
+
+```bash
+for user in root deploy f.karim; do
+  count=$(grep -c "Failed password for $user " /var/log/auth.log)
+  echo "$user: $count"
+done
+```
+
+`while read` goes through lines, which is exactly what you need at the end of a pipe:
+
+```bash
+awk -F: '$3 >= 1000 {print $1, $7}' /etc/passwd |
+while read -r name shell; do
+  echo "$name uses $shell"
+done
+```
+
+`read` puts the first word into the first variable, and the rest into the last one. `-r` keeps it from doing strange things with backslashes. Write it every time and forget why.
+
+## Arguments: one script for many files
+
+What people type after the name of the script ends up in `$1`, `$2`, and so on. With `${1:-…}` you give a default:
+
+```bash
+log="${1:-/var/log/auth.log}"
+echo "Reading $log"
+```
+
+## Fail early, and say why
+
+Here is the most dangerous bug that a security script can have:
+
+```bash
+grep -c "Failed" missing.log 2>/dev/null || echo "0"
+```
+
+The file does not exist, and the script reports 0 failures. Everybody sleeps well. **A check that cannot check must be loud:**
+
+```bash
+if [ ! -r "$log" ]; then
+  echo "Cannot read $log" >&2
+  exit 1
+fi
+```
+
+`>&2` sends the message to the channel for errors, so that it does not end up in somebody's report. `exit 1` tells the calling program that this went wrong.
+
+Many people begin their scripts with one more line:
+
+```bash
+set -euo pipefail
+echo "strict from here on"
+```
+
+It stops the script at the first command that fails (`e`), at an unknown variable (`u`), and at an error inside a pipe (`pipefail`). It is a good seat belt. You still have to steer.
+
+## If it does not work
+
+- **`bash -n script.sh`** checks the grammar without running anything.
+- **`bash -x script.sh`** prints every line before it is carried out, with the values filled in. This shows most mistakes in seconds.
+- **ShellCheck** is a free tool that reads your script and explains typical mistakes. Use it for every script. It is like having a patient colleague.
+
+## Build the tool
+
+<Lab id="check-logins" />
+
+## Let it run by itself
+
+A line in `/etc/cron.d` is enough to run it every ten minutes:
+
+```text
+*/10 * * * *  root  /usr/local/bin/check-logins.sh | logger -t check-logins
+```
+
+`logger` writes the result into the system log, from where it reaches the central log server. In module 10, a SIEM will do this work for hundreds of machines, and in module 5 you will write the same tool again in Python, with tests. The idea stays the same, and it is yours now.
+
+<Callout kind="careful" title="Never put secrets into a script">
+
+A password in a script is a password for everyone who can read the file, every backup of it, and everyone on GitHub. Remember the breach in module 0: the attackers found an administrator password *in an old script*. Give the script an account of its own with few rights, or read the secret from a protected file.
+
+</Callout>
+
+## What to remember
+
+- Variables, `if`, loops, arguments. That is enough for most scripts.
+- Quotes around variables, every time.
+- A check that cannot check must be loud.
+- Test with data for which you already know the answer.

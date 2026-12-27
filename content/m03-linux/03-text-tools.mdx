@@ -1,0 +1,170 @@
+---
+title: Text tools and pipes
+summary: Six small tools and one little sign turn thousands of log lines into a short answer. This is the most useful hour in the whole module.
+minutes: 110
+objectives:
+  - Join commands with a pipe and explain what travels through it
+  - Use grep, cut, awk, sort, uniq, and wc
+  - Build a pipe step by step and check each step
+  - Find the noisiest visitor in a log, and what they were after
+scene: pipe-flow
+lab: pipe-the-log
+secplus: ["4.investigation", "4.automation", "2.indicators"]
+quiz:
+  - q: "Why does `sort` have to come before `uniq -c`?"
+    right: "uniq only merges equal lines that stand next to each other | Without sort, the same address appears several times in the result."
+    wrong:
+      - "uniq cannot read files | It can. The order of the lines is the point."
+      - "sort removes the repeated lines first | sort keeps all of them, unless you add -u."
+  - q: "What does `awk '{print $9}'` do with a line?"
+    right: "It prints the ninth part, counting the parts between spaces | In a web log, this is usually the status."
+    wrong:
+      - "It prints the line nine times | $9 is a position, not a number of times."
+      - "It prints the ninth letter | For letters you would use cut -c9."
+  - q: "Which command shows all lines that do *not* contain the word bot?"
+    right: "`grep -v bot access.log` | -v turns the search round."
+    wrong:
+      - "`grep -c bot access.log` | -c counts the matching lines."
+      - "`grep -i bot access.log` | -i ignores capital letters."
+  - q: "Your pipe with five steps gives an empty result. What is the best next step?"
+    right: "Take steps away from the end until you see output again | The last step you removed is the one to look at."
+    wrong:
+      - "Write a completely new one | You would throw away the parts that work."
+      - "Conclude that the log is empty | Check that first, with wc -l."
+  - q: "In a web log, one address has 77 requests: 72 with status 404, four with 403, and one with 200. Which line matters most?"
+    right: "The one with 200 | It is the one thing the scanner actually got."
+    wrong:
+      - "The 404 lines, because there are so many | They show what was not there."
+      - "None. A scan is always harmless | You only know that after you have looked at what it found."
+interview:
+  q: "You have a web server log with a million lines. How do you find suspicious visitors, using only the command line?"
+  a: "I begin with one line, to see which column is which. Then I build a pipe: awk takes the address, sort and uniq -c count, and sort -rn puts the biggest first. For the top addresses I look at which pages they asked for and which status they got. Many 404s with names such as /wp-login or /.env mean a scanner. Then comes the important question, whether one of them got a 200. I check each step of the pipe with head before I add the next one, so I know that the result is right."
+  points:
+    - "You look at one line before you count anything"
+    - "You explain why sort comes before uniq"
+    - "You end with what the visitor got, not only how often they came"
+cards:
+  - "What does a pipe do? | It hands the output of one command to the next as input."
+  - "Which pipe counts how often each line appears, biggest first? | sort | uniq -c | sort -rn"
+  - "What does awk '{print $1}' do? | It prints the first part of every line."
+  - "What do grep -v, -i, -c, and -o do? | Turn the search round, ignore capitals, count, and print only the match."
+  - "How do you check a long pipe? | Step by step, with head after each step."
+  - "Which HTTP status in a scan deserves the closest look? | 200, because it means that something was found."
+checked: 2026-12-27
+sources:
+  - "GNU grep manual | https://www.gnu.org/software/grep/manual/grep.html"
+  - "GNU awk user's guide | https://www.gnu.org/software/gawk/manual/gawk.html"
+  - "GNU coreutils: Operating on sorted files | https://www.gnu.org/software/coreutils/manual/coreutils.html"
+  - "MITRE ATT&CK: Active Scanning, Wordlist Scanning | https://attack.mitre.org/techniques/T1595/003/"
+---
+
+<Moment>
+
+“The portal was slow for two minutes yesterday, a little after two,” says Farhan. “Here is the log.” It has 337 lines, which is a tiny one. You scroll, and after thirty seconds your eyes are swimming. Time to stop reading and start asking.
+
+</Moment>
+
+A SIEM is wonderful, when the log is in it. But very often you get a file, by email, late, and with the words “can you have a quick look?”. The people who built Unix, more than fifty years ago, left you the perfect toolbox for that.
+
+## Small tools, joined
+
+<Scene id="pipe-flow" />
+
+The sign `|` is called a <Term id="pipe">pipe</Term>. Whatever the command on the left prints goes into the command on the right instead of onto your screen. The original file is never changed, so you can experiment as much as you like.
+
+## First, look at one line
+
+```bash
+head -n 1 access.log
+```
+
+```text
+10.20.10.18 - - [21/Jan/2027:06:02:44 +0000] "GET /portal/orders HTTP/1.1" 200 12111 "-" "Mozilla/5.0"
+```
+
+Almost every web server writes this format. Counting the parts between spaces, `$1` is the address, `$7` is the page, `$9` is the status, and `$10` is the size. **Always look at a line before you count.** Half of all wrong answers come from the wrong column.
+
+## Your six tools
+
+**`grep` keeps lines.**
+
+```bash
+grep "/portal" access.log | head -n 3
+grep -c " 404 " access.log
+grep -v "Mozilla" access.log | head -n 3
+```
+
+`-c` counts, `-v` turns the search round, `-i` ignores capital letters, and `-n` shows line numbers. With `-A 3` you also see the three lines *after* each hit, which is handy for error messages.
+
+**`cut` and `awk` keep columns.** `cut` is simple and exact. `awk` is more forgiving, because it does not mind several spaces in a row, and it can test as well:
+
+```bash
+cut -d' ' -f1 access.log | head -n 3
+awk '{print $1, $9}' access.log | head -n 3
+awk '$9 == 403 {print $1, $7}' access.log
+```
+
+Read the last one as: *if part nine is 403, print the address and the page.*
+
+**`sort` puts lines in order. `uniq -c` merges equal neighbours and counts them.** They nearly always appear together.
+
+**`wc -l` counts lines.** It is a good last step when you only want a number.
+
+<Predict ask="What do you get if you leave out the first sort, and write only: awk … | uniq -c ?">
+
+A list in which the same address appears again and again, each time with a small number. `uniq` only sees *neighbours*. It is a classic mistake, and the result looks believable, which makes it dangerous.
+
+</Predict>
+
+## Build it like a tower
+
+Nobody writes a long pipe in one go. Add one step, look at the result, and add the next:
+
+```bash
+awk '{print $9}' access.log | head -n 3
+awk '{print $9}' access.log | sort | head -n 3
+awk '{print $9}' access.log | sort | uniq -c
+awk '{print $9}' access.log | sort | uniq -c | sort -rn
+```
+
+The last line says: 216 answers were fine (200), and more than a hundred were “not found” (404). For a portal that customers use every day, that is a lot. *Who* asks for so many pages that do not exist?
+
+If a pipe gives you nothing, go the other way. Take steps away from the end until something appears.
+
+## Patterns
+
+Sometimes you do not know the exact word, only its shape. A <Term id="regex">regular expression</Term> describes a shape. Module 5 has a whole lesson about them. For now, one is enough, and you will use it every week. It finds anything that looks like an IPv4 address:
+
+```bash
+grep -oE '[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+' access.log | sort | uniq -c | sort -rn | head -n 5
+```
+
+`-E` switches on the comfortable form of patterns, and `-o` prints only the part that matched. `[0-9]+` means *one or more digits*, and `\.` means a real dot. This works in any log, even if you do not know the columns.
+
+## One question at a time
+
+Now find out what happened a little after two. Let each answer lead to the next question: *who came most often? What did they want? Did they get it?*
+
+<Lab id="pipe-the-log" />
+
+<Callout kind="job" title="Found a file that should not be public?">
+
+Do three things, in this order. **Close it**, so nobody else gets it. **Find out who already has it**: you know how, it is one grep. **Treat everything inside as known to strangers**: passwords, keys, customer data. A backup often contains the settings file with the database password. Deleting the file does not bring the copy back.
+
+</Callout>
+
+<CheckTheAI
+  asked="Give me a command that shows the ten addresses with the most 404 errors."
+  claims={[
+    { text: '`awk \'$9 == 404 {print $1}\' access.log` keeps the address of every request that got a 404.', why: 'Right. Column nine is the status, and column one is the address.' },
+    { text: 'Add `| uniq -c | sort -rn | head -n 10` to count them.', wrong: true, why: 'The sort before uniq is missing. The numbers will be too small, and the same address will show up on several lines. The command runs without any error, so only somebody who knows how uniq works will notice.' },
+    { text: 'Many 404s from one address in a short time usually mean a scanner.', why: 'Yes. People hardly ever ask for dozens of missing pages.' },
+  ]}
+/>
+
+## What to remember
+
+- Look at one line first, and count the columns.
+- `sort | uniq -c | sort -rn` is worth learning by heart.
+- Build a pipe step by step. Take it apart in the same way.
+- After “who” and “how often”, always ask: *did they get anything?*

@@ -1,0 +1,56 @@
+questions:
+  - q: "What does this pipe show: `awk '{print $1}' access.log | sort | uniq -c | sort -rn | head -n 3`?"
+    right: "The three addresses with the most requests, and their numbers | Take the address, sort, count, biggest first, three lines."
+    wrong:
+      - "The first three lines of the log | head comes last, after everything has been counted."
+      - "Three random addresses | The result is sorted."
+  - q: "The prompt ends in `#` and not in `$`. What does it mean?"
+    right: "You are root. Every mistake counts | Go back to a normal user as soon as you can."
+    wrong:
+      - "The line is a comment | In a script # starts a comment. At the end of a prompt it means root."
+      - "The connection is encrypted | The sign says nothing about that."
+  - q: "`find / -type f -perm -4000 2>/dev/null` lists `/tmp/.x/bash`. Why is this serious?"
+    right: "A shell that always runs with the rights of its owner lies in a folder where anyone may write | If the owner is root, everyone who starts it becomes root."
+    wrong:
+      - "The file is 4000 bytes long | 4000 is the SUID permission here, not a size."
+      - "It is only a backup of Bash | Nobody keeps a backup in a hidden folder in /tmp, with this permission."
+  - q: "Which command takes the user `deploy` out of the administrators, without deleting the account?"
+    right: "`sudo gpasswd -d deploy sudo` | It removes one user from one group."
+    wrong:
+      - "`sudo userdel deploy` | That deletes the account."
+      - "`sudo usermod -aG sudo deploy` | That adds it."
+  - q: "You removed a bad service with `systemctl disable --now`. Five minutes later it runs again. Where do you look?"
+    right: "In the scheduled jobs, such as /etc/cron.d | Intruders often use two ways back."
+    wrong:
+      - "In the recycle bin | Linux servers have none."
+      - "In the browser history | There is no browser on this server."
+  - q: "What is the difference between `ss -tulpn` and `ss -tnp`?"
+    right: "The first shows open doors, the second shows conversations that are going on | Listening against established."
+    wrong:
+      - "The first is for IPv4, the second for IPv6 | Both show both."
+      - "There is none | The l for listening makes the difference."
+  - q: "A log has an entry from a job at 17 minutes past every hour. Between 02:17 and 05:17 there is nothing at all. What do you conclude?"
+    right: "Lines may have been deleted. Compare with the copy on the central log server | A gap where there should be something is a finding."
+    wrong:
+      - "It was a quiet night | The hourly job should have written its line anyway."
+      - "The clock was put back | Possible, but the other lines would show it."
+  - q: "A script says `if [ $count -ge 20 ]`, and prints an error when `count` is empty. What is the best repair?"
+    right: "Quote the variable, and handle the empty case, for example with \"${count:-0}\" | Quotes keep the test in one piece, and the default makes it a number."
+    wrong:
+      - "Hide the error with 2>/dev/null | The script would silently check nothing."
+      - "Run the script as root | The rights are not the problem."
+  - q: "Which line is the most alarming in the sign-in log of a server that normally sees only keys from the office?"
+    right: "`Accepted password for deploy from 198.51.100.77` | A password, from outside, and it worked."
+    wrong:
+      - "`Failed password for invalid user oracle from 192.0.2.91` | Background noise."
+      - "`Accepted publickey for t.zielinski from 10.20.10.12` | Exactly the normal pattern."
+  - q: "You want to know whether `/usr/sbin/nginx` is the original file from Ubuntu. What helps most?"
+    right: "Ask the package system which package it belongs to, and whether the file has changed | dpkg -S and debsums do that."
+    wrong:
+      - "Look at its name | A name can be chosen freely."
+      - "Look only at its date | Dates can be changed as well."
+  - q: "Why is `deploy ALL=(ALL) NOPASSWD: ALL` in /etc/sudoers.d a problem?"
+    right: "Whoever gets into deploy is an administrator at once, without another password | Give it only the one command it needs."
+    wrong:
+      - "deploy can no longer sign in | The line says nothing about signing in."
+      - "It switches off the passwords of all users | It only concerns deploy."

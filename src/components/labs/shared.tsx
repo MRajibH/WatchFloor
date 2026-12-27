@@ -51,6 +51,7 @@ export function AnswerBox({ label, accept, done, onRight }: { label: string; acc
 
 const rules = {
   python: /(#[^\n]*)|("""[\s\S]*?"""|f?"(?:[^"\\\n]|\\.)*"?|f?'(?:[^'\\\n]|\\.)*'?)|\b(and|as|break|continue|def|elif|else|except|False|finally|for|from|if|import|in|is|lambda|None|not|or|pass|raise|return|True|try|while|with)\b|\b(\d+)\b/g,
+  bash: /((?:^|(?<=\s))#[^\n]*)|("(?:[^"\\]|\\.)*"?|'[^']*'?)|\b(if|then|elif|else|fi|for|while|until|do|done|in|exit|return|read|echo|local|export|set)\b|(\$\{[^}]*\}|\$[A-Za-z_]\w*|\$[0-9#@?])/gm,
   kql: /(\/\/[^\n]*)|("(?:[^"\\\n]|\\.)*"?|'(?:[^'\\\n]|\\.)*'?)|\b(where|project|extend|summarize|by|sort|order|top|take|limit|distinct|count|and|or|in|has|contains|startswith|endswith|between|asc|desc)\b|\b(\d+[dhms]?)\b/g,
   sql: /(--[^\n]*)|('(?:[^']|'')*'?)|\b(SELECT|FROM|WHERE|AND|OR|UNION|LIMIT|ORDER|BY)\b|\b(\d+)\b/gi,
 };
@@ -79,10 +80,10 @@ export function Editor({ value, onChange, onRun, label, lang, rows = 10 }: { val
     const insert = (text: string) => { e.preventDefault(); box.setRangeText(text, a, b, 'end'); onChange(box.value); };
     if (e.key === 'Enter' && (e.ctrlKey || e.metaKey || e.shiftKey)) { e.preventDefault(); onRun(); }
     else if (e.key === 'Escape') leaving.current = true;
-    else if (e.key === 'Tab' && !leaving.current && !e.shiftKey) insert('    ');
-    else if (e.key === 'Enter' && lang === 'python') {
+    else if (e.key === 'Tab' && !leaving.current && !e.shiftKey) insert(lang === 'bash' ? '  ' : '    ');
+    else if (e.key === 'Enter' && (lang === 'python' || lang === 'bash')) {
       const line = value.slice(value.lastIndexOf('\n', a - 1) + 1, a);
-      insert(`\n${/^\s*/.exec(line)![0]}${/:\s*$/.test(line) ? '    ' : ''}`);
+      insert(`\n${/^\s*/.exec(line)![0]}${lang === 'python' ? (/:\s*$/.test(line) ? '    ' : '') : /\b(then|do|else|\{)\s*$/.test(line) ? '  ' : ''}`);
     } else if (e.key !== 'Tab') leaving.current = false;
   };
   const shape = 'm-0 w-full whitespace-pre overflow-auto p-3 font-mono text-[0.9rem] leading-[1.6] [tab-size:4]';

@@ -12,6 +12,7 @@ export function labWorld(extra: { home?: Record<string, FsNode>; root?: Record<s
       hostname: file('lf-lab-01\n'),
       'os-release': file('PRETTY_NAME="Ubuntu 24.04.3 LTS"\nNAME="Ubuntu"\nVERSION_ID="24.04"\nID=ubuntu\nID_LIKE=debian\n'),
       passwd: file('root:x:0:0:root:/root:/bin/bash\nwww-data:x:33:33:www-data:/var/www:/usr/sbin/nologin\ntrainee:x:1000:1000:Trainee:/home/trainee:/bin/bash\nd.reyes:x:1004:1004:Daniel Reyes:/home/d.reyes:/bin/bash\n'),
+      group: file('root:x:0:\nadm:x:4:trainee\nsudo:x:27:trainee\nwww-data:x:33:\nstaff:x:1000:\nd.reyes:x:1004:\n'),
       shadow: file('root:*:20467:0:99999:7:::\ntrainee:$y$j9T$notarealhash:20467:0:99999:7:::\n', { mode: 0o640, group: 'shadow' }),
       ...etc,
     }),

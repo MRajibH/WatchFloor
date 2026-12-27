@@ -89,6 +89,20 @@ export type PythonLab = Base & {
   solution: string;
 };
 
+export type ScriptLab = Base & {
+  engine: 'script';
+  intro: string;
+  /** The file the learner writes, such as check-logins.sh. It lies in the home folder. */
+  file: string;
+  world: () => import('../../src/lib/engines/shell/types.ts').World;
+  starter: string;
+  solution: string;
+  /** Things worth typing after the script name, offered as buttons. */
+  tries: string[];
+  /** Each check may run the script as often as it likes, also with other files in place. */
+  checks: Record<string, (run: (args?: string, files?: Record<string, string>) => { out: string; code: number }) => boolean>;
+};
+
 export type WebLab = Base & { engine: 'web'; scenario: 'sql-login' };
 
 export type SiemLab = Base & {
@@ -99,6 +113,6 @@ export type SiemLab = Base & {
 };
 
 export type Lab =
-  | SortLab | ChecklistLab | AlertLab | EncoderLab | SubnetLab | TerminalLab | PacketLab | PythonLab | WebLab | SiemLab;
+  | SortLab | ChecklistLab | AlertLab | EncoderLab | SubnetLab | TerminalLab | PacketLab | PythonLab | ScriptLab | WebLab | SiemLab;
 
 export type LabMeta = Pick<Base, 'id' | 'title' | 'minutes' | 'summary' | 'goals' | 'debrief'> & { engine: Lab['engine']; needsPledge: boolean };

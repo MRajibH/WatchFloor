@@ -21,6 +21,7 @@ const engines = {
   terminal: dynamic(() => import('./engines/terminal'), { loading: Opening }),
   packets: dynamic(() => import('./engines/packets'), { loading: Opening }),
   python: dynamic(() => import('./engines/python'), { loading: Opening }),
+  script: dynamic(() => import('./engines/script'), { loading: Opening }),
   web: dynamic(() => import('./engines/web'), { loading: Opening }),
   siem: dynamic(() => import('./engines/siem'), { loading: Opening }),
 } as unknown as Record<LabConfig['engine'], ComponentType<EngineProps<LabConfig>>>;

@@ -1,0 +1,197 @@
+---
+title: Harden a Linux server
+summary: Close the doors that were open that night. Measure before, fix one thing at a time, and prove that it worked. This is your portfolio piece.
+minutes: 145
+objectives:
+  - Turn an incident into a list of repairs
+  - Switch SSH from passwords to keys without locking yourself out
+  - Set up a firewall that allows only what is needed
+  - Show with an audit before and after that the server is safer
+scene: closing-doors
+lab: harden-the-server
+secplus: ["4.hardening", "4.vulnerability", "3.infrastructure", "4.incident"]
+quiz:
+  - q: "You change the SSH settings on a server at the other end of the world. What do you do before you close your session?"
+    right: "Test the settings, restart SSH, and sign in once more in a second window | If the new way does not work, the old session is your way back."
+    wrong:
+      - "Close it at once, because the change needs a new start | If there is a mistake, nobody can get in any more."
+      - "Restart the whole server | That makes a mistake worse."
+  - q: "In which order do you set up the firewall with ufw?"
+    right: "First allow what you need, SSH included, then enable | In the other order you may lock yourself out."
+    wrong:
+      - "Enable it, and then add the rules at leisure | Your own connection may already be blocked."
+      - "Forbid everything, for ever | Then the website is gone as well."
+  - q: "Which change would have stopped the attack of 22 January most reliably?"
+    right: "Allowing only SSH keys, and no passwords | There is nothing to guess any more."
+    wrong:
+      - "Moving SSH to another port | It lowers the noise, but a scanner finds the new port."
+      - "A longer welcome message | Attackers do not read it."
+  - q: "Why is removing software better than only stopping it?"
+    right: "What is not there needs no updates and cannot be started again by mistake | The smallest system is the easiest one to protect."
+    wrong:
+      - "It frees a lot of disk space | Usually very little."
+      - "Stopped software goes on running | It does not, but it can come back."
+  - q: "You have fixed eight points. How do you show that it was worth it?"
+    right: "With the same audit before and after, and a test of the website | Safer and still working: you need to show both."
+    wrong:
+      - "With a list of the commands you typed | It shows effort, not the result."
+      - "By waiting for the next attack | An expensive test."
+interview:
+  q: "You get a fresh Linux server that will be on the internet. What do you do first?"
+  a: "I install all updates and switch on automatic security updates. I create a personal account with sudo and an SSH key, then turn off root sign-in and passwords for SSH, and I test this in a second window before I close the first. I allow only the ports that are needed in the firewall, with SSH only from our own network or the VPN. I look at what is listening and remove what nobody needs. Then I make sure that the logs go to a central server and that there is a backup. I follow a public checklist, such as the CIS Benchmark, and I keep my steps in a script, so that the next server is the same."
+  points:
+    - "A sensible order, with the reason for each step"
+    - "You do not lock yourself out"
+    - "Logs, backups, and a script that can be repeated"
+cards:
+  - "Which two SSH settings close the door on password guessing? | PasswordAuthentication no, and PermitRootLogin no."
+  - "How do you test the SSH settings before you use them? | sudo sshd -t"
+  - "Which rule do you add before you enable ufw? | One that allows your own SSH connection."
+  - "What is a CIS Benchmark? | A free, agreed list of secure settings for one system."
+  - "What does hardening mean? | Making a system safer by closing doors, removing what nobody needs, and tightening settings."
+  - "What proves that hardening worked? | The same audit before and after, and a service that still works."
+checked: 2026-12-27
+sources:
+  - "CIS Benchmarks | https://www.cisecurity.org/cis-benchmarks"
+  - "Ubuntu Server: OpenSSH | https://documentation.ubuntu.com/server/how-to/security/openssh-server/"
+  - "Ubuntu Server: Firewall | https://documentation.ubuntu.com/server/how-to/security/firewalls/"
+  - "OpenSSH: sshd_config manual | https://man.openbsd.org/sshd_config"
+---
+
+<Moment>
+
+Monday morning. The servers have been cleaned, and the passwords have been changed. The operations director, Ingrid, comes in with only one question: “Could it happen again tonight?” Everyone looks at Priya. Priya looks at you.
+
+</Moment>
+
+An honest answer today would be: yes. The guest is gone, but the door is still the same. After every incident there is a short time in which everybody is willing to change things. Use it well.
+
+## From the cause to the repair
+
+Go back to your timeline, and ask at each step: *what would have stopped this?*
+
+| What happened | What would have stopped it |
+|---|---|
+| Strangers could reach port 22 | A firewall that lets only the office and the VPN in |
+| 212 passwords could be tried | SSH that accepts only keys |
+| `deploy` had administrator rights | <Term id="least-privilege">Least privilege</Term> |
+| Nobody noticed for hours | Your script from the last lesson, and a central log |
+| A new service called out to the internet | A firewall that also looks at outgoing traffic |
+
+No line on the right needs an expensive product. This is how it usually is, and the word for this work is <Term id="hardening">hardening</Term>.
+
+## One door at a time
+
+<Scene id="closing-doors" />
+
+## Keys instead of passwords
+
+An <Term id="ssh-key">SSH key</Term> is a pair of files. The private one stays on your computer, protected by a passphrase. The public one goes onto the server, into the file `~/.ssh/authorized_keys`. At sign-in, your computer proves that it has the private part without ever sending it. **There is nothing a stranger could guess.** Module 7 explains why this works.
+
+On your own computer, it takes two commands:
+
+```text
+ssh-keygen -t ed25519
+ssh-copy-id trainee@lf-web-01
+```
+
+Then sign in with the key, *and only if that works*, switch the passwords off on the server:
+
+```bash
+sudo cp /etc/ssh/sshd_config /etc/ssh/sshd_config.bak
+sudo sed -i 's/^PermitRootLogin .*/PermitRootLogin no/' /etc/ssh/sshd_config
+sudo sed -i 's/^PasswordAuthentication .*/PasswordAuthentication no/' /etc/ssh/sshd_config
+sudo sshd -t && sudo systemctl restart ssh
+```
+
+Read the last line aloud: *test the settings, and only if the test succeeds, restart.* That is what `&&` does.
+
+<Callout kind="careful" title="How not to lock yourself out">
+
+Keep your first session open. Open a **second** window and sign in there. If it works, close the first one. If it does not, you still have a way in to repair it. Every administrator has skipped this step once in their life. Once.
+
+Also look into the folder `/etc/ssh/sshd_config.d`. On newer systems, a small file in there can win over the main file. `sudo sshd -T | grep -i password` shows what really applies.
+
+</Callout>
+
+## A firewall in four lines
+
+On Ubuntu, the simple tool for this is called `ufw`. Everything is closed for visitors by default, and you open what you need:
+
+```bash
+sudo ufw allow 80/tcp
+sudo ufw allow 443/tcp
+sudo ufw allow from 10.20.0.0/16 to any port 22 proto tcp
+sudo ufw enable
+sudo ufw status
+```
+
+You know every part of this: ports from module 2, and the network `10.20.0.0/16` with its 65,534 possible devices. **Allow first, enable last.**
+
+<Predict ask="Would it be enough to move SSH from port 22 to port 2222?">
+
+No. It makes the log quieter, because the simple programs only try port 22. That can even be pleasant. But anyone who scans your server finds the new port in seconds. It hides the door, and does not lock it. Use it as an extra, if you like, and never as the protection itself.
+
+</Predict>
+
+## Update, and remove
+
+```bash
+sudo apt update
+apt list --upgradable
+sudo apt upgrade -y
+```
+
+To make this happen every night, Ubuntu has a package called `unattended-upgrades`. Check that it is active. For a server that nobody visits for weeks, it is worth more than most security products.
+
+Then look at what runs, and ask of every line: *who needs this?* What nobody needs should go, and not only be stopped:
+
+```text
+sudo apt remove telnetd
+```
+
+## Do not invent your own list
+
+There are good public lists, and it is no weakness to use them. The best known are the **CIS Benchmarks**: free documents for each common system, with hundreds of settings, the reason for each, and a way to check it. Two pieces of advice about them:
+
+- **Do not switch on everything at once.** Some settings break some applications. Change a few, test, and go on.
+- **Write down what you leave out, and why.** “Not needed” is not a reason. “The label printer still needs this until March, approved by Tomasz” is one.
+
+## Before and after
+
+Lanternfish has a small script of its own, `lf-audit`, with eight checks. It is written in Bash, and by now you can read every line of it. Run it before you change anything, because without a *before*, your *after* means nothing.
+
+<Lab id="harden-the-server" />
+
+<CheckTheAI
+  asked="Give me the steps to secure SSH on a new Ubuntu server."
+  claims={[
+    { text: 'Set PermitRootLogin no and PasswordAuthentication no in the SSH settings.', why: 'Both are right.' },
+    { text: 'Then run sudo ufw enable, and afterwards sudo ufw allow 22 for SSH.', wrong: true, why: 'The order is wrong. Between the two commands the firewall is on and SSH is not allowed, so your own connection can be cut before you have typed the second one. Allow first, enable last. All the commands are correct, and it is the order that locks you out.' },
+    { text: 'Test the settings with sudo sshd -t before you restart the service.', why: 'Yes. A typing mistake would otherwise stop SSH from starting.' },
+    { text: 'Keep a second session open until you have signed in with the new settings.', why: 'The best advice of all.' },
+  ]}
+/>
+
+## Your portfolio piece
+
+Write it in the [portfolio page](/toolkit/portfolio/). Two pages are enough:
+
+1. **Why:** three sentences about the night of 22 January.
+2. **Before:** the result of the audit.
+3. **What you changed:** each step, with the reason and the command.
+4. **After:** the result again, and a proof that the website still works.
+5. **What is still open:** what you would do with one more day.
+
+Add your script from lesson 8. If you have a virtual machine from module 1, do it all again there, on a system of your own. That is what makes it yours.
+
+And Ingrid's question? You can answer it now. *“Not in this way. Strangers cannot reach the door any more, there is no password left to guess, and if somebody tries, we will know within ten minutes.”* That is a sentence that a director understands.
+
+## You finished module 3
+
+You arrived with ten commands and leave with an investigation, a script, and a hardened server. Next comes the other half of the company: Windows, where most of your colleagues work, and where most attackers begin.
+
+- Every incident ends with a list of repairs.
+- Allow first, enable last. Test before you restart. Keep a second window open.
+- Measure before and after.
+- Remove what nobody needs.

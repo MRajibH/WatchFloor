@@ -62,11 +62,13 @@ function awkValue(raw: string, f: string[], n: number): string {
   if (t === 'NR') return String(n);
   if (t === 'NF') return String(f.length - 1);
   if (t === '$NF') return f.at(-1)!;
+  const back = /^\$\(NF\s*-\s*(\d+)\)$/.exec(t);
+  if (back) return f[f.length - 1 - Number(back[1])] ?? '';
   if (/^\$\d+$/.test(t)) return f[Number(t.slice(1))] ?? '';
   if (/^-?\d+(\.\d+)?$/.test(t)) return t;
   throw new Error(`awk: this practice shell cannot read ${t}. It knows $1, $NF, NR, and text in quotes.`);
 }
-const pieces = (text: string) => text.match(/"(?:[^"\\]|\\.)*"|\$?\w+(?:\.\d+)?|,/g) ?? [];
+const pieces = (text: string) => text.match(/"(?:[^"\\]|\\.)*"|\$\(NF\s*-\s*\d+\)|\$?\w+(?:\.\d+)?|,/g) ?? [];
 
 function runAwk(program: string, text: string, sep: string): string[] {
   const m = /^\s*([^{]*?)\s*(?:\{\s*(.*?)\s*\})?\s*$/s.exec(program);

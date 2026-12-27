@@ -1,0 +1,182 @@
+---
+title: Files and finding things
+summary: Learn where Linux keeps its things, and let the computer search a whole server for you, by name, age, size, or danger.
+minutes: 90
+objectives:
+  - Say what belongs in /etc, /var/log, /home, and /tmp
+  - Use absolute and relative paths with confidence
+  - Find files by name, owner, age, size, and permission
+  - Search for files that an attacker may have left or could misuse
+scene: linux-tree
+lab: find-the-files
+secplus: ["4.hardening", "4.investigation"]
+quiz:
+  - q: "Where do you look first for the settings of a service such as SSH?"
+    right: "In /etc | Almost all settings on a Linux system are text files there."
+    wrong:
+      - "In /tmp | That is for short-lived files, and anyone may write there."
+      - "In /home | That holds the personal folders of the users."
+  - q: "You are in `/var`. Which path leads to `/var/log/auth.log`?"
+    right: "`log/auth.log` | Without a slash at the start, the path begins where you are."
+    wrong:
+      - "`/log/auth.log` | The slash at the start means the top of the tree."
+      - "`../log/auth.log` | Two dots go up first, so this would be /log/auth.log."
+  - q: "What does `find /etc -type f -mtime -1` show?"
+    right: "Files in /etc that changed within the last day | -mtime counts days since the last change, and -1 means less than one."
+    wrong:
+      - "Files that are one byte long | That would be -size 1c."
+      - "The oldest file in /etc | find does not sort by age."
+  - q: "Why do you put the pattern in quotes in `find / -name \"*.log\"`?"
+    right: "So that find gets the star, and the shell does not replace it first | Without quotes, the shell puts in the names from the folder you happen to be in."
+    wrong:
+      - "Because file names always need quotes | Only when they contain special characters."
+      - "To search for the word in the content of the files | For that you need grep -r."
+  - q: "Can you trust the time stamp of a file completely?"
+    right: "No. It can be changed, so look for a second source as well | Attackers know that defenders sort by date."
+    wrong:
+      - "Yes, Linux protects it | The owner can set it with one command."
+      - "Only for files in /etc | The folder makes no difference."
+interview:
+  q: "You suspect that a Linux server was broken into last night. Which files would you look for?"
+  a: "I start with what changed in that time: find with -newermt or -mtime on /etc, on the website folder, and on the places where scheduled jobs and services are defined. Then I look at the folders where anyone may write, such as /tmp and /dev/shm, including hidden names. I search for programs with the SUID bit, and for new keys in authorized_keys files. I write down the times before I open anything, and I know that times can be faked, so I compare them with the logs."
+  points:
+    - "You search by time, and you name good places"
+    - "You think of persistence: jobs, services, and keys"
+    - "You know that time stamps can be faked"
+cards:
+  - "What is in /etc? | The settings of the system, as text files."
+  - "Where are the logs on Linux? | In /var/log."
+  - "Which folder may every user write to? | /tmp. Look there for things that do not belong."
+  - "What do . and .. mean in a path? | This folder, and the folder above it."
+  - "How do you find all .log files on a system? | find / -name \"*.log\" 2>/dev/null"
+  - "What does 2>/dev/null do? | It throws away error messages, such as Permission denied."
+  - "How do you find files that anyone may change? | find / -type f -perm -002"
+checked: 2026-12-27
+sources:
+  - "Linux manual: find | https://man7.org/linux/man-pages/man1/find.1.html"
+  - "Filesystem Hierarchy Standard | https://refspecs.linuxfoundation.org/FHS_3.0/fhs/index.html"
+  - "MITRE ATT&CK: Indicator Removal, Timestomp | https://attack.mitre.org/techniques/T1070/006/"
+---
+
+<Moment>
+
+Five messages arrive within ten minutes. Lucas needs a list from January. Tomasz says that the disk is filling up. Priya asks whether “anyone could change something they should not”. You smile a little. It is all the same command.
+
+</Moment>
+
+On Windows you know `C:\` and perhaps `D:\`. Linux works differently, and when you have seen the idea once, it feels tidier: there is **one tree**, and everything hangs on it.
+
+## The one tree
+
+<Scene id="linux-tree" />
+
+You do not have to know every folder. These are the ones that matter for security:
+
+| Folder | What it holds | Why you will go there |
+|---|---|---|
+| `/etc` | Settings, users, scheduled jobs | To see how a system is set up, and what was changed |
+| `/var/log` | Logs | To find out what happened |
+| `/var/www` | Often the website | To look for files that do not belong |
+| `/home` | One folder for each user | Personal files, SSH keys, command history |
+| `/root` | The home of the administrator | The same, with higher stakes |
+| `/tmp`, `/dev/shm` | Short-lived files, open to all | Intruders like to drop things here |
+| `/usr/bin`, `/usr/local/bin` | Programs | To check what a command really is |
+| `/opt` | Extra software | Often forgotten, and seldom checked |
+
+A name that begins with a dot is **hidden**. `ls` leaves it out, and `ls -a` shows it. That was meant to keep things tidy, and it is not a protection. Whoever wants to hide something from a hurried administrator uses exactly this.
+
+## Two ways to say where
+
+An **absolute** path starts with `/` and works from anywhere. A **relative** path starts where you are:
+
+```bash
+cd /var
+ls log
+cd log/nginx
+pwd
+cd ../..
+pwd
+```
+
+`..` means *one up*, `.` means *here*, and `~` is your home folder. In notes and reports, always write absolute paths. “The file is in `log`” helps nobody tomorrow.
+
+## Let the computer search
+
+`find` takes a starting point and one or more tests:
+
+```bash
+find /etc -name "*.conf" 2>/dev/null
+```
+
+*Start in `/etc`, and show me everything whose name ends in `.conf`.* The part `2>/dev/null` throws the error messages away. Without it, you see “Permission denied” for each folder that you may not enter.
+
+| Test | Finds |
+|---|---|
+| `-name "*.csv"` | By name. Use `-iname` to ignore capital letters |
+| `-type f`, `-type d` | Only files, or only folders |
+| `-user f.karim` | By owner |
+| `-size +100M` | Larger than 100 megabytes |
+| `-mtime -1` | Changed less than one day ago |
+| `-newermt "2027-01-21 09:00"` | Changed after this moment |
+| `-perm -002` | Anyone may write |
+
+You can combine them. All of them have to be true:
+
+```bash
+find /home /srv -type f -user f.karim -name "*.csv" 2>/dev/null
+```
+
+<Predict ask="What is the difference between find and grep?">
+
+`find` looks at files *from the outside*: name, age, size, owner. `grep` looks at what is *inside*. To search the content of all files in a folder, use `grep -r "text" folder`. You will need both in the next lessons.
+
+</Predict>
+
+## Searching like an investigator
+
+The same command answers four questions that come up in almost every case:
+
+**What changed that night?**
+
+```bash
+find /etc -type f -newermt "2027-01-20 22:00" 2>/dev/null
+```
+
+**What could anyone misuse?** Files that everybody may change, outside of `/tmp`:
+
+```bash
+find / -type f -perm -002 2>/dev/null
+```
+
+**Which programs run with borrowed power?** Some files carry the SUID bit. They always run with the rights of their *owner*, no matter who starts them. A few system tools need this. An unknown one in `/tmp` is an emergency:
+
+```bash
+find / -type f -perm -4000 2>/dev/null
+```
+
+`mount`, `passwd`, `su`, and `sudo` belong there. Learn what this list looks like on a healthy server, and you will see at once when it grows.
+
+**Is something hiding?** Look for hidden names in places where none belong:
+
+```bash
+find /tmp /opt -name ".*" 2>/dev/null
+```
+
+An empty answer is good news here. But remember what you learned about searches: *nothing found* is a statement about your search. Did you have the rights to look everywhere? With `sudo`, `find` can enter every folder. You will learn to use it in lesson 4.
+
+<Callout kind="careful" title="Time stamps can lie">
+
+A file remembers when it was last changed, but whoever owns it can set that date to anything, with the command `touch`. Attackers do this so that their file looks as old as its neighbours. So treat a time stamp as a hint, and look for a second source, such as a log on *another* machine.
+
+</Callout>
+
+## Five requests
+
+<Lab id="find-the-files" />
+
+## What to remember
+
+- One tree, starting at `/`. Settings in `/etc`, logs in `/var/log`.
+- `find` where, which test, and what to do about errors.
+- Put patterns in quotes.
+- Search for what is new, what is too open, and what is hidden.

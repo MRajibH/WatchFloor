@@ -35,8 +35,16 @@ for (const lesson of lessons) {
     // Samples build on each other, as they do for a reader. Fragments that need a web form get one.
     expect(() => python(files, `username = "x"\n${of('python').join('\n')}`)).not.toThrow();
   });
-  const shell = of('bash').flatMap((c) => c.trim().split('\n')).map((l) => l.replace(/\s+#.*$/, '')).filter((l) => l.split(' ')[0]! in commands && !/^sudo apt/.test(l));
-  if (shell.length) it(`commands in ${lesson.name}`, () => { for (const line of shell) expect(runLine(line, labWorld()).code, line).toBe(0); });
+  // Shell samples run on the computer the lesson is about, one after another, as a reader would type them.
+  const shell = of('bash').filter((c) => c.trim().split('\n').every((l) => !/^[a-z]/.test(l) || l.split(/[ ;=]/)[0]! in commands || /^(?:(?:if|then|else|fi|for|while|do|done|echo)\b|\w+=)/.test(l)));
+  if (shell.length) it(`commands in ${lesson.name}`, async () => {
+    const lab = await labOf(lesson.lab);
+    const world = lab.engine === 'terminal' || lab.engine === 'script' ? lab.world() : labWorld();
+    for (const code of shell) {
+      const { out } = runLine(code, world);
+      expect(out, code).not.toMatch(/command not found|syntax error|No such file|invalid option|cannot read|not known|Permission denied|usage:/i);
+    }
+  });
 }
 
 describe('Python labs', async () => {

@@ -83,3 +83,7 @@ msg="a|b;c&d"; echo $msg; echo "${msg}"; eval_none="x"; echo ${eval_none}y
 if [ $# -eq 0 ]; then echo "usage: check FILE"; exit 2; fi; echo never
 trap 'echo bye' EXIT 2>/dev/null; trap - EXIT; echo after
 sed -n '/^#/!p' conf; sed '2,3d; s/o/0/' b.log; sed -n '$p' b.log; sed '/two/,$d' b.log
+awk '/Failed/ {print $(NF-3)}' a.log; awk '{print $1 "-" $(NF-1)}' a.log
+cut -c1-6 a.log | head -1; cut -c-3 b.log; cut -c2- b.log; cut -d' ' -f5- a.log | head -1
+find . sub -name "*.log" -type f | sort; find sub; find sub -maxdepth 0; find . -name "nope"; echo $?
+find . -name "*.txt" -size +0c | sort; find sub -type d; find missing 2>/dev/null; echo $?
