@@ -1,10 +1,19 @@
 import type { Page } from '@playwright/test';
+import apiLab from '../../content/labs/ask-the-service.ts';
+import functionsLab from '../../content/labs/careful-functions.ts';
 import pythonLab from '../../content/labs/failed-logins.ts';
 import scriptLab from '../../content/labs/check-logins.ts';
 import hardenLab from '../../content/labs/harden-the-server.ts';
 import huntLab from '../../content/labs/first-hunt.ts';
 import laptopLab from '../../content/labs/harden-the-laptop.ts';
+import gitLab from '../../content/labs/no-secrets-on-github.ts';
+import peopleLab from '../../content/labs/people-and-accounts.ts';
+import regexLab from '../../content/labs/pull-out-the-indicators.ts';
+import reviewLab from '../../content/labs/review-the-code.ts';
+import projectLab from '../../content/labs/signin-report.ts';
+import statusLab from '../../content/labs/status-line.ts';
 import eventLab from '../../content/labs/tuesday-on-the-laptop.ts';
+import alarmLab from '../../content/labs/which-alarm.ts';
 import { expect, finished, seed, test } from './helpers.ts';
 
 const open = async (page: Page, id: string, data = {}) => {
@@ -202,5 +211,33 @@ test('event viewer: filter, open, and answer, with the mouse and the keyboard', 
     if (t.kind === 'answer') { const box = page.getByLabel(t.prompt); await box.fill(quoted.find((q) => t.accept.test(q))!); await box.press('Enter'); }
     if (t.kind === 'select') { await page.getByRole('button', { name: new RegExp(`^Open event ${t.accept[0]},`) }).press('Enter'); await page.getByRole('button', { name: `Use event ${t.accept[0]}` }).first().click(); }
   }
+  await done(page);
+});
+
+// Every Python lab is finished once in a real browser, with the Python that learners get.
+for (const lab of [statusLab, alarmLab, peopleLab, functionsLab, regexLab, apiLab, projectLab, reviewLab]) {
+  test(`Python lab: ${lab.id} starts open and can be finished`, async ({ page }) => {
+    test.setTimeout(45_000);
+    await open(page, lab.id);
+    const run = page.getByRole('button', { name: 'Run', exact: true });
+    await expect(run).toBeEnabled({ timeout: 30_000 });
+    await run.click();
+    await expect(page.getByText('Press Run to see what your program prints.')).toHaveCount(0);
+    await expect(page.getByText('Done: ')).toHaveCount(0);
+    // The second run must not remember anything of the first.
+    for (let i = 0; i < 2; i++) { await page.getByLabel('Python code').fill(lab.engine === 'python' ? lab.solution : ''); await expect(run).toBeEnabled(); await run.click(); }
+    await done(page);
+  });
+}
+
+test('Git: publish the tool, and get past push protection after a mistake', async ({ page }) => {
+  await open(page, 'no-secrets-on-github');
+  const line = page.getByLabel(/Command line/);
+  const type = async (c: string) => { await line.fill(c); await line.press('Enter'); };
+  for (const goal of gitLab.goals.slice(0, 5)) for (const [, c] of goal.hints[2].matchAll(/`([^`]+)`/g)) await type(c!);
+  for (const c of ['git switch -c intel-lookup', 'cp ~/drafts/lookup.py .', 'git add lookup.py', 'git commit -m "Look up addresses"', 'git remote add origin https://github.com/trainee/signin-report.git', 'git push -u origin intel-lookup']) await type(c);
+  await expect(page.getByText(/Push cannot contain secrets[\s\S]*lookup\.py:4/)).toBeVisible();
+  for (const c of [`sed -i 's/^KEY = .*/KEY = os.environ["INTEL_KEY"]/' lookup.py`, 'git add lookup.py', 'git commit --amend --no-edit', 'git switch main', 'git merge intel-lookup', 'git push -u origin main']) await type(c);
+  await expect(page.getByText(/\[new branch\] {6}main -> main/)).toBeVisible();
   await done(page);
 });

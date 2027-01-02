@@ -1,0 +1,180 @@
+---
+title: Finding patterns with regex
+summary: Say what an address looks like, and let the program find every one of them in a page of notes. Just as important is what your pattern refuses.
+minutes: 120
+objectives:
+  - Read and build a regular expression piece by piece
+  - Find addresses, fingerprints, and links in free text
+  - Take parts out of a line with groups
+  - Test a pattern with things it must not find
+  - Make indicators safe to share
+scene: regex-match
+lab: pull-out-the-indicators
+secplus: ["4.automation", "4.investigation", "2.indicators"]
+quiz:
+  - q: "What does the pattern `\\d{1,3}` find?"
+    right: "One to three digits in a row | \\d is a digit, and the curly brackets say how often."
+    wrong:
+      - "The numbers 1 and 3 | It means how many digits, and not which."
+      - "Exactly 13 digits | That would be \\d{13}."
+  - q: "Why do you write `\\.` and not `.` in the pattern for an address?"
+    right: "A dot alone stands for any sign | 10a20b30c40 would fit as well."
+    wrong:
+      - "It looks nicer | It changes the meaning."
+      - "Python forbids a dot in patterns | It allows it, and that is the trap."
+  - q: "`re.findall(r\"user=(\\w+)\", line)` gives `[\"amara\"]` and not `[\"user=amara\"]`. Why?"
+    right: "Round brackets make a group, and findall gives back only the group | This is how you take a part out."
+    wrong:
+      - "It is an error | It is the normal behaviour, and very useful."
+      - "user= is not in the line | It is, otherwise there would be no hit."
+  - q: "Your pattern finds all 50 addresses in a test file. Is it good?"
+    right: "Not proven yet. Test also what it must not find | Version numbers, phone numbers, and 999.1.1.1 look similar."
+    wrong:
+      - "Yes, 50 of 50 is perfect | It may find 30 wrong ones in the next file."
+      - "No, patterns are never good | They are very good, if you test both sides."
+  - q: "Why does one write `hxxps://talent-portfolio[.]example` in a report?"
+    right: "So that nobody can click on it by accident, and no mail filter stops the report | It is called defanging."
+    wrong:
+      - "It is a mistake in the log | It is done on purpose."
+      - "To hide the address from the reader | Everybody can still read it."
+interview:
+  q: "How do you extract indicators from an unstructured report, and what can go wrong?"
+  a: "I use regular expressions for the things with a clear shape: IP addresses, hashes, and URLs. I build each pattern in small steps and test it with lines that it must find, and with lines that it must not find, such as version numbers. Then I check the meaning in normal code, for example that no part of an address is above 255, and I remove our own addresses and well-known good ones, because otherwise we block ourselves. I remove doubles, keep the source of each indicator, and defang everything before I send it. What can go wrong is trusting the list without looking at it. So I read it once before anything is blocked automatically."
+  points:
+    - "Patterns for the shape, code for the meaning"
+    - "You test what must not be found"
+    - "You remove your own addresses before blocking"
+cards:
+  - "What do \\d, \\w, and \\s mean? | A digit, a letter or digit or underscore, and a blank."
+  - "What do +, *, and ? mean? | Once or more, any number of times, and once or not at all."
+  - "What does [0-9a-f]{64} find? | Exactly 64 signs from 0 to 9 and a to f, such as a SHA-256 fingerprint."
+  - "What does r in front of a pattern do? | It leaves backslashes alone: r\"\\d+\""
+  - "What is the difference between re.search and re.findall? | search gives the first hit, findall gives all of them."
+  - "What is \\b? | A word border. It keeps you from finding a piece in the middle of a longer word."
+  - "What does defang mean? | To make a link unclickable, for example hxxps and [.]"
+checked: 2027-01-02
+sources:
+  - "Python documentation: Regular expression HOWTO | https://docs.python.org/3/howto/regex.html"
+  - "Python documentation: re | https://docs.python.org/3/library/re.html"
+  - "NIST SP 800-150: Guide to cyber threat information sharing | https://csrc.nist.gov/pubs/sp/800/150/final"
+  - "OWASP: Regular expression denial of service | https://owasp.org/www-community/attacks/Regular_expression_Denial_of_Service_-_ReDoS"
+---
+
+<Moment>
+
+Friday afternoon. Another shipping company has had a visitor too, perhaps the same one. They ask Priya for a list: addresses, files, websites. She opens her notes of the last two weeks, and sighs. “Everything is in there. Between phone numbers and coffee stains.” She pushes the page over to you. “They need it in an hour. And please, no typing mistakes this time.”
+
+</Moment>
+
+Until now, your lines had a fixed form, and `split()` was enough. Notes, mails, and reports have no form. But the things you are looking for have a *shape*. A <Term id="regex">regular expression</Term> describes a shape. You have used one with `grep`. Now you learn to build them.
+
+## Piece by piece
+
+<Scene id="regex-match" />
+
+```python
+import re
+
+note = "The program talks to 192.0.2.91 every 15 min, then to 198.51.100.66."
+print(re.findall(r"\d+", note))
+print(re.findall(r"\d{1,3}(?:\.\d{1,3}){3}", note))
+```
+
+`re.findall` gives you a list of all hits. The `r` in front of the quotation mark tells Python to leave the backslashes alone. Make it a habit.
+
+These are the pieces. You do not have to learn them in one evening. Everybody looks them up, for ever:
+
+| Sign | Means |
+|---|---|
+| `\d` `\w` `\s` | a digit, a letter or digit, a blank |
+| `.` | any sign at all |
+| `\.` | a real dot |
+| `[a-f0-9]` | one sign out of this selection |
+| `[^/\s]` | one sign that is *not* in this selection |
+| `+` `*` `?` | once or more, any number of times, once or not |
+| `{3}` `{1,3}` | exactly three times, one to three times |
+| `\b` | a word border |
+| `^` `$` | beginning and end |
+| `( )` | a group: I want this part |
+| `(?: )` | brackets only for holding together |
+
+## Take a part out
+
+Round brackets are your tweezers. They say: *the whole thing must fit, and I want only this.*
+
+```python
+line = "Jan 22 02:38:10 lf-web-01 sshd[2204]: Accepted password for deploy from 198.51.100.77 port 50112 ssh2"
+
+hit = re.search(r"Accepted (\w+) for (\S+) from (\S+)", line)
+if hit:
+    method, user, address = hit.groups()
+    print(user, "signed in with a", method, "from", address)
+```
+
+`re.search` gives the first hit, or `None` if there is none. So always ask `if hit:` first. Otherwise, your program stops at the first line that does not fit.
+
+If you have several groups, give them names. Then you can still read it next month:
+
+```python
+pattern = re.compile(r"Accepted (?P<method>\w+) for (?P<user>\S+) from (?P<address>\S+)")
+print(pattern.search(line).groupdict())
+```
+
+## What must it refuse?
+
+A pattern that finds everything you want is half of the work. The other half is what it must *not* find:
+
+```python
+text = "192.0.2.91 and 999.1.1.1 and version 4.18.300.1"
+hits = re.findall(r"\b\d{1,3}(?:\.\d{1,3}){3}\b", text)
+real = [hit for hit in hits if all(int(part) <= 255 for part in hit.split("."))]
+print(hits)
+print(real)
+```
+
+The pattern knows the *shape*. That 999 is too big for an address is *meaning*, and this is checked in normal code, in a line that you can read aloud. There are patterns that can do both. They are 150 signs long, and nobody dares to touch them.
+
+<Predict ask="What does the pattern &lt;.+&gt; find in the text: &lt;b&gt;bold&lt;/b&gt; ?">
+
+The whole text, and not only the first tag. `+` is greedy. It takes as much as it can, up to the *last* closing sign. Write `<.+?>`, with a question mark, and it takes as little as possible. Or better, `<[^>]+>`, which says what you really mean: *signs that are not a closing bracket.*
+
+</Predict>
+
+## Safe to share
+
+The list will travel by mail. A dangerous link that can be clicked is a bad gift. So people write it in a way that everybody can read and no program understands. This is called <Term id="defang">defanging</Term>:
+
+```python
+def defang(text):
+    return text.replace("http", "hxxp").replace(".", "[.]")
+
+print(defang("https://talent-portfolio.example/v"))
+```
+
+Such traces, addresses, fingerprints, and names, are called <Term id="indicator">indicators of compromise</Term>, or IOCs. They have a short life. An address is changed in a minute, a fingerprint with one different letter in the file. So write a date next to each one, and say where you saw it.
+
+<Lab id="pull-out-the-indicators" />
+
+<Callout kind="careful" title="Never block a list without reading it">
+
+Before anything from such a list goes into a firewall, remove your own addresses, those of your partners, and big services that everybody uses. Every year, companies switch off their own mail, because an automatic list contained the address of their mail provider. A person who reads the list for two minutes prevents it.
+
+</Callout>
+
+<CheckTheAI
+  asked="Give me a regular expression that finds IPv4 addresses in a log."
+  claims={[
+    { text: 'An address is four numbers of one to three digits, with dots between them.', why: 'Right, as a description of the shape.' },
+    { text: 'Use r"\\d{1,3}.\\d{1,3}.\\d{1,3}.\\d{1,3}".', wrong: true, why: 'The dots have no backslash, so each of them fits any sign. In a log with long numbers, 2027012610 becomes an “address”. The pattern finds all real addresses, so it looks perfect in a quick test. Only a line that should NOT be found reveals it.' },
+    { text: 'Put \\b at both ends, so that you do not cut a piece out of a longer number.', why: 'Good.' },
+    { text: 'Check afterwards that no part is above 255.', why: 'Right, and in normal code.' },
+  ]}
+/>
+
+## What to remember
+
+- Build a pattern in small steps, and look after each step.
+- A dot needs a backslash, if you mean a dot.
+- The pattern knows the shape. Your code knows the meaning.
+- Test with things that must not be found.
+- Defang before you send. Read before you block.

@@ -20,10 +20,11 @@ const lessons = readdirSync(content).filter((d) => /^(m|t)\d\d-/.test(d)).flatMa
 }));
 const labOf = async (id: string) => ((await import(join(content, 'labs', `${id}.ts`))) as { default: Lab }).default;
 
-function python(files: Record<string, string>, code: string): string {
+function python(files: Record<string, string>, code: string, env: Record<string, string> = {}): string {
   const dir = mkdtempSync(join(tmpdir(), 'wf-'));
   for (const [name, text] of Object.entries(files)) writeFileSync(join(dir, name), text);
-  return execFileSync('python3', ['-I', '-c', code], { cwd: dir, encoding: 'utf8', timeout: 20_000 });
+  // -I keeps the learner's folder out of the way of Python itself, so the lab's own modules are added by hand.
+  return execFileSync('python3', ['-I', '-c', `import sys; sys.path.insert(0, "")\n${code}`], { cwd: dir, encoding: 'utf8', timeout: 20_000, env: { NODE_ENV: 'test', PATH: process.env.PATH!, ...env } });
 }
 
 for (const lesson of lessons) {
@@ -35,8 +36,9 @@ for (const lesson of lessons) {
   if (of('python').length) it(`Python in ${lesson.name}`, async () => {
     const lab = await labOf(lesson.lab);
     const files = lab.engine === 'python' ? lab.files() : {};
+    const env = lab.engine === 'python' ? lab.env : {};
     // Samples build on each other, as they do for a reader. Fragments that need a web form get one.
-    expect(() => python(files, `username = "x"\n${of('python').join('\n')}`)).not.toThrow();
+    expect(() => python(files, `username = "x"\n${of('python').join('\n')}`, env)).not.toThrow();
   });
   // Shell samples run on the computer the lesson is about, one after another, as a reader would type them.
   const shell = of('bash').filter((c) => c.trim().split('\n').every((l) => !/^[a-z]/.test(l) || l.split(/[ ;=]/)[0]! in commands || /^(?:(?:if|then|else|fi|for|while|do|done|echo)\b|\w+=)/.test(l)));
@@ -72,10 +74,11 @@ out = io.StringIO()
 with contextlib.redirect_stdout(out):
     exec(compile(open("main.py").read(), "main.py", "exec"), scope)
 scope["_output"] = out.getvalue()
+scope["_code"] = open("main.py").read()
 tree = ast.parse(open("check.py").read())
 last = ast.Expression(tree.body.pop().value)
 exec(compile(tree, "check.py", "exec"), scope)
-print(json.dumps(eval(compile(last, "check.py", "eval"), scope)))`)) as Record<string, boolean>;
+print(json.dumps(eval(compile(last, "check.py", "eval"), scope)))`, lab.env)) as Record<string, boolean>;
     const goals = lab.goals.map((g) => g.id).sort();
     const solved = judge(lab.solution);
     expect(Object.keys(solved).sort()).toEqual(goals);

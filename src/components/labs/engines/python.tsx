@@ -28,7 +28,7 @@ export default function PythonEngine({ lab, meet }: EngineProps<PythonLab>) {
     if (state === 'running' || state === 'loading') return;
     setState('running');
     try {
-      const r = await job.ask({ code, check: lab.check, files }, 12_000);
+      const r = await job.ask({ code, check: lab.check, files, env: lab.env }, 12_000);
       setResult({ output: r.output, error: r.error });
       if (!r.error) for (const [goal, ok] of Object.entries(r.checks ?? {})) if (ok === true) meet(goal);
       setState('ready');
@@ -44,7 +44,7 @@ export default function PythonEngine({ lab, meet }: EngineProps<PythonLab>) {
       <p className="mb-4 max-w-[70ch]">{lab.intro}</p>
       <div className="mb-4 flex flex-wrap items-center gap-2"><span className="text-text-2">Files:</span>{Object.keys(files).map((f) => <button key={f} type="button" className="btn font-mono text-sm" aria-expanded={file === f} onClick={() => setFile(file === f ? null : f)}>{f}</button>)}</div>
       {file && <pre tabIndex={0} aria-label={file} className="mb-4 max-h-56 overflow-auto rounded-sm border border-line bg-ink-0 p-3 text-[0.85rem]">{files[file]}</pre>}
-      <Editor value={code} onChange={setCode} onRun={run} label="Python code" lang="python" rows={14} />
+      <Editor value={code} onChange={setCode} onRun={run} label="Python code" lang="python" rows={Math.min(28, Math.max(14, lab.starter.split('\n').length))} />
       <div className="mt-3 flex flex-wrap items-center gap-3">
         <button type="button" className="btn btn-go" onClick={run} disabled={state === 'loading' || state === 'running'}><Icon name="play" size={18} />{state === 'running' ? 'Running…' : 'Run'}</button>
         {state === 'running' && <button type="button" className="btn" onClick={() => job.stop()}>Stop</button>}

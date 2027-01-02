@@ -103,8 +103,10 @@ export type PythonLab = Base & {
   engine: 'python';
   intro: string;
   files: () => Record<string, string>;
+  /** Environment variables, as os.environ shows them. */
+  env?: Record<string, string>;
   starter: string;
-  /** Python that ends in a dict of goal id to True or False. Sees the learner's variables and `_output`. */
+  /** Python that ends in a dict of goal id to True or False. Sees the learner's variables, `_output`, and the source in `_code`. */
   check: string;
   solution: string;
 };

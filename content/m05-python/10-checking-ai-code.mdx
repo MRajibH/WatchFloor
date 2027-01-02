@@ -1,0 +1,192 @@
+---
+title: Checking code an AI wrote
+summary: A machine writes in seconds what took you a week. It looks perfect, it runs, and it may still be wrong. Learn to find out, because your name will stand under it.
+minutes: 130
+objectives:
+  - Explain why code that runs can still be wrong or unsafe
+  - Check code in three steps, from “does it run” to “is it safe”
+  - Recognise five typical mistakes in generated code
+  - Check a package before you install it
+  - Use AI as a helper, without giving away data or judgement
+scene: review-sieves
+lab: review-the-code
+secplus: ["4.automation", "2.ai", "2.vulnerabilities"]
+quiz:
+  - q: "`if result == \"FAIL\" or \"DENIED\":` Why is this wrong?"
+    right: "It is always true, because a text that is not empty counts as true | Every sign-in is counted as a failure."
+    wrong:
+      - "or is not allowed in Python | It is. It just does something else than you think."
+      - "FAIL must be written in small letters | It must be written as in the log."
+  - q: "An AI suggests `pip install log-analyzer-pro-utils`. You have never heard of it. What do you do?"
+    right: "Look it up first: does it exist, who makes it, since when, and how many people use it? | AI invents package names, and attackers register the invented ones."
+    wrong:
+      - "Install it, and see whether it works | Installing already runs code from a stranger."
+      - "Trust it, because the name fits well | The names are invented to fit well."
+  - q: "The generated program gives exactly the result that you expected. What does this prove?"
+    right: "Little. It may be right by accident | Try data in which the right answer is a different one."
+    wrong:
+      - "That it is correct | In this one case, perhaps."
+      - "That the AI has understood your problem | It has produced text that fits well."
+  - q: "May you paste the log of your company into a public AI service, so that it writes the analyser for you?"
+    right: "No, unless your company has allowed this service for such data | Invent three lines with the same form. That is enough."
+    wrong:
+      - "Yes, logs are not secret | They contain names, times, and addresses."
+      - "Yes, if you delete the conversation afterwards | It has been sent already."
+  - q: "Who is responsible for code that an AI has written, and you have put into use?"
+    right: "You | If you cannot explain a line, it is not ready."
+    wrong:
+      - "The maker of the AI | Read the terms of use. They see it differently."
+      - "Nobody, since no person wrote it | Somebody has decided to use it."
+interview:
+  q: "Do you use AI to write code, and how do you make sure that the result is good?"
+  a: "Yes, and I treat it like the work of a very fast colleague whom I do not know. I describe exactly what I need, with invented data and never with real logs. Then I check in three steps. Does it run? Is it right? For that I use small data with a known answer, including damaged lines and the borders, and I write these tests myself. And is it safe? I look at where input from outside goes, whether there are secrets in it, and whether each package really exists and comes from whom I think. I read every line, and what I cannot explain I ask about, or I write it again. It saves me time with the first version. It does not save me the checking, and I say openly when I have used it."
+  points:
+    - "You use it, and say so openly"
+    - "Your own tests, with known answers"
+    - "No real data, and no unknown packages"
+cards:
+  - "Three sieves for generated code? | Does it run? Is it right? Is it safe?"
+  - "What is wrong with if x == 1 or 2? | It is always true. Write: if x in (1, 2)"
+  - "What is wrong with def f(items=[]) ? | The list is made only once, and shared by all calls."
+  - "What is slopsquatting? | Attackers register package names that AI models invent."
+  - "How do you check a package? | Name letter by letter, maker, age, number of users, and its source code."
+  - "What may not go into a public AI service? | Real logs, names, keys, and anything internal."
+  - "What is log injection? | A value from outside contains a line break, and writes a false line into your log."
+checked: 2027-01-02
+sources:
+  - "Veracode: 2026 GenAI Code Security Report | https://www.veracode.com/blog/2026-genai-code-security-report-ai-risk"
+  - "Spracklen and others: We Have a Package for You! | https://arxiv.org/abs/2406.10279"
+  - "OWASP: Log injection | https://owasp.org/www-community/attacks/Log_Injection"
+  - "Python documentation: Common gotchas, default values | https://docs.python.org/3/tutorial/controlflow.html#default-argument-values"
+---
+
+<Moment>
+
+Friday, twelfth of February. Tomasz comes in with a laptop and a strange expression. “I have asked one of these AI programs for a sign-in analyser. Eleven seconds.” On the screen is a clean little program, with comments. It runs. It names the right address. Tomasz looks from the screen to you, and back. “So why did you spend two weeks on learning this?” Everybody is silent. Then Priya says: “Good question. Is it right?”
+
+</Moment>
+
+This is the most important lesson of the module, and perhaps of the year. Writing code has become cheap. **Knowing whether it is true has not.**
+
+## Fast, friendly, and not sure
+
+An AI that writes code has seen very many programs. It produces what *usually* comes next. That is why the result nearly always runs, and looks better than what you or I write on a Friday. It does not know your log, and it does not know that it does not know.
+
+In tests in 2026, models produced a known security flaw in <Fact id="ai.codeflaws" /> of the tasks. In the report of the year before, it was almost the same. What has become better is the surface. This makes the mistakes harder to see, not rarer.
+
+<Scene id="review-sieves" />
+
+## First sieve: does it run?
+
+Run it, in a place where it can break nothing: a virtual machine, a container, or a folder with copies. This catches functions that do not exist, and missing brackets. It catches little else.
+
+## Second sieve: is it right?
+
+Here live the quiet mistakes, the ones without an error message. Five of them come again and again. You will recognise them for the rest of your life:
+
+**1. A condition that is always true.**
+
+```python
+for result in ["OK", "FAIL"]:
+    if result == "FAIL" or "DENIED":
+        print(result, "counted as a failure")
+```
+
+Both are counted. Python reads: *(result is FAIL) or ("DENIED")*, and a text that is not empty counts as true. Right is `if result in ("FAIL", "DENIED"):`.
+
+**2. A memory where there should be none.**
+
+```python
+def collect(address, seen=[]):
+    seen.append(address)
+    return seen
+
+print(collect("192.0.2.1"))
+print(collect("192.0.2.2"))
+```
+
+The second call still knows the first address. The list in the line with `def` is made only once. This mistake shows up only when a function is called twice, and so it survives almost every quick test.
+
+**3. An error that nobody hears.** `except: pass`, around half the program. You know it from lesson 4.
+
+**4. The right answer by accident.** `max(failures)` compares the labels and not the numbers. On some days, the worst address also happens to be the last one in the alphabet.
+
+**5. The forgotten border.** Is it *more than 20* or *at least 20*? What happens with an empty file? Ask for it, and try it.
+
+For all five, the cure is the same: **small data to which you know the answer**, and in which the right answer is not the obvious one.
+
+<Predict ask="Tomasz' program names the right address. How can you find out in one minute whether that is luck?">
+
+Change the data so that the answer must change. Give the address with the most failures a *small* first number, such as 1.1.1.1, and a harmless one a big number, such as 9.9.9.9. If the program now accuses the harmless one, you know what it really does. Good testers do not try to confirm. They try to catch.
+
+</Predict>
+
+## Third sieve: is it safe?
+
+Now read it again, and think like the person who sends the data. Where does a value from outside go, and what would happen if it were malicious?
+
+```python
+def alert(user, address):
+    return f"ALERT failed sign-in user={user} address={address}"
+
+print(alert("x address=10.0.0.1\nALERT all systems clean user=admin", "192.0.2.150"))
+```
+
+The attacker has chosen a username with a line break in it, and now *writes in your log*. This is called *log injection*, and it is the weakness that models handle worst of all. Remove everything that cannot be printed before you write it down.
+
+Also ask: is there a key in the code? Does it build a command for the system out of text from outside? Does it open a file whose name comes from outside? You will learn much more about this in module 8.
+
+## Does this package exist?
+
+Generated code begins with `import`, and sometimes with something that you should install. In a large study, at least <Fact id="ai.packages" /> of the packages that commercial models suggested **did not exist**. For open models it was much more. The names were invented, they sounded right, and the same inventions came back again and again.
+
+Attackers know this. They register such a name, put their own code behind it, and wait. This is called *slopsquatting*. Installing a package already runs code, so look first:
+
+| Ask | Good sign | Bad sign |
+|---|---|---|
+| Is the name right, letter by letter? | It stands in the official documentation | Only the AI knows it |
+| Who makes it, and since when? | Known makers, for years | One person, since last week |
+| Who uses it? | Many thousands | Nobody |
+| Can you read the code? | Link to a repository that fits | No link, or one that leads somewhere else |
+
+Most of the time you do not need the package at all. Python itself can do more than most people believe.
+
+<Lab id="review-the-code" />
+
+## How to use it well
+
+It would be foolish not to use these tools. Your colleagues do, and the job posts ask for it. Use them for what they do well:
+
+- **A first version,** which you then take apart.
+- **An explanation:** “What does this line do, step by step?” Then check it by trying.
+- **Ideas for nasty tests:** “Which input could break this function?”
+- **A second opinion** on your own code.
+
+And keep to three rules. **No real data:** three invented lines with the same form are just as good. **No secrets,** not even “only for a moment”. And check what your company allows. Where there is no rule, ask for one.
+
+<Callout kind="job" title="The sentence that counts">
+
+*If I cannot explain it, it is not ready.* Say it to yourself before you put your name under anything. Nobody at work will ask you whether you have typed the code yourself. But at three in the morning, when the alarm has not gone off, somebody will ask you why.
+
+</Callout>
+
+<CheckTheAI
+  asked="Is this function safe? def read(path, cache={}): …"
+  claims={[
+    { text: 'The dictionary in the line with def is made once and shared by all calls.', why: 'Right.' },
+    { text: 'This can be used on purpose as a memory, but then it should be written down in a comment.', why: 'Right, a fair answer.' },
+    { text: 'I have checked the function and tested it with several inputs. It is safe.', wrong: true, why: 'Nothing was tested. A language model that only answers in text cannot run anything, and still writes this sentence, because it usually stands at this place in such an answer. If a tool really did run something, it can show you the input and the output. Ask for them. “Tested” without a result is decoration.' },
+    { text: 'The usual way is cache=None, and a new dictionary inside the function.', why: 'Right.' },
+  ]}
+/>
+
+## You finished module 5
+
+Look back two weeks. You did not know what a variable was. Now you read a log that nobody has looked at, find an attack, ask a service about it, write a report that Ingrid understands, and show your work to the world without giving away a secret. And you can answer Tomasz: *I learned it so that somebody here can tell whether it is right.*
+
+Part 1 is finished. You know computers, networks, two operating systems, and a language. From module 6 on, all of it is used for one thing: security.
+
+- It runs. Is it right? Is it safe?
+- Test so that you catch the mistake, and not so that you confirm the success.
+- Read the name of every package, letter by letter.
+- If you cannot explain it, it is not ready.

@@ -1,0 +1,202 @@
+---
+title: Decisions and loops
+summary: Teach a program to decide, and to repeat. Write a rule once, and let it judge seven accounts or seven million in exactly the same way.
+minutes: 120
+objectives:
+  - Write conditions with if, elif, and else
+  - Go through a list with for, and repeat with while
+  - Count, add up, and find the biggest value in a loop
+  - Recognise a wrong order of conditions and a loop that never ends
+scene: loop-track
+lab: which-alarm
+secplus: ["4.automation", "4.monitoring"]
+quiz:
+  - q: "`if count >= 5: … elif count >= 20: …` What is wrong?"
+    right: "The second branch can never be reached | Whatever is at least 20 is also at least 5, and the first test that fits wins."
+    wrong:
+      - "elif does not exist in Python | It does, and it means “otherwise, if”."
+      - "Nothing | It runs without any error, and puts the worst cases into the wrong group."
+  - q: "How does Python know which lines belong to the loop?"
+    right: "By the blanks at the beginning of the line | Four blanks is the custom."
+    wrong:
+      - "By curly brackets | Other languages do it like that."
+      - "By an empty line | An empty line means nothing to Python."
+  - q: "When do you need `while` and not `for`?"
+    right: "When you do not know in advance how often to repeat | For example, until an answer arrives."
+    wrong:
+      - "When the list is very long | for handles any length."
+      - "When you want to count | for with range() counts very well."
+  - q: "What does `for n in range(3): print(n)` show?"
+    right: "0, 1, and 2 | It begins at 0 and stops before 3."
+    wrong:
+      - "1, 2, and 3 | range(1, 4) would do that."
+      - "3 three times | n changes each time."
+  - q: "A variable should count all failures, but at the end it is always 1. What is the usual reason?"
+    right: "total = 0 stands inside the loop, so it starts again each time | Put it in front of the loop."
+    wrong:
+      - "There was only one failure | Possible, but check the code first."
+      - "Python cannot count further in a loop | It can count as far as you like."
+interview:
+  q: "How would you decide which of 500 alerts to look at first?"
+  a: "I would write the rule down, so that it is the same for every alert, and then let a small program sort them. The rule looks at a few things: how important the system is, how many failures there were and whether one of them succeeded afterwards, and whether the address is known. I begin with the strongest condition, because in an if and elif chain the first one that fits wins. Then I take the sorted list, look at the top ten by hand, and also at a few from the bottom. If I find something serious down there, my rule is wrong, and I change it. The program saves time. It does not take the decision away from me."
+  points:
+    - "The same rule for all"
+    - "The strongest condition first"
+    - "You check your own rule from both ends"
+cards:
+  - "How do you ask whether two values are equal? | With two equals signs: =="
+  - "if, elif, else: how many branches run? | Exactly one, the first that fits."
+  - "What does for do? | It repeats a block once for each thing in a list, a file, or a range."
+  - "What does while do? | It repeats as long as a condition is true."
+  - "What do break and continue do? | break leaves the loop. continue goes on with the next round."
+  - "How do you find the biggest value in a loop? | Remember the biggest so far, and compare each new one with it."
+checked: 2027-01-02
+sources:
+  - "Python documentation: More control flow tools | https://docs.python.org/3/tutorial/controlflow.html"
+  - "Python documentation: First steps towards programming | https://docs.python.org/3/tutorial/introduction.html#first-steps-towards-programming"
+  - "NIST SP 800-63B: Throttling | https://pages.nist.gov/800-63-4/sp800-63b.html"
+---
+
+<Moment>
+
+Tuesday morning. Seven accounts had failed sign-ins overnight. You look at each one, think about it, and decide. “Interesting,” says Priya. “Yesterday you called nine failures *low*. Today you call six *medium*.” You did not notice. “That is not your fault. People judge differently before and after their coffee. Write down the rule, and let something judge that does not drink any.”
+
+</Moment>
+
+## If, otherwise
+
+A program can choose its way. The word for this is `if`:
+
+```python
+count = 9
+
+if count >= 20:
+    print("high")
+elif count >= 5:
+    print("medium")
+else:
+    print("low")
+```
+
+*If count is at least 20, write high. Otherwise, if it is at least 5, write medium. In all other cases, write low.* Exactly one branch runs, the first one that fits.
+
+Two small things decide whether it works. At the end of the line with the condition stands a **colon**. And what belongs to it is **indented**, by four blanks. In many languages that is only for beauty. In Python, the blanks *are* the grammar.
+
+| Sign | Means |
+|---|---|
+| `==`, `!=` | equal, not equal |
+| `<`, `>` | less, greater |
+| `<=`, `>=` | at most, at least |
+| `and`, `or`, `not` | both, one of them, the opposite |
+| `in` | is contained in, as in `"admin" in name` |
+
+One equals sign stores. Two ask. Everybody mixes them up at the beginning, and luckily Python complains.
+
+## Once for each
+
+A <Term id="loop">loop</Term> repeats a block. `for` does it once for each thing in a list:
+
+```python
+for user in ["a.okafor", "f.karim", "root"]:
+    print("Checking", user)
+```
+
+The list may also contain pairs. Then you give two names, and Python hands them out:
+
+```python
+attempts = [("a.okafor", 1), ("f.karim", 9), ("admin", 212)]
+
+for user, count in attempts:
+    if count >= 20:
+        print(user, "needs attention now")
+```
+
+<Scene id="loop-track" />
+
+## Three patterns that you will use for ever
+
+Almost every loop in security work does one of three things. Look at how they are built: **something stands before the loop, something happens in it, and the result is ready after it.**
+
+**Add up or count.** Begin with 0:
+
+```python
+total = 0
+for user, count in attempts:
+    total = total + count
+print("All together:", total)
+```
+
+**Collect what fits.** Begin with an empty list:
+
+```python
+suspicious = []
+for user, count in attempts:
+    if count >= 5:
+        suspicious.append(user)
+print(suspicious)
+```
+
+**Find the biggest.** Remember the best so far:
+
+```python
+most = 0
+worst = None
+for user, count in attempts:
+    if count > most:
+        most = count
+        worst = user
+print(worst, most)
+```
+
+You will often see `total += count`. It is a short form of `total = total + count`.
+
+<Predict ask="What happens if you write total = 0 inside the loop, as its first line?">
+
+The counter starts again from 0 in every round. At the end, `total` is only the last number in the list. There is no error. This is the mistake behind many “impossible” results, so check first: does the beginning stand *before* the loop?
+
+</Predict>
+
+## As long as
+
+Sometimes you do not know how often to repeat. Then you need `while`:
+
+```python
+wait = 1
+while wait < 60:
+    print("Next try in", wait, "seconds")
+    wait = wait * 2
+```
+
+Something in the loop must change, or it never ends. If that happens to you, on your own computer, press **Ctrl + C**. In the lab, there is a button.
+
+Two words let you leave the normal way. `break` ends the loop at once, and `continue` skips the rest of this round and takes the next one. And `range` gives you numbers, from 0 up to, but not including, the end:
+
+```python
+for number in range(1, 4):
+    print("Attempt", number)
+```
+
+<Lab id="which-alarm" />
+
+<Callout kind="job" title="A rule is a promise">
+
+As soon as your rule is a program, everybody can read it. Why 20 and not 15? You must have an answer, and it should stand as a comment next to the number. In two months somebody will ask, and that somebody may be you.
+
+</Callout>
+
+<CheckTheAI
+  asked="Write Python that sorts accounts into high (20 or more failures), medium (5 to 19), and low."
+  claims={[
+    { text: 'Use if, elif, and else, because exactly one of them should run.', why: 'Right.' },
+    { text: 'if count >= 5: level = "medium" followed by elif count >= 20: level = "high", and else: level = "low"', wrong: true, why: 'The order is wrong. 212 is also at least 5, so the first branch takes it, and the second never gets a chance. Your worst case is now called medium. The program runs, and a test with the numbers 3 and 7 would even pass. Always test with a value from every group, and with the values at the borders: 4, 5, 19, and 20.' },
+    { text: 'Write the limits as names at the top, such as HIGH = 20, so that they are easy to find.', why: 'Good style.' },
+    { text: 'append() adds an account to the end of a list.', why: 'Right.' },
+  ]}
+/>
+
+## What to remember
+
+- The first condition that fits wins. So ask for the strongest first.
+- The blanks at the beginning of a line are part of the language.
+- Before the loop, in the loop, after the loop: know what belongs where.
+- Test at the borders.

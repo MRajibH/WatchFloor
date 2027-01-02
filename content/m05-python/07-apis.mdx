@@ -1,0 +1,200 @@
+---
+title: Talking to web APIs
+summary: Three hundred addresses, and a service that knows something about each of them. Let your program ask, politely, and without giving anything away.
+minutes: 130
+objectives:
+  - Explain what an API is, and read its most important status codes
+  - Ask a web service from Python, and turn JSON into a dictionary
+  - Keep a key out of your code
+  - Handle waiting, missing answers, and timeouts
+  - Decide what may be sent to an outside service, and what may not
+scene: api-call
+lab: ask-the-service
+secplus: ["4.automation", "3.data", "5.suppliers"]
+quiz:
+  - q: "The service answers with 429. What does your program do?"
+    right: "It waits as long as Retry-After says, and asks again | 429 means: too many requests."
+    wrong:
+      - "It asks again at once, until it works | This is how you get blocked."
+      - "It stores the address as harmless | You have no answer yet."
+  - q: "Where does the key for an API belong?"
+    right: "Into an environment variable or a password vault, and never into the code | The code is shared, copied, and published."
+    wrong:
+      - "Into the first line of the program, with a comment | Everybody who sees the program has the key."
+      - "Into the URL | URLs are written into many logs."
+  - q: "An address is unknown to the service, so you get 404. What do you conclude?"
+    right: "Only that this service has no reports about it | Attackers often use fresh addresses."
+    wrong:
+      - "The address is safe | Nobody said that."
+      - "The service is broken | 404 is a clear answer."
+  - q: "Why does every request need a `timeout`?"
+    right: "Without one, your program may wait for ever for an answer that never comes | And nobody notices that it stands still."
+    wrong:
+      - "It makes the service answer faster | It only limits your own patience."
+      - "Python forbids requests without it | It allows them, and that is the trap."
+  - q: "Which of these may you upload to a public scanning service without asking?"
+    right: "The fingerprint of a file | It says nothing about the content. The file itself may contain secrets, and others can download it there."
+    wrong:
+      - "A suspicious document from the personnel department | It may be full of personal data."
+      - "The whole log file of the mail server | It contains names, times, and addresses."
+interview:
+  q: "You want to check a few hundred IP addresses against a threat intelligence service. What do you pay attention to?"
+  a: "First I ask what I am allowed to send, because every question tells the provider what we are looking at. Internal addresses and personal data stay out. The API key comes from an environment variable, never from the code. Each request has a timeout, I check the status code before I use the answer, I wait when I get a 429, and I keep results for a while so that I do not ask twice. Then the meaning: a bad score is a hint, with a date and a source. No entry does not mean harmless, and a good address can be a shared one with thousands of users behind it. So the result goes into the ticket as one piece of evidence among others, and does not block anything by itself."
+  points:
+    - "You think about what you give away"
+    - "Key, timeout, status code, waiting"
+    - "A score is evidence, and not a verdict"
+cards:
+  - "What is an API? | A fixed set of requests with which one program asks another."
+  - "What is JSON? | Data written as text, with labels and values. answer.json() makes a dictionary of it."
+  - "200, 401, 404, 429, 500? | Fine, no valid key, not found, too many requests, mistake on the server."
+  - "How do you read a key from the environment? | os.environ[\"INTEL_KEY\"]"
+  - "What does timeout=10 do? | It gives up after 10 seconds without an answer."
+  - "What does Retry-After tell you? | How many seconds to wait before the next request."
+  - "Fingerprint or file: what do you send to a public service? | The fingerprint. Files there can often be downloaded by others."
+checked: 2027-01-02
+sources:
+  - "Requests: Quickstart | https://requests.readthedocs.io/en/latest/user/quickstart/"
+  - "MDN: HTTP response status codes | https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status"
+  - "Python documentation: os.environ | https://docs.python.org/3/library/os.html#os.environ"
+  - "CISA: Known exploited vulnerabilities catalog | https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+---
+
+<Moment>
+
+Monday, eighth of February. The partner company has sent a list back: three hundred addresses. “Which of these are really bad?” asks Priya. There is a website where you can type in one address and get an answer. You try it. Twelve seconds for each. You begin to calculate, and then you stop, and smile. An hour of typing. Or ten lines.
+
+</Moment>
+
+Websites are made for people. Many of them have a second entrance, for programs. This entrance is called an <Term id="api">API</Term>, and behind it is the same knowledge, without pictures and buttons. Nearly every security tool has one, and that is what makes it possible to connect them.
+
+## Question and answer
+
+You know the language already: HTTP, from module 2. A program sends a `GET` to an address and receives a number and a text.
+
+<Scene id="api-call" />
+
+In Python, most people use the <Term id="package">package</Term> `requests`. It is not part of Python, and on your own computer you install it once:
+
+```text
+python3 -m venv .venv
+source .venv/bin/activate
+pip install requests
+```
+
+The first two lines make a *virtual environment*, a box of its own for the packages of this project. Then two projects with different needs do not get in each other's way. On Windows, the second line is `.venv\Scripts\activate`.
+
+And this is a whole question:
+
+```python
+import os
+import requests
+
+key = os.environ["INTEL_KEY"]
+answer = requests.get(
+    "https://intel.lanternfish.example/v1/ip/192.0.2.91",
+    headers={"Authorization": "Bearer " + key},
+    timeout=10,
+)
+print(answer.status_code)
+print(answer.json())
+```
+
+The answer is <Term id="json">JSON</Term>, a text that looks almost like a dictionary. `answer.json()` turns it into a real one, and from there on you know everything you need:
+
+```python
+info = answer.json()
+print(info["score"], info["about"])
+```
+
+## The number comes first
+
+Before you use an answer, look at its <Term id="status-code">status code</Term>. These six are enough for a long time:
+
+| Code | Means | What you do |
+|---|---|---|
+| 200 | Here you are | Use the content |
+| 401, 403 | No valid key, not allowed | Check the key. Asking again does not help |
+| 404 | Not found | Often a normal answer: “I do not know this one” |
+| 429 | Too many requests | Wait, and then go on |
+| 500, 503 | A mistake on their side | Wait, try again a few times, and give up politely |
+
+Every service has a <Term id="rate-limit">rate limit</Term>. The polite answer to 429 is to wait exactly as long as the service asks:
+
+```python
+import time
+
+def ask(address):
+    """Give the answer of the service, or None if it does not know the address."""
+    while True:
+        answer = requests.get(f"https://intel.lanternfish.example/v1/ip/{address}", headers={"Authorization": "Bearer " + key}, timeout=10)
+        if answer.status_code != 429:
+            break
+        time.sleep(int(answer.headers["Retry-After"]))
+    if answer.status_code == 404:
+        return None
+    answer.raise_for_status()
+    return answer.json()
+
+for address in ["198.51.100.77", "198.51.100.66", "198.51.100.201"]:
+    print(address, ask(address))
+```
+
+`raise_for_status()` is a good habit. It turns every other error number into an exception, so that it cannot be overlooked.
+
+## The key
+
+A key is a password for a program. Whoever has it asks in your name, and on your bill. Keys in code are one of the most common ways in which companies lose data, because code travels: to colleagues, into a backup, to GitHub.
+
+So the key does not stand in the code. The code only knows *where* to look: in an <Term id="environment-variable">environment variable</Term>.
+
+```text
+export INTEL_KEY="..."          # Linux and macOS, for this window
+$env:INTEL_KEY = "..."          # PowerShell
+```
+
+Many projects keep such values in a file called `.env`, which never leaves the computer. You will take care of that in lesson 9.
+
+<Predict ask="A colleague writes the key into the code only for a quick test, and wants to remove it before the evening. What can go wrong?">
+
+Almost everything that usually goes wrong. The phone rings, the evening comes, and the file is saved, copied, and committed. Even if the line is deleted later, the old version is still in the history of the project. Robots search GitHub for new keys all day long, and they are faster than you. The safe way costs one line. Take it from the beginning, also for a quick test.
+
+</Predict>
+
+## What you give away
+
+Now for the part that no manual mentions. **Every question is also a message.** If you ask a service about an address, its operator learns that Lanternfish is interested in it, and when. Some services show others what has been asked. And if you upload a file to a public scanner, other customers may be able to download it. Attackers look there, too, to find out whether their program has been noticed.
+
+| You want to check | Send | Do not send |
+|---|---|---|
+| A file | Its fingerprint | The file, if it could contain anything internal |
+| An address | Outside addresses | Your own internal ones |
+| A mail | The name of the website in it | The whole mail, with names |
+
+If in doubt, ask. In many companies there is a rule about it, and where there is none, your question is the reason to make one.
+
+<Lab id="ask-the-service" />
+
+<Callout kind="tip" title="Real services to practise with">
+
+Some lists are free and need no key. The American agency CISA publishes its catalogue of *known exploited vulnerabilities* as a JSON file. It is the most useful first exercise there is: fetch it, count the entries of this year, and find the products that your own home uses. Others, such as AbuseIPDB and VirusTotal, give you a free key with a daily limit. Read their rules before you use them at work, because free often means “not for companies”.
+
+</Callout>
+
+<CheckTheAI
+  asked="Write Python that checks 300 IP addresses against our threat intelligence API."
+  claims={[
+    { text: 'Read the API key from an environment variable.', why: 'Right.' },
+    { text: 'Set a timeout for every request.', why: 'Right. Without it, one answer that never comes stops everything.' },
+    { text: 'If an address gives 404, mark it as clean, because the service has no reports.', wrong: true, why: 'This turns “I do not know” into “I know that it is harmless”. Attackers rent fresh addresses for each attack, so the newest and most dangerous ones are exactly those that nobody has reported yet. Write “unknown”, and let a person see the word.' },
+    { text: 'Store the answers, so that you do not ask twice for the same address.', why: 'Good for you, and for the service.' },
+  ]}
+/>
+
+## What to remember
+
+- Code first, content afterwards.
+- The key comes from outside. Always, from the first line on.
+- Wait when you are asked to. Give up politely.
+- Unknown is not harmless.
+- Every question tells something about you.

@@ -1,7 +1,7 @@
 ---
 title: Reading log files with Python
 summary: Turn two hundred lines of text into one clear answer. Your program will find a password attack that nobody would see by reading.
-minutes: 75
+minutes: 110
 objectives:
   - Open a text file and go through it line by line
   - Split a line into parts and give each part a name
@@ -51,22 +51,16 @@ cards:
   - "How do you find the key with the highest value? | max(d, key=d.get)"
   - "What is password spraying? | Trying one common password against many accounts, slowly, so that no account gets locked."
   - "Password spraying or brute force: many users with one failure each? | Password spraying."
-checked: 2026-12-26
+checked: 2027-01-02
 sources:
   - "Python documentation: Reading and writing files | https://docs.python.org/3/tutorial/inputoutput.html#reading-and-writing-files"
   - "Python documentation: Dictionaries | https://docs.python.org/3/tutorial/datastructures.html#dictionaries"
   - "MITRE ATT&CK: Password Spraying | https://attack.mitre.org/techniques/T1110/003/"
 ---
 
-<Callout kind="tip" title="This is a preview from later in the course">
-
-In the finished module, four lessons come before this one and teach variables, loops, lists, and dictionaries from zero. If Python is new to you, follow along and use the hints. You will understand more than you expect.
-
-</Callout>
-
 <Moment>
 
-It is Wednesday, 20 January, noon. Lucas cannot find a file, and swears nobody else has the password. Priya sends you `signins.log`. “Two hundred and forty lines. You could read them,” she says. “Or you could make the computer read them.”
+Friday morning. Lucas has been missing a file for two weeks, and swears that nobody else has the password. Priya frowns, and sends you `signins.log`, the sign-ins of Wednesday 20 January. “Nobody has ever looked at these. Two hundred and forty lines. You could read them,” she says. “Or you could make the computer read them.”
 
 </Moment>
 
@@ -78,7 +72,7 @@ Reading a log by eye works for ten lines. After a hundred, your attention slips,
 
 ## Four small pieces
 
-You need only four ideas, and each one is short.
+You know all the ideas already. Here they are, put together for the first time.
 
 **1. Open the file and go through it.** The word `with` makes sure that the file is closed again.
 
@@ -97,7 +91,7 @@ time, user, address, result = line.split()
 print(user, "tried from", address, "and the result was", result)
 ```
 
-**3. Count with a dictionary.** A dictionary is a list of labels, each with a value. Here the label is an address and the value is a counter. `get(address, 0)` means: *give me the counter, or 0 if there is none yet.*
+**3. Count with a dictionary,** as you counted the teams on Wednesday. Now the label is an address, and the value is its counter.
 
 ```python
 failures = {}
@@ -117,7 +111,7 @@ That is everything. The rest is putting the pieces in the right order.
 
 <Predict ask="What happens if one line in the file is empty?">
 
-`split()` gives an empty list, and Python cannot fill four names from nothing. The program stops with a `ValueError`. Real logs contain empty and broken lines, so careful programs check first: `if len(parts) != 4: continue`. In your own tool, *count* the lines you skip and print the number. A silent skip can hide an attack.
+`split()` gives an empty list, and Python cannot fill four names from nothing. The program stops with a `ValueError`. You have met this yesterday: check first, skip, and *count* what you skip. The file in this lab is clean. The one in lesson 8 will not be.
 
 </Predict>
 
@@ -136,7 +130,7 @@ Your program shows two addresses with several failures:
 
 If you had counted only failures *per user*, you would have found Farhan and missed the attack, because every victim had just one failure. This is the trick of <Term id="password-spraying">password spraying</Term>: stay below the limit that locks an account. **What you count decides what you can see.**
 
-You can add this in one more step. A `set` keeps each value only once:
+You can add this in one more step, with the sets that found shared computers two days ago:
 
 ```python
 tried = {}
@@ -164,7 +158,13 @@ Read that second answer again. The code runs, prints a believable address, and i
 
 <Callout kind="job">
 
-In the next module but one, you will do the same search in a SIEM with a single line. So why learn to write it yourself? Because one day the log you need will not be in the SIEM. It will be a file that somebody sends you at 23:00.
+In module 10, you will do the same search in a SIEM with a single line. So why learn to write it yourself? Because one day the log you need will not be in the SIEM. It will be a file that somebody sends you at 23:00.
+
+</Callout>
+
+<Callout kind="careful" title="Two weeks">
+
+The attacker got into the account of Lucas at 03:42 on 20 January. Today is 5 February. For more than two weeks, somebody could read the mail and the files of Lucas, and nobody noticed, because nobody had looked. The time between a break-in and its discovery has a name, *dwell time*, and making it shorter is the whole reason why your job exists. You know what comes next: end the sessions, check the sign-in methods, reset the password. Then look at what was opened.
 
 </Callout>
 

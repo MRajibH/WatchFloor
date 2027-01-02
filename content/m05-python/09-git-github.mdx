@@ -1,0 +1,197 @@
+---
+title: Git and GitHub
+summary: Keep every version of your work, try things without fear, and show the result to the world, without the key, the log, and the names that lie in the same folder.
+minutes: 130
+objectives:
+  - Record versions of a project with git add and git commit
+  - Read a difference before you commit it
+  - Work on a branch, and merge it
+  - Keep secrets and personal data out of a repository
+  - Publish a project that an employer wants to read
+scene: git-stages
+lab: no-secrets-on-github
+secplus: ["4.automation", "3.data", "1.change"]
+quiz:
+  - q: "What does `git diff --staged` show?"
+    right: "Exactly what the next commit would contain | The cheapest moment to notice a mistake."
+    wrong:
+      - "All commits so far | That is git log."
+      - "The difference between you and GitHub | That would be git diff origin/main."
+  - q: "You have pushed a key to GitHub, and noticed it after a minute. What comes first?"
+    right: "Make the key worthless: create a new one, and switch the old one off | Robots find keys within minutes. Tidying up comes afterwards."
+    wrong:
+      - "Delete the line and push again | The old version is still in the history."
+      - "Delete the repository, and the matter is settled | Somebody may already have a copy."
+  - q: "What belongs into `.gitignore`?"
+    right: "Files that must never be recorded, such as .env, logs, and the folder .venv | Write it before the first commit."
+    wrong:
+      - "Files that nobody has changed | Git notices that by itself."
+      - "The names of people who may not see the project | That is set on GitHub."
+  - q: "Why do you work on a branch?"
+    right: "So that main always works, while you try something | If it goes wrong, you throw the branch away."
+    wrong:
+      - "Because main may never be changed | It is changed, by merging."
+      - "To save space | A branch costs almost nothing, and saves nothing."
+  - q: "Which commit message is best?"
+    right: "`Count damaged lines and show them in the report` | It says what the change does."
+    wrong:
+      - "`update` | Everything is an update."
+      - "`final version 3 really final` | This is exactly what Git was invented against."
+interview:
+  q: "A developer tells you that they have committed a password to a public repository. What do you do?"
+  a: "I thank them for telling me, and then the password is changed at once, before anything else, because we must assume that somebody has it. Then I check whether it was used: in the logs of the system it belongs to, from the moment of the push. Only then do we tidy up the repository, and we do not rely on it, because copies and forks may exist. Afterwards I ask how we can make it harder to happen again: a .gitignore in every new project, a scan for secrets before each commit, and push protection on GitHub. And keys that live only for a short time, so that the next mistake is a small one. I do not ask whose fault it was."
+  points:
+    - "Change the secret first, clean up later"
+    - "Check whether it was used"
+    - "Prevent the next one, without blame"
+cards:
+  - "Three steps into a commit? | Change the file, git add, git commit."
+  - "What does git status tell you? | What has changed, what is waiting, and what Git does not know."
+  - "How do you begin a new branch? | git switch -c name"
+  - "What is the difference between Git and GitHub? | Git is the program on your computer. GitHub is a website that stores and shares repositories."
+  - "A key was pushed. What first? | Make a new key, and switch the old one off."
+  - "Why is deleting the line not enough? | Every older version stays in the history."
+  - "What does a good README say? | What it is for, how to run it, an example, and what it cannot do."
+checked: 2027-01-02
+sources:
+  - "Pro Git book | https://git-scm.com/book/en/v2"
+  - "GitHub Docs: Removing sensitive data from a repository | https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository"
+  - "GitHub Docs: About push protection | https://docs.github.com/en/code-security/secret-scanning/introduction/about-push-protection"
+  - "MITRE ATT&CK: Unsecured Credentials, Credentials in Files | https://attack.mitre.org/techniques/T1552/001/"
+---
+
+<Moment>
+
+Wednesday, tenth of February. In your folder there are now `signin_report.py`, `signin_report_new.py`, `signin_report_new2.py`, and `signin_report_works_do_not_touch.py`. Farhan looks over your shoulder and laughs, not unkindly. “We all had that folder once. Put it on GitHub.” You open the browser. “Wait,” says Farhan. “Show me first *everything* that is in there.” And then a finger points at line 4 of a file that you had forgotten.
+
+</Moment>
+
+Three problems, one tool. You want to go back when something breaks. You want to try things without fear. And you want to show your work. <Term id="git">Git</Term> does the first two, on your own computer, without any internet. GitHub does the third.
+
+## Photographs of a project
+
+Git takes a photograph of your project whenever you ask for it. This photograph is a <Term id="commit">commit</Term>, and the whole album is a <Term id="repository">repository</Term>.
+
+<Scene id="git-stages" />
+
+Once per computer, you introduce yourself. Both values will stand in every commit, for everybody to see. GitHub offers an address that hides your real one:
+
+```bash
+git config --global user.name "Trainee"
+git config --global user.email "trainee@users.noreply.github.com"
+```
+
+Then you go into the folder, and make a repository out of it:
+
+```bash
+cd ~/signin-report
+git init
+git status
+```
+
+`git status` is the command that you will type most often. It never changes anything, and it always tells you what you could do next. Here it lists four files that Git does not know yet. **Look at the list before you go on.** Two of them may never leave this computer.
+
+## First, what stays out
+
+The file `.gitignore` names what Git must not take. Write it *before* your first `git add`:
+
+```bash
+printf '.env\n*.log\n' > .gitignore
+git status
+```
+
+The key and the log have disappeared from the list. They are still in the folder. What belongs into this file in almost every Python project: `.env`, `.venv/`, `__pycache__/`, and every kind of real data. Your log contains the names of 38 people. They have not agreed to be on GitHub.
+
+## Choose, look, record
+
+```bash
+git add .
+git diff --staged
+git commit -m "Find password spraying in a sign-in log"
+git log --oneline
+```
+
+Between *choose* and *record* stands the most important habit of this lesson: **look.** `git diff --staged` shows exactly what will be recorded. A plus marks a new line, and a minus an old one. Read it every time. It takes ten seconds, and one day it will save you a very unpleasant week.
+
+The message says what the change *does*. Write it as if you were finishing the sentence “This commit will …”
+
+| You want to | Command |
+|---|---|
+| See what has changed | `git diff` |
+| Throw away a change in a file | `git restore FILE` |
+| Take a file out of the waiting room | `git restore --staged FILE` |
+| Look at one commit | `git show` |
+| Repair the *last* commit, before you share it | `git commit --amend` |
+
+## Try something
+
+A <Term id="branch">branch</Term> is a side road. Your experiment goes there, and `main` stays as it is, working:
+
+```bash
+git switch -c better-readme
+echo "Run it with: python3 signin_report.py" >> README.md
+git commit -am "Say how to run it"
+git switch main
+git merge better-readme
+git branch -d better-readme
+```
+
+If two branches have changed the *same* lines, Git cannot decide. It writes both versions into the file, between signs such as `<<<<<<<` and `>>>>>>>`, and stops. This is called a *conflict*. It sounds worse than it is. Open the file, choose, delete the signs, and commit.
+
+<Predict ask="You commit a key, delete the line an hour later, and commit again. Then you push. Is the key on GitHub?">
+
+Yes. A push does not send the newest photograph, it sends the whole album. The key is in the one from an hour ago, and anybody can turn back the page. GitHub checks every push to a public repository for keys whose form it knows, and stops it. That is a good net, and it has holes: a password like `Summer2027` has no form that anybody could recognise.
+
+</Predict>
+
+## Out into the world
+
+On GitHub, you create an empty repository. Then you connect the two, and push:
+
+```text
+git remote add origin https://github.com/trainee/signin-report.git
+git push -u origin main
+```
+
+Later, a simple `git push` is enough. To prove who you are, GitHub does not accept your password here. Use the program *Git Credential Manager* or an SSH key, which you know from module 3.
+
+<Callout kind="careful" title="If a key gets out">
+
+1. **Make it worthless.** Create a new key, and switch the old one off. Now, and not after lunch.
+2. **Look whether it was used,** in the logs of the service, from the moment of the push.
+3. **Tell somebody.** Priya would rather hear it from you than from an invoice.
+4. **Then tidy up** the repository. GitHub itself says: once the key is worthless, rewriting the history is usually no longer needed.
+
+Most people do this in the opposite order, and lose the hour that counted.
+
+</Callout>
+
+<Lab id="no-secrets-on-github" />
+
+## A project that people want to read
+
+Employers open your profile, and they have about a minute. This is what they look for:
+
+- **A README** that says in the first sentence what the tool is for. Then an example of the output, how to run it, and what it cannot do.
+- **Commits with sentences,** and not one big one called “upload”.
+- **Tests.** Very few beginners have them, and everybody notices.
+- **No secrets, no real data.** A real log in a public repository is a reason to end the interview.
+- **Two or three good projects.** They are better than thirty copied ones.
+
+<CheckTheAI
+  asked="I accidentally pushed a file with an API key to my public GitHub repository. How do I fix it?"
+  claims={[
+    { text: 'Delete the file with git rm, commit, and push. Then the key is gone from GitHub.', wrong: true, why: 'The file has gone from the newest version only. It is still in the commit before, and in every copy that somebody has made in the meantime. Whoever follows this advice feels safe, and is not. The first step must be a new key.' },
+    { text: 'Create a new key at the service and revoke the old one.', why: 'This is the step that helps. It belongs at the very top.' },
+    { text: 'Add the file to .gitignore, so that it does not happen again.', why: 'Good, for the future.' },
+    { text: 'Check the logs of the service for use of the key that was not yours.', why: 'Right, and often forgotten.' },
+  ]}
+/>
+
+## What to remember
+
+- `.gitignore` first, and only then `git add`.
+- Read `git diff --staged` before every commit.
+- A push sends the whole history.
+- A key that got out: new one first, tidy up later.
+- Your README is the first thing an employer reads, and often the last.

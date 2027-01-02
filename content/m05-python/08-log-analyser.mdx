@@ -1,0 +1,208 @@
+---
+title: "Project: a log analyser"
+summary: Put everything from this module together, and build a real tool. It reads damaged logs, finds an attack, says what to do first, and proves with a test that it is right.
+minutes: 230
+objectives:
+  - Plan a program on paper before you write it
+  - Build it from small functions that you can test one by one
+  - Write a report that a person can act on
+  - Turn the program into a command with options
+  - Write tests, and use them when you change something
+scene: analyser-flow
+lab: signin-report
+secplus: ["4.automation", "4.investigation", "4.monitoring"]
+quiz:
+  - q: "Why does `find_spraying` get a list of events, and not the name of a file?"
+    right: "So that you can test it with three events made by hand, and use it later with any other source | Each part does one thing."
+    wrong:
+      - "Files are too slow | Reading has to happen anyway."
+      - "Python cannot pass the name of a file to a function | It can."
+  - q: "Your report says: 240 events, 3 damaged lines. Why should the second number be in it?"
+    right: "The reader must know what the tool did not see | If it were 30,000, the report would be worth nothing."
+    wrong:
+      - "To fill the page | Every line in a report should have a reason."
+      - "So that somebody repairs the three lines | Perhaps. It is mainly about trust."
+  - q: "What does `if __name__ == \"__main__\":` do?"
+    right: "The lines below run only when the file is started directly, and not when another program imports it | So your tests can use the functions without starting the tool."
+    wrong:
+      - "It checks the password of the main user | It has nothing to do with accounts."
+      - "It makes the program faster | It only decides what runs."
+  - q: "You change the limit from 10 users to 5, and all tests still pass. Is everything fine?"
+    right: "Not proven. Perhaps no test looks at the limit | Write one with exactly 4 and exactly 5 users."
+    wrong:
+      - "Yes, that is what tests are for | They protect only what they look at."
+      - "No, limits may never be changed | They may, with a reason and a test."
+  - q: "Which first sentence is best in a report for the operations director?"
+    right: "Somebody has had access to the mailbox of Lucas Moreau since 20 January | What happened, to whom, since when."
+    wrong:
+      - "The script found 37 distinct users in the set for key 192.0.2.150 | True, and nobody can do anything with it."
+      - "There may have been some irregularities | That says nothing, and sounds as if you were hiding something."
+interview:
+  q: "Walk me through a tool that you have written."
+  a: "I wrote a small analyser for sign-in logs. It has four parts: one reads the file and counts damaged lines, one looks for addresses that failed with many different users, one checks whether such an address ever succeeded, and one writes a report for people. I kept them apart, so that I could test each with a few events made by hand. The first version stopped at an empty line, and the second skipped such lines without a word, which was worse, so now the number is in the report. On our practice log it found a spraying attack against 38 accounts, and the one that was broken into. Next, I would like it to read from our SIEM and not from a file. It is on GitHub, with its tests."
+  points:
+    - "You explain the structure, and why it is like that"
+    - "You tell of a mistake, and what you changed"
+    - "You know what you would do next"
+cards:
+  - "What belongs on paper before you write a tool? | What goes in, what comes out, and who will read it."
+  - "Why small functions? | You can name, test, and repair them one at a time."
+  - "What belongs at the beginning of a report? | What happened, to whom, since when, and what to do first."
+  - "What does argparse do? | It reads the options that follow the name of your program, and writes the help text."
+  - "How do you run tests with pytest? | Name the functions test_..., and type pytest"
+  - "Which three cases does every test need? | The normal one, the border, and the nasty one."
+checked: 2027-01-02
+sources:
+  - "Python documentation: argparse tutorial | https://docs.python.org/3/howto/argparse.html"
+  - "pytest: Get started | https://docs.pytest.org/en/stable/getting-started.html"
+  - "Python documentation: __main__ | https://docs.python.org/3/library/__main__.html"
+  - "MITRE ATT&CK: Password Spraying | https://attack.mitre.org/techniques/T1110/003/"
+---
+
+<Moment>
+
+Tuesday. Your script from Friday lies on Priya's screen. She reads it to the end, and that alone makes you nervous. “It found in half a second what we had missed for two weeks,” she says. “I want it to run every morning, and I want Ingrid to understand what it says. Can you turn this into something we can rely on?” It is the first time that somebody at work wants to *use* what you have made.
+
+</Moment>
+
+A script that works once is an experiment. A tool works tomorrow, with other data, when you are on holiday. The difference is not cleverness. It is a plan, small parts, and a few tests.
+
+## On paper first
+
+Before you write, answer four questions. Five minutes are enough:
+
+1. **What goes in?** A text file, one sign-in per line: time, user, address, result. Some lines are damaged.
+2. **What should come out?** A short text. Was there password spraying? From where? Did it work, and for whom?
+3. **Who reads it?** Priya, every morning. Sometimes Ingrid.
+4. **When is it wrong?** If it misses an attack. If it cries wolf every day. If it stops in the middle and nobody notices.
+
+The fourth question is the one that most people forget, and it decides what you will test.
+
+## Four parts
+
+<Scene id="analyser-flow" />
+
+Each part does one thing, and has a name that says which:
+
+```python
+def find_spraying(events, min_users=10):
+    """Find addresses that failed with many different users."""
+    tried = {}
+    for event in events:
+        if event["result"] == "FAIL":
+            tried.setdefault(event["address"], set()).add(event["user"])
+    return {address: len(users) for address, users in tried.items() if len(users) >= min_users}
+```
+
+You know every word of this. Look at what it does *not* know: it has no idea where the events come from. Today it is a file. One day it is a SIEM. This function will not notice.
+
+`min_users=10` is a parameter with a default value. Whoever calls the function may choose another limit, and does not have to.
+
+## Test before you trust
+
+Because the function takes simple events, you can test it with three of them, made by hand:
+
+```python
+def test_counts_different_users():
+    events = [
+        {"user": "a", "address": "x", "result": "FAIL"},
+        {"user": "b", "address": "x", "result": "FAIL"},
+        {"user": "b", "address": "x", "result": "FAIL"},
+    ]
+    assert find_spraying(events, min_users=2) == {"x": 2}
+    assert find_spraying(events, min_users=3) == {}
+
+test_counts_different_users()
+print("The rule holds.")
+```
+
+The same user failed twice, and still counts once. Exactly this is easy to get wrong, and now it is written down for ever. On your own computer, the tool `pytest` finds all functions whose name begins with `test_` and runs them with one command.
+
+<Predict ask="Why is it a bad idea to test only with the real log from 20 January?">
+
+Because you do not know the right answer. You know what your program says. If it is wrong, your test would confirm the mistake. A test needs data that is so small that you can see the answer with your own eyes. The real log comes afterwards, and then you check a few results by hand.
+
+</Predict>
+
+## A report that somebody can use
+
+The last part writes for people. Here is the difference between a result and a report:
+
+| Result | Report |
+|---|---|
+| `{'192.0.2.150': 37}` | One address failed with 37 different people between 03:10 and 03:47, one attempt each |
+| `['l.moreau']` | It worked for Lucas Moreau |
+| | **First:** end all sessions of this account. Then reset the password |
+| `skipped: 3` | 3 of 243 lines were damaged and could not be read |
+
+The first sentence says what happened, and to whom. Then comes what to do, in the right order. Then how sure you are, and what you could not see. That is all anybody needs at seven in the morning.
+
+## Build it
+
+<Lab id="signin-report" />
+
+## From a program to a command
+
+On your own computer, the tool should take the name of the file, and perhaps another limit. The module `argparse` does that, and writes the help text by itself:
+
+```python
+import argparse
+
+def read_options(words=None):
+    parser = argparse.ArgumentParser(description="Find password spraying in a sign-in log.")
+    parser.add_argument("log", help="the file to read")
+    parser.add_argument("--min-users", type=int, default=10, help="how many different users make it suspicious")
+    return parser.parse_args(words)
+
+options = read_options(["signins.log", "--min-users", "5"])
+print(options.log, options.min_users)
+```
+
+Without the list in brackets, it reads what you type behind the name of the program:
+
+```text
+python3 signin_report.py signins.log --min-users 5
+python3 signin_report.py --help
+```
+
+Put the start of the program under this line, at the very end of the file:
+
+```python
+if __name__ == "__main__":
+    print("Started directly")
+```
+
+It means: *only when somebody starts this file directly.* Then your tests can use the functions without starting the whole tool.
+
+## Ideas for your own version
+
+Your tool should not look like everybody else's. Choose one or two of these, and write down why:
+
+- Find **brute force** too: many failures for one user from one address. What limit is sensible, and how do you leave Farhan in peace, who only forgot a password?
+- Say **when** it began and ended, and how many minutes lay between two attempts.
+- Ask the service from the last lesson about each suspicious address.
+- Write the findings as **JSON** or **CSV** as well, so that another program can read them.
+- Leave out addresses that are allowed to fail, from a small file, with a reason for each.
+
+<Callout kind="job" title="Your portfolio piece">
+
+This tool is the portfolio piece of the module. A reader looks at it for two minutes, so show the best first: a README with one example of the output, the reason for your limits, the tests, and a list of what it cannot do. “It does not see attacks from many addresses at once” is a sentence that impresses people who know the subject.
+
+</Callout>
+
+<CheckTheAI
+  asked="Here is my log analyser. Please write tests for it."
+  claims={[
+    { text: 'Make small events by hand, so that the expected result is obvious.', why: 'Right.' },
+    { text: 'Test an empty log and a damaged line.', why: 'Right, the nasty cases.' },
+    { text: 'As the expected result, take what the function gives back today: assert find_spraying(events) == find_spraying(events).', wrong: true, why: 'This test compares the function with itself, so it can never fail, no matter how wrong the function is. In a less obvious form this happens often: somebody runs the program, copies the output into the test, and calls it the expected result. The expected value must come from your own head, and not from the code.' },
+    { text: 'Test the border: one user less than the limit, and exactly the limit.', why: 'Very good.' },
+  ]}
+/>
+
+## What to remember
+
+- In, out, reader, and when is it wrong? On paper first.
+- Small parts, each with one job and one name.
+- The expected value of a test comes from you, and not from the program.
+- A report says what happened, what to do first, and what it could not see.

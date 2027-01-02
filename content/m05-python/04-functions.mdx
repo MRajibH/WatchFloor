@@ -1,0 +1,185 @@
+---
+title: Functions, modules, and errors
+summary: Give a piece of work a name, test it once, and use it for ever. And teach your program to stay calm when it meets something it did not expect.
+minutes: 130
+objectives:
+  - Write functions that take something and give something back
+  - Use modules that others have written
+  - Catch errors where you expect them, and nowhere else
+  - Write a test with assert
+scene: function-machine
+lab: careful-functions
+secplus: ["4.automation"]
+quiz:
+  - q: "What is the difference between `print(x)` and `return x` in a function?"
+    right: "print shows it to a person. return gives it back to the program, which can go on with it | Most functions should return, and not print."
+    wrong:
+      - "There is none | The result of a function that only prints is None."
+      - "return is slower | Speed has nothing to do with it."
+  - q: "What does `except: pass` do, and why is it dangerous?"
+    right: "It swallows every error without a word, also those you never expected | You see a result, and do not know that half of the file is missing."
+    wrong:
+      - "It prints the error | It does nothing at all."
+      - "It repairs the error | Nothing is repaired. It is only hidden."
+  - q: "`is_ours(\"printer\")` should give False. Which error must you catch?"
+    right: "ValueError, because that is what the module ipaddress raises for text that is no address | Catch what you expect, and nothing more."
+    wrong:
+      - "All errors, to be safe | Then a typing mistake in your own code would look like “not ours”."
+      - "KeyError | That belongs to dictionaries."
+  - q: "A test contains `assert parse(\"half a line\") is None`. What happens if the function gives something else?"
+    right: "The program stops at this line with an AssertionError | So you notice at once that something has changed."
+    wrong:
+      - "assert corrects the value | It only checks."
+      - "Nothing, it is a comment | It is real code, and runs every time."
+  - q: "What is a good moment to make a function?"
+    right: "When you can give the piece of work a clear name, or when you would copy it a second time | Copied code is repaired in one place and forgotten in the other."
+    wrong:
+      - "Only when the program has more than 1,000 lines | Much earlier."
+      - "For every single line | Then nobody can follow it any more."
+interview:
+  q: "How do you make sure that a script you wrote gives the right result?"
+  a: "I split it into small functions, because I can test a small thing. For each function I write a few tests with data to which I know the answer: a normal case, the borders, and the unpleasant ones, such as an empty file or a damaged line. I catch only the errors that I expect, and I count what I skip and print the number, so that nobody believes the result is complete when it is not. Before I use the script for something important, I check a few results by hand against the raw data. And I keep the tests, because the next change may break something that works today."
+  points:
+    - "Small functions, and data with a known answer"
+    - "Borders and bad input"
+    - "You count what you skip"
+cards:
+  - "How do you define a function? | def name(parameter): and then an indented block"
+  - "What does a function give back without return? | None"
+  - "How do you use a module? | import ipaddress, and then ipaddress.ip_address(...)"
+  - "How do you catch an error? | try: ... except ValueError: ..."
+  - "Why never except: pass? | It hides every error, also those that you should know about."
+  - "What does assert do? | It stops the program if something is not true. Good for tests."
+  - "What belongs between three quotation marks under def? | A short sentence that says what the function does."
+checked: 2027-01-02
+sources:
+  - "Python documentation: Defining functions | https://docs.python.org/3/tutorial/controlflow.html#defining-functions"
+  - "Python documentation: Errors and exceptions | https://docs.python.org/3/tutorial/errors.html"
+  - "Python documentation: ipaddress | https://docs.python.org/3/library/ipaddress.html"
+  - "Python documentation: Modules | https://docs.python.org/3/tutorial/modules.html"
+---
+
+<Moment>
+
+Thursday. Farhan wants to try your program from Wednesday on a real log. It runs for a second, and then the screen is full of red. `ValueError: not enough values to unpack`. “What did you do?” you ask. “Nothing,” says Farhan. “I gave it a file. There is an empty line in it.” Farhan grins. “Welcome to software.”
+
+</Moment>
+
+Your programs work, as long as the world is tidy. Today you learn two things that make a tool out of a program: **functions**, which cut work into pieces with names, and **errors**, which you expect before they come.
+
+## A machine with a name
+
+You have used functions all week: `print`, `len`, `int`. Now you make your own:
+
+```python
+def minutes_between(start, end):
+    """Give the minutes between two times such as "10:42" and "10:58"."""
+    h1, m1 = start.split(":")
+    h2, m2 = end.split(":")
+    return (int(h2) * 60 + int(m2)) - (int(h1) * 60 + int(m1))
+
+print(minutes_between("10:42", "10:58"))
+print(minutes_between("09:50", "11:05"))
+```
+
+`def` makes the <Term id="function">function</Term>. In brackets stand the *parameters*, the names for what comes in. `return` gives the result back and ends the function. The sentence in three quotation marks says what it does, and editors show it to everybody who uses it.
+
+<Scene id="function-machine" />
+
+One rule makes your life easier: **a function gives back its result, and does not print it.** A printed number is lost for the program. A returned one can be compared, stored, tested, or printed after all.
+
+## Tools that others have made
+
+Much of what you need already exists. Python brings a big box of *modules*, and you open them with `import`:
+
+```python
+import ipaddress
+
+office = ipaddress.ip_network("10.20.0.0/16")
+print(ipaddress.ip_address("10.20.10.14") in office)
+print(ipaddress.ip_address("192.0.2.150") in office)
+```
+
+You could check addresses by comparing the beginning of the text. Then `10.200.1.1` would belong to `10.20`, and you would have a mistake that shows up in spring. Somebody has already thought about it. Use their work.
+
+These modules will meet you again and again: `datetime` for times, `re` for patterns, `json` and `csv` for data, `pathlib` for files, `hashlib` for fingerprints. They are part of Python, and nothing has to be installed.
+
+## Expect the unexpected
+
+When something goes wrong, Python *raises* an <Term id="exception">exception</Term>. If nobody catches it, the program stops. Often that is right. But if you know in advance what may happen, you can answer:
+
+```python
+def is_ours(address):
+    """Say whether an address belongs to our own network."""
+    try:
+        return ipaddress.ip_address(address) in office
+    except ValueError:
+        return False
+
+print(is_ours("10.20.10.14"), is_ours("printer"))
+```
+
+*Try this. If a ValueError comes, do that instead.* Three rules keep this safe:
+
+1. **Name the error you expect.** `except ValueError`, and not just `except`.
+2. **Put only the risky line into the try block,** and not half of the program.
+3. **Never hide it in silence.** Count it, print it, or give back something that says “no”.
+
+The opposite of all three is `except: pass`. It is the most dangerous line in Python, and you will find it in very many programs. It means: *whatever happens, tell nobody.* In security, that is exactly what the attacker wants.
+
+<Predict ask="A function reads a log and skips damaged lines without a word. Why is that worse than a program that stops?">
+
+If a program stops, you know that something is wrong. If it skips in silence, you get a clean report about half of the file, and you believe it. An attacker who knows this can even damage lines on purpose, so that theirs are skipped. So: skip, count, and put the number into the report.
+
+</Predict>
+
+## Often, no error is needed
+
+You can also look before you leap. For a line of a log, this is the clearer way:
+
+```python
+def parse(line):
+    """Turn one line into a dictionary, or give None if it is damaged."""
+    parts = line.split()
+    if len(parts) != 4:
+        return None
+    return {"time": parts[0], "user": parts[1], "address": parts[2], "result": parts[3]}
+
+print(parse("03:45 j.tanaka 192.0.2.150 FAIL"))
+print(parse("half a line"))
+```
+
+`None` is a value of its own, and it means *nothing*. Whoever calls the function can ask for it with `if event is None:`.
+
+## Test it while you still remember
+
+How do you know that it is right? You try it. And when you have tried it, keep the attempt:
+
+```python
+assert minutes_between("10:42", "10:58") == 16
+assert parse("") is None
+assert parse("03:45 j.tanaka 192.0.2.150 FAIL")["user"] == "j.tanaka"
+print("All good.")
+```
+
+`assert` says: *this must be true.* If it is not, the program stops right there. Such lines are called <Term id="unit-test">tests</Term>. They take a minute to write, and they work for you every time you change something. Choose three kinds: the normal case, the borders, and the nasty ones.
+
+<Lab id="careful-functions" />
+
+<CheckTheAI
+  asked="Write a Python function that tells me whether an IP address is from outside, and does not crash on bad input."
+  claims={[
+    { text: 'The module ipaddress reads addresses and raises a ValueError for text that is no address.', why: 'Right.' },
+    { text: 'Use try and except ValueError, and decide what bad input should mean.', why: 'Right. And the decision should stand in the description of the function.' },
+    { text: 'ip_address(x).is_private is True exactly for the addresses of your own company.', wrong: true, why: 'It is true for all addresses that are not meant for the open internet, also for networks that are not yours, and for ranges that are reserved for examples in books. And a company may own public addresses, too. So compare with the list of your own networks. “Private” and “ours” are two different questions.' },
+    { text: 'Write a test for an address inside, one outside, and for nonsense.', why: 'Exactly the three kinds.' },
+  ]}
+/>
+
+## What to remember
+
+- One piece of work, one name. Return it, do not print it.
+- Use the modules of Python before you build your own.
+- Catch what you expect, where you expect it. Never `except: pass`.
+- Skip, count, and say so.
+- A test is a question to which you already know the answer.

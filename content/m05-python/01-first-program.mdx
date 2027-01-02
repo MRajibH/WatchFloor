@@ -1,0 +1,187 @@
+---
+title: Your first program
+summary: Stop typing the same sentence every evening. Five lines of Python calculate the numbers, build the sentence, and never make a slip at the end of a long day.
+minutes: 100
+objectives:
+  - Explain what a program is, and in which order it runs
+  - Store values in variables, and give them good names
+  - Tell text from numbers, and turn one into the other
+  - Build a sentence with an f-string
+  - Read an error message without fear
+scene: variables-boxes
+lab: status-line
+secplus: ["4.automation"]
+quiz:
+  - q: "What does `minutes = 58 - 42` do?"
+    right: "It works out 16, and then puts the name minutes on it | The right side always comes first."
+    wrong:
+      - "It checks whether minutes is 16 | A check is written with two equals signs."
+      - "It stores the text 58 - 42 | Without quotation marks, Python calculates."
+  - q: "`open_cases = \"3\"`. What happens with `open_cases + 1`?"
+    right: "An error, because one is text and the other is a number | int(open_cases) + 1 works."
+    wrong:
+      - "The result is 4 | Python does not guess what you mean."
+      - "The result is 31 | Some other languages do that. Python refuses."
+  - q: "What is the `f` in `f\"{user} signed in\"` for?"
+    right: "It lets Python fill in the values for the names in curly brackets | Without the f, the brackets stay as they are."
+    wrong:
+      - "It makes the text bold | Python does not care about looks."
+      - "It stands for file | Files are opened with open()."
+  - q: "Python says: `NameError: name 'minute' is not defined`. What is the most likely reason?"
+    right: "A typing mistake. The variable is called minutes | Read the name in the message letter by letter."
+    wrong:
+      - "Python is not installed correctly | Then you would not see this message."
+      - "The number is too big | That has nothing to do with the name."
+  - q: "Which name is best for the number of failed sign-ins?"
+    right: "`failed_signins` | You will still understand it in six months."
+    wrong:
+      - "`x` | Short, and after a week nobody knows what it is."
+      - "`failed signins` | A name may not contain a blank."
+interview:
+  q: "You have no degree in computer science. Why did you learn Python, and how?"
+  a: "I saw that I did the same things again and again: the same counts, the same sentence for the handover, the same search in a log. So I began with a very small program that wrote my status line, and made it better every week. I learned by solving real tasks and not by reading a book from front to back. Today I can read a log file, count what matters, ask a web service, and write a test for it. I am not a software developer, and I do not pretend to be. But I can write a small tool, and, just as important, I can read one and tell you whether its result is right."
+  points:
+    - "You learned it for a reason"
+    - "You can name what you have built"
+    - "You are honest about your level"
+cards:
+  - "In which order does Python run a program? | From top to bottom, one line after the other."
+  - "What is a variable? | A name for a value."
+  - "How do you turn the text \"42\" into a number? | int(\"42\")"
+  - "How do you put a value into a text? | With an f-string: f\"{name} is here\""
+  - "What does # mean? | A comment for people. Python ignores the rest of the line."
+  - "= or ==? | One equals sign stores a value. Two ask whether things are equal."
+  - "Where do you begin to read an error message? | At the last line. It says what happened. Above it stands the line number."
+checked: 2027-01-02
+sources:
+  - "Python documentation: An informal introduction | https://docs.python.org/3/tutorial/introduction.html"
+  - "Python documentation: f-strings | https://docs.python.org/3/tutorial/inputoutput.html#formatted-string-literals"
+  - "Python: Downloads | https://www.python.org/downloads/"
+---
+
+<Moment>
+
+Monday, the first of February, five o'clock. For the night shift, Tomasz types a sentence, as he does every evening: “LF-WS-019 was open for 16 minutes.” Then he corrects it, because he has calculated 26. “Every day the same sentence,” he says, “and every day another mistake.” Priya looks at you. “That is not a typing problem. That is a job for a program. Do you want to write your first one?”
+
+</Moment>
+
+You have already programmed. In module 3, you wrote a script with a loop and a condition, and in module 4 you filtered objects. Now comes a language that is made for more: <Term id="python">Python</Term>. It reads almost like English, it runs everywhere, and almost half of all entry-level security jobs ask for it.
+
+## What a program is
+
+A program is a list of instructions in a text file. Python carries them out **from top to bottom, one line after the other.** That is the whole secret.
+
+```python
+print("Good evening, night shift.")
+print(58 - 42)
+```
+
+The first line shows a text. The second calculates, and shows 16. Text stands in quotation marks. Without them, Python takes it for a name or a calculation.
+
+<Scene id="variables-boxes" />
+
+## Names for values
+
+A <Term id="variable">variable</Term> is a name for a value. You make one with a single equals sign:
+
+```python
+device = "LF-WS-019"
+start = 42
+end = 58
+minutes = end - start
+print(minutes)
+```
+
+Read the fourth line from right to left: *calculate 58 minus 42, and call the result minutes.* Later in the program you use the name, and not the number. If the facts change, you change one line, and everything that follows is right again.
+
+Choose names that you will understand in six months. `failed_signins` is good, and `x` is not. A name may contain letters, digits, and the underscore, and it may not begin with a digit. Capitals matter: `Start` and `start` are two different names.
+
+## Text or number?
+
+Every value has a type, and you will need four of them:
+
+| Type | Example | What it is |
+|---|---|---|
+| `str` | `"LF-WS-019"` | Text, a *string* of letters |
+| `int` | `42` | A whole number |
+| `float` | `7.5` | A number with a point |
+| `bool` | `True`, `False` | Yes or no |
+
+Here lies the most frequent mistake of all beginners, and it happens to professionals too. Whatever comes from a file, a form, or the keyboard is **always text**, even if it looks like a number:
+
+```python
+open_cases = "3"
+print(int(open_cases) + 1)
+print(type(open_cases))
+```
+
+`"3" + 1` stops with an error. `int( )` makes a number out of the text, and `str( )` does the opposite.
+
+<Predict ask="What does Python print for &quot;3&quot; * 4 ?">
+
+`3333`. Text times a number repeats the text. This is useful for a line of hyphens, `"-" * 40`, and dangerous when you believe that you are calculating. No error, no warning, only a wrong result. If a number looks strange, check its type first.
+
+</Predict>
+
+## A sentence with gaps
+
+You could glue text together with plus signs. There is a better way, the *f-string*. Put an `f` in front of the quotation mark, and names into curly brackets:
+
+```python
+line = f"{device} was open for {minutes} minutes."
+print(line)
+print(f"That is {minutes / 60:.1f} hours.")
+```
+
+You may also calculate inside the brackets. `:.1f` means: one digit after the point.
+
+## When it goes wrong
+
+It will go wrong. Every day, for everybody. Python then prints a <Term id="traceback">traceback</Term>, and it looks worse than it is:
+
+```text
+Traceback (most recent call last):
+  File "status.py", line 5, in <module>
+    print(minute)
+          ^^^^^^
+NameError: name 'minute' is not defined. Did you mean: 'minutes'?
+```
+
+**Read the last line first.** It says what happened. Then look for the line number, and go there. Here, one letter is missing, and Python even guesses which one. These four messages make up most of your first months:
+
+| Message | Usually means |
+|---|---|
+| `NameError` | A typing mistake in a name, or the name comes only later |
+| `SyntaxError` | A bracket, a colon, or a quotation mark is missing, often in the line *before* |
+| `TypeError` | Text and number have been mixed |
+| `IndentationError` | The blanks at the beginning of a line are not right |
+
+<Lab id="status-line" />
+
+## Python on your own computer
+
+The labs run in your browser. For your own programs, install Python, currently <Fact id="py.version" />, from *python.org*, or on Linux from the packages of your system. It may already be there:
+
+```text
+python3 --version
+python3 status.py
+```
+
+On Windows, the command is usually `py`. To write, use a real editor with colours, such as Visual Studio Code. A word processor will not do, because it puts invisible things into the text.
+
+<CheckTheAI
+  asked="My Python program should add 1 to a number that the user types, but it stops with an error. Why?"
+  claims={[
+    { text: 'input() always gives text, even if the user types a number.', why: 'Right. This is the key to the problem.' },
+    { text: 'Convert it with int() before you calculate.', why: 'Right.' },
+    { text: 'If the user types something that is not a number, int() gives 0.', wrong: true, why: 'It does not. int("abc") stops with a ValueError. That is good, because a silent 0 would be a wrong number that nobody notices. In lesson 4 you will learn how to catch such an error and answer politely.' },
+    { text: 'You can check the type of a value with type().', why: 'Right, and this is the first thing to do when you are confused.' },
+  ]}
+/>
+
+## What to remember
+
+- From top to bottom, line by line. The right side first, then the name.
+- Text stands in quotation marks. What comes from outside is always text.
+- f-strings fill in values.
+- Read the last line of an error first. It is a hint, and not a scolding.

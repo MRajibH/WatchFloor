@@ -2,7 +2,7 @@
 
 A cybersecurity course that takes a complete beginner to job-ready. It is a static website: no server, no accounts, no tracking.
 
-**Status:** 47 of 192 lessons are written. Modules 0 to 4 are complete, and there is one preview lesson each from Python, web security, and the SOC module.
+**Status:** 56 of 192 lessons are written. Part 1 (modules 0 to 5) is complete, and there is one preview lesson each from web security and the SOC module.
 
 ## Run it
 
@@ -64,6 +64,6 @@ NEXT_PUBLIC_BASE_PATH=/watchfloor npm run build
 
 - Simple English. Explain a technical word the first time, or link it with `<Term>`.
 - Never write an exam code, version, or statistic by hand. Put it in `content/facts.ts`.
-- Every code sample must run. The tests execute them, and compare the practice shell with the real Bash. The practice PowerShell is compared with 549 recorded answers of the real PowerShell 7.6. Commands that exist only on Windows are checked against Microsoft's documentation, not against a real Windows.
+- Every code sample must run. The tests execute them, and compare the practice shell with the real Bash and the real Git. The practice PowerShell is compared with 549 recorded answers of the real PowerShell 7.6. Commands that exist only on Windows are checked against Microsoft's documentation, not against a real Windows.
 - Each attack comes with how to notice it and how to fix it. Targets are pretend systems or the learner's own machines.
 - Original questions only. Never real exam questions.

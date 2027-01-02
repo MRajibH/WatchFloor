@@ -99,6 +99,18 @@ export const facts = {
     value: 'Windows 11, version 26H2', what: 'Newest Windows version with a published Microsoft security baseline',
     ...from('Microsoft Security Baselines blog', 'https://techcommunity.microsoft.com/blog/microsoft-security-baselines/windows-11-version-26h2-security-baseline/4560382', '2027-10-31', '2026-12-28'),
   },
+  'py.version': {
+    value: 'Python 3.15', what: 'Current version of Python',
+    ...from('Python, downloads page', 'https://www.python.org/downloads/', '2027-10-31', '2027-01-02'),
+  },
+  'ai.codeflaws': {
+    value: '44%', what: 'Share of code-writing tasks in which AI models produced a known security flaw, in tests of 2026',
+    ...from('Veracode, 2026 GenAI Code Security Report', 'https://www.veracode.com/blog/2026-genai-code-security-report-ai-risk', '2027-08-31', '2027-01-02'),
+  },
+  'ai.packages': {
+    value: '5%', what: 'About how many of the packages that commercial AI models suggested did not exist, in a large study. For open models it was over 21%',
+    ...from('Spracklen and others, We Have a Package for You!', 'https://arxiv.org/abs/2406.10279', '2027-12-31', '2027-01-02'),
+  },
 } satisfies Record<string, Fact>;
 
 export type FactId = keyof typeof facts;

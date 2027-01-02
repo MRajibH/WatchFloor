@@ -1,0 +1,200 @@
+---
+title: Lists, dictionaries, and sets
+summary: Three ways to keep things in a program, and one simple subtraction that finds accounts nobody should have any more.
+minutes: 120
+objectives:
+  - Choose between a list, a dictionary, and a set, and give a reason
+  - Count with a dictionary
+  - Compare two lists with sets, and read the difference
+  - Group things, such as all users of one computer
+scene: data-shapes
+lab: people-and-accounts
+secplus: ["4.automation", "4.identity", "4.investigation"]
+quiz:
+  - q: "You want to know how many *different* users an address has tried. What do you use?"
+    right: "A set, because nothing can be in it twice | len() of the set is the answer."
+    wrong:
+      - "A list | It would count the same user several times."
+      - "A text | You would have to cut it again each time."
+  - q: "What does `set(accounts) - set(staff)` give?"
+    right: "Accounts that have no person on the staff list | The order matters: what is on the left, and not on the right."
+    wrong:
+      - "People without an account | That is the other way round."
+      - "The number of accounts minus the number of people | It gives names, not a number."
+  - q: "`team_of[\"x.unknown\"]` stops with a KeyError. How do you avoid that?"
+    right: "`team_of.get(\"x.unknown\", \"?\")` gives a substitute if the label is missing | Or ask first with in."
+    wrong:
+      - "Write the label in capitals | It is still missing."
+      - "Use a list | A list does not know labels at all."
+  - q: "What is `users[0]` in the list `users = [\"amara\", \"noor\"]`?"
+    right: "amara | Counting begins at 0."
+    wrong:
+      - "noor | That is users[1]."
+      - "An error, because there is no number 0 | In Python, the first place is 0."
+  - q: "Two lists that should be the same differ in capital letters: `A.Okafor` and `a.okafor`. What happens when you compare them as sets?"
+    right: "They count as two different people, so you get false findings | Bring both into the same form first, for example with lower()."
+    wrong:
+      - "Python sees that they are the same person | It compares letter by letter."
+      - "The program stops with an error | It runs, and gives a wrong answer."
+interview:
+  q: "How would you find accounts of people who have left the company?"
+  a: "I need two lists: the people from human resources, and the open accounts from the directory. I bring both into the same form, small letters and no blanks, put them into sets, and subtract one from the other. What is left are accounts without a person. Some of them are fine, such as service accounts, so I keep a third list with known exceptions, and each of them has an owner. The rest I discuss with human resources before I close anything, because a name may just be spelled differently. Then I let the script run every month. The comparison takes seconds. Getting a correct list of people is the real work."
+  points:
+    - "Two sources, brought into the same form"
+    - "Exceptions with an owner"
+    - "You ask before you close an account"
+cards:
+  - "List, dictionary, set: which brackets? | [ ] for a list, { : } for a dictionary, { } with single values for a set."
+  - "When do you use a dictionary? | When a label should lead to a value."
+  - "What is special about a set? | Nothing is in it twice, and “is it in there?” is very fast."
+  - "How do you get what is in a and not in b? | set(a) - set(b)"
+  - "How do you get what is in both? | set(a) & set(b)"
+  - "How do you count with a dictionary? | d[key] = d.get(key, 0) + 1"
+  - "How do you go through a dictionary? | for key, value in d.items():"
+checked: 2027-01-02
+sources:
+  - "Python documentation: Data structures | https://docs.python.org/3/tutorial/datastructures.html"
+  - "Python documentation: Set types | https://docs.python.org/3/library/stdtypes.html#set-types-set-frozenset"
+  - "CIS Critical Security Controls: Account management | https://www.cisecurity.org/controls/account-management"
+---
+
+<Moment>
+
+Wednesday, third of February. Noor stands at your desk, with a list. “Two colleagues left on Sunday. I sent an email to IT, as always. But since last week I ask myself: does anybody check whether their accounts are really closed?” Noor puts the paper down. “I would like to be the one who finds something, for once.”
+
+</Moment>
+
+Noor has just asked one of the best questions in security. *Do two things that should agree really agree?* To answer it, your program must hold many values at once. Python has three main ways to do this.
+
+## A list keeps the order
+
+A <Term id="list">list</Term> holds things in a row. You know it from the last lesson:
+
+```python
+logins = ["a.okafor", "d.reyes", "a.okafor"]
+print(logins[0])
+print(logins[-1])
+print(len(logins))
+logins.append("f.karim")
+```
+
+The first place has the number **0**, and -1 is the last. The same thing may be in it several times. Use a list when the order matters, as with events.
+
+## A dictionary has labels
+
+A <Term id="dictionary">dictionary</Term> does not have numbers, it has labels. Each one leads to a value:
+
+```python
+team_of = {"n.haddad": "HR", "f.karim": "IT", "a.okafor": "Finance"}
+print(team_of["f.karim"])
+print(team_of.get("x.unknown", "no team"))
+
+for user, team in team_of.items():
+    print(user, "works in", team)
+```
+
+With square brackets, a missing label stops the program with a `KeyError`. `get` is milder and takes a substitute. Both are useful: brackets when the label *must* be there, and `get` when it *may* be missing.
+
+Dictionaries are the best counters there are. This pattern is worth learning by heart:
+
+```python
+per_team = {}
+for team in team_of.values():
+    per_team[team] = per_team.get(team, 0) + 1
+print(per_team)
+```
+
+*Take the number so far, or 0 if there is none yet, and add 1.*
+
+## A set knows who is in it
+
+A <Term id="set">set</Term> is a bag. It has no order, and nothing is in it twice:
+
+```python
+tried = {"root", "admin", "root", "guest"}
+print(len(tried))
+print("admin" in tried)
+```
+
+The answer to the first question is 3. This is exactly what you need whenever the question contains the word **different**: how many *different* users, how many *different* addresses.
+
+<Scene id="data-shapes" />
+
+## Comparing is subtracting
+
+Now the trick for which Noor came:
+
+```python
+staff = ["a.okafor", "d.reyes", "m.keller"]
+accounts = ["a.okafor", "d.reyes", "v.rossi"]
+
+print(set(accounts) - set(staff))
+print(set(staff) - set(accounts))
+print(set(staff) & set(accounts))
+```
+
+What has an account, and is not on the staff list? Who works here, and has no account? Who is in both? Three questions, three signs.
+
+This little subtraction appears again and again in your work. You did it by eye in module 3, with the list of administrators. Wherever there is a list of what *should* be and a list of what *is*, the difference is your finding:
+
+| What should be | What is | The difference |
+|---|---|---|
+| People from HR | Accounts in the directory | People who left, and forgotten tests |
+| Approved administrators | Members of the group | Somebody you must talk to |
+| Computers in the inventory | Computers on the network | Devices that nobody knows |
+| Approved services | Open ports | Doors that nobody needs |
+
+<Predict ask="Human resources writes Amara.Okafor, and the directory a.okafor. What does the subtraction say?">
+
+It reports Amara twice: as a person without an account, and as an account without a person. Both are wrong. Before you compare, both lists must speak the same language: small letters, no blanks at the ends, the same form of the name. `name.strip().lower()` does most of it. In practice, this cleaning is more work than the comparing.
+
+</Predict>
+
+## Grouping: one label, many things
+
+Often a label should lead to *several* things, for example a computer to all its users. Then the value is itself a set:
+
+```python
+logins = [("LF-WS-014", "a.okafor"), ("LF-WH-003", "d.reyes"), ("LF-WH-003", "v.rossi")]
+
+users_of = {}
+for device, user in logins:
+    users_of.setdefault(device, set()).add(user)
+
+for device, users in users_of.items():
+    print(device, len(users), sorted(users))
+```
+
+`setdefault` means: *give me the set for this device, and make an empty one if there is none yet.* In lesson 5, the same pattern will find an attack.
+
+There is also a short form for a new collection, called a *comprehension*. You will see it in many programs. Read it from the middle: *for each device and its users, if there are more than one, take the device.*
+
+```python
+shared = {device for device, users in users_of.items() if len(users) > 1}
+print(shared)
+```
+
+<Lab id="people-and-accounts" />
+
+<Callout kind="careful" title="Before you close anything">
+
+Your result is a question, and not a verdict. An account without a person can be a service, a new colleague whose papers are late, or a name that was spelled differently. Ask the owner of the list. Somebody whose account is closed on their first day will not forget it.
+
+</Callout>
+
+<CheckTheAI
+  asked="How do I find users who are in the directory but not in the HR list, in Python?"
+  claims={[
+    { text: 'Turn both lists into sets, and subtract: set(directory) - set(hr).', why: 'Right, and in the right order.' },
+    { text: 'The result keeps the order of the directory, so the newest accounts are at the end.', wrong: true, why: 'A set has no order at all. The names come out mixed, and perhaps differently each time. If you read something into the order, you read something that is not there. Use sorted() for a clean list, and take the date of an account from the directory, and not from its place.' },
+    { text: 'Use lower() and strip() on all names first.', why: 'Very good. Otherwise capitals and blanks produce false findings.' },
+    { text: 'Service accounts will show up too, so keep a list of known exceptions.', why: 'Right.' },
+  ]}
+/>
+
+## What to remember
+
+- Order: list. Labels: dictionary. Different ones: set.
+- What should be, minus what is, and the other way round. Most findings are differences.
+- Clean first, compare afterwards.
+- `d.get(key, 0) + 1` counts, and `d.setdefault(key, set()).add(x)` groups.
