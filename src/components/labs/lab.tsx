@@ -26,6 +26,8 @@ const engines = {
   script: dynamic(() => import('./engines/script'), { loading: Opening }),
   web: dynamic(() => import('./engines/web'), { loading: Opening }),
   siem: dynamic(() => import('./engines/siem'), { loading: Opening }),
+  inbox: dynamic(() => import('./engines/inbox'), { loading: Opening }),
+  patch: dynamic(() => import('./engines/patch'), { loading: Opening }),
 } as unknown as Record<LabConfig['engine'], ComponentType<EngineProps<LabConfig>>>;
 
 const none: string[] = [];

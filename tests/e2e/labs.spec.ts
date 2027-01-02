@@ -12,6 +12,12 @@ import regexLab from '../../content/labs/pull-out-the-indicators.ts';
 import reviewLab from '../../content/labs/review-the-code.ts';
 import projectLab from '../../content/labs/signin-report.ts';
 import statusLab from '../../content/labs/status-line.ts';
+import inboxLab from '../../content/labs/real-or-fake.ts';
+import mfaLab from '../../content/labs/who-has-no-mfa.ts';
+import patchLab from '../../content/labs/patch-first.ts';
+import doorLab from '../../content/labs/the-doorkeeper.ts';
+import restoreLab from '../../content/labs/restore-the-rates.ts';
+import { deadline, deadlines } from '../../src/lib/engines/patch.ts';
 import eventLab from '../../content/labs/tuesday-on-the-laptop.ts';
 import alarmLab from '../../content/labs/which-alarm.ts';
 import { expect, finished, seed, test } from './helpers.ts';
@@ -215,7 +221,7 @@ test('event viewer: filter, open, and answer, with the mouse and the keyboard', 
 });
 
 // Every Python lab is finished once in a real browser, with the Python that learners get.
-for (const lab of [statusLab, alarmLab, peopleLab, functionsLab, regexLab, apiLab, projectLab, reviewLab]) {
+for (const lab of [statusLab, alarmLab, peopleLab, functionsLab, regexLab, apiLab, projectLab, reviewLab, doorLab]) {
   test(`Python lab: ${lab.id} starts open and can be finished`, async ({ page }) => {
     test.setTimeout(45_000);
     await open(page, lab.id);
@@ -240,4 +246,63 @@ test('Git: publish the tool, and get past push protection after a mistake', asyn
   for (const c of [`sed -i 's/^KEY = .*/KEY = os.environ["INTEL_KEY"]/' lookup.py`, 'git add lookup.py', 'git commit --amend --no-edit', 'git switch main', 'git merge intel-lookup', 'git push -u origin main']) await type(c);
   await expect(page.getByText(/\[new branch\] {6}main -> main/)).toBeVisible();
   await done(page);
+});
+
+test('phishing inspector: look closer, mark the signs, and decide', async ({ page }) => {
+  await open(page, 'real-or-fake');
+  const list = page.getByRole('list', { name: 'Messages' });
+  for (const m of inboxLab.messages) {
+    await list.getByRole('button', { name: new RegExp(m.subject.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) }).click();
+    for (const c of m.clues) {
+      if (c.closer) { await page.getByRole('button', { name: `Look closer: ${c.label}` }).click(); await expect(page.getByText(c.closer)).toBeVisible(); }
+      if (c.sign) await page.getByRole('checkbox', { name: `Warning sign: ${c.label}` }).check();
+    }
+    await page.getByRole('group', { name: 'Your decision' }).getByRole('button', { name: inboxLab.verdicts.find((v) => v.id === m.verdict)!.label }).click();
+    await expect(page.getByText('Right: ')).toBeVisible();
+  }
+  await expect(page.getByText('7 of 7 decisions were right.')).toBeVisible();
+  await done(page);
+});
+
+test('phishing inspector: on a phone, calling everything an attack does not finish the lab', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await open(page, 'real-or-fake');
+  for (const [i] of inboxLab.messages.entries()) {
+    await page.getByRole('button', { name: inboxLab.verdicts[0]!.label }).click();
+    if (i < inboxLab.messages.length - 1) { await page.getByRole('button', { name: 'Next message' }).click(); await expect(page.getByRole('heading', { name: inboxLab.messages[i + 1]!.subject })).toBeInViewport(); }
+  }
+  await expect(page.getByText('4 of 7 decisions were right.')).toBeVisible();
+  await expect(page.getByText('Lab finished.')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Start this lab again' }).click();
+  await expect(page.getByText(/decisions were right/)).toHaveCount(0);
+});
+
+test('patch board: sort, give deadlines, correct a mistake, and defend the order', async ({ page }) => {
+  await open(page, 'patch-first');
+  await page.getByRole('button', { name: 'CVSS', exact: true }).click();
+  const check = page.getByRole('button', { name: 'Check the plan' });
+  await expect(check).toBeDisabled();
+  const give = (id: string, label: string) => page.getByRole('group', { name: `Deadline for ${id}` }).getByRole('button', { name: label }).click();
+  // First by score alone: everything from 9.0 on is urgent, the rest can wait.
+  for (const f of patchLab.flaws) await give(f.id, f.cvss >= 9 ? '3 days' : 'Next upgrade');
+  await check.click();
+  await expect(page.getByText('4 of 10 deadlines follow the rule.')).toBeVisible();
+  await expect(page.getByText('Defend your order')).toHaveCount(0);
+  for (const f of patchLab.flaws) await give(f.id, deadlines.find((d) => d.id === deadline(f))!.label);
+  await check.click();
+  await expect(page.getByText('10 of 10 deadlines follow the rule.')).toBeVisible();
+  await page.getByRole('button', { name: patchLab.question.options.find((o) => !o.correct)!.label }).click();
+  await page.getByRole('button', { name: patchLab.question.options.find((o) => o.correct)!.label }).click();
+  await page.getByLabel(/Write to Ingrid/).fill(patchLab.memo.example);
+  await done(page);
+});
+
+test('backups and sign-ins: two command-line labs of module 6 can be finished', async ({ page }) => {
+  for (const lab of [restoreLab, mfaLab]) {
+    await open(page, lab.id);
+    const line = page.getByLabel(/Command line/);
+    for (const goal of lab.goals) for (const [, c] of goal.hints[2].matchAll(/`([^`]+)`/g)) if (!lab.answers?.[goal.id]) { await line.fill(c!); await line.press('Enter'); }
+    for (const [id, a] of Object.entries(lab.answers ?? {})) { await page.getByLabel(a.label).fill(/`([^`]+)`/.exec(lab.goals.find((g) => g.id === id)!.hints[2])![1]!); await page.getByLabel(a.label).press('Enter'); }
+    await done(page);
+  }
 });

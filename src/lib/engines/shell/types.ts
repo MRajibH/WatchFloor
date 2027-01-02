@@ -50,8 +50,8 @@ export type World = {
   web?: Record<string, { status: number; headers?: Record<string, string>; body: string }>;
 };
 
-/** `blank` prints an empty line, and `bare` leaves out the line end, as echo -n does. */
-export type Result = { out: string; err?: string; code: number; clear?: boolean; blank?: boolean; bare?: boolean };
+/** `late` holds messages that come after the output. `blank` prints an empty line, and `bare` leaves out the line end, as echo -n does. */
+export type Result = { out: string; err?: string; late?: string; code: number; clear?: boolean; blank?: boolean; bare?: boolean };
 /** What one typed line did. `out` is everything that appeared on the screen. */
 export type Run = { out: string; code: number; clear?: boolean; line: string; argv: string[]; world: World };
 export type Cmd = { help: string; group: string; run: (args: string[], w: World, stdin: string | null) => Result };

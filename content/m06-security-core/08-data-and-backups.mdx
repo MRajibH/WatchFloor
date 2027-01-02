@@ -1,0 +1,188 @@
+---
+title: Protecting data and backups
+summary: You cannot protect everything equally, and you do not have to. Sort your data, keep less of it, and build a way back that works on the worst Friday of the year.
+minutes: 110
+objectives:
+  - Sort data by the harm it could do, and derive rules from that
+  - Protect data at rest, in motion, and in use
+  - Explain the 3-2-1-1-0 rule, and which part decides after ransomware
+  - Set RPO and RTO, and check whether your backups keep the promise
+  - Test a restore, and recognise a backup that is worthless
+scene: backup-race
+lab: restore-the-rates
+secplus: ["3.data", "3.resilience", "4.assets"]
+quiz:
+  - q: "The RPO for the freight rates is 24 hours. What follows from this?"
+    right: "There must be a good copy at least every 24 hours | The RPO says how much work you may lose."
+    wrong:
+      - "The system must run again after 24 hours | That is the RTO."
+      - "Backups are deleted after 24 hours | Then you could not go back further than one day."
+  - q: "Which copy helps most when an attacker has administrator rights?"
+    right: "One that nobody can change or delete, or that is not connected at all | The attacker can do whatever your administrator can."
+    wrong:
+      - "The one that runs most often | It is the first to be deleted."
+      - "The mirrored disk in the same server | A mirror copies the damage within a second."
+  - q: "All files are on a cloud drive that keeps every computer in step. Is that a backup?"
+    right: "Not by itself: if a file is broken or encrypted, the broken version is copied everywhere | Old versions and a second place make it better."
+    wrong:
+      - "Yes, because the cloud does not break | The cloud keeps exactly what you give it."
+      - "Yes, if the connection is encrypted | That protects the way, and not the file."
+  - q: "How do you recognise a good backup?"
+    right: "Somebody has restored from it recently, and the result was right | Everything else is a hope."
+    wrong:
+      - "The program says “completed successfully” | It has written something. Whether it can be read is another question."
+      - "It is very big | So is an encrypted one."
+  - q: "What is the best protection for data that you no longer need?"
+    right: "Delete it, as soon as the law allows | Nobody can steal what is not there."
+    wrong:
+      - "Encrypt it strongly | Good, but the key must be kept and protected for years."
+      - "Put it into an old folder | There it is forgotten by everybody, except by the attacker."
+interview:
+  q: "What would you check about the backups of a new customer?"
+  a: "I ask for the last restore test first: when was it, what was restored, and how long did it take? If there is none, I know the most important thing already. Then I look at whether a copy exists that an attacker with administrator rights cannot delete, so offline or locked for a fixed time, and whether the backup system has accounts of its own. Third, I compare the promise with reality: if the business can live with one lost day, is there really a good copy every day? Fourth, whether everything is included, also the cloud services, the settings, and the directory. And at the end I ask who knows how to do it, and whether the instructions are also on paper. During an attack, nobody can open the intranet."
+  points:
+    - "You begin with the restore, and not with the backup"
+    - "A copy that an administrator cannot delete"
+    - "You compare the promise with reality"
+cards:
+  - "RPO and RTO? | How much work may be lost, and how long may it stand still."
+  - "3-2-1-1-0? | Three copies, two kinds, one elsewhere, one locked or offline, zero errors in the restore test."
+  - "Three states of data? | At rest, in motion, and in use."
+  - "Full, differential, incremental? | Everything. Everything since the last full one. Only what has changed since the last backup of any kind."
+  - "Why is a mirror not a backup? | It copies mistakes and encryption within a second."
+  - "What is data classification for? | So that the few important data get strong protection, and the rest stays easy."
+  - "Masking or tokenisation? | Masking hides a part, as in •••• 4417. Tokenisation replaces the value with a stand-in."
+  - "How do you wipe an SSD? | With its own erase command, or by destroying the key with which it was encrypted. Not by overwriting."
+checked: 2027-01-02
+sources:
+  - "NCSC: Offline backups in an online world | https://www.ncsc.gov.uk/blog-post/offline-backups-in-an-online-world"
+  - "NCSC: Mitigating malware and ransomware attacks | https://www.ncsc.gov.uk/guidance/mitigating-malware-and-ransomware-attacks"
+  - "NIST SP 800-88 Rev. 2: Guidelines for Media Sanitization | https://csrc.nist.gov/pubs/sp/800/88/r2/final"
+  - "NIST SP 1800-25: Data Integrity, Protecting Assets Against Ransomware | https://csrc.nist.gov/pubs/sp/1800/25/final"
+  - "Help Net Security: Sophos enterprise ransomware report, December 2026 | https://helpnetsecurity.com/2026/12/03/sophos-enterprise-ransomware-recovery-report"
+  - "MITRE ATT&CK: Inhibit System Recovery | https://attack.mitre.org/techniques/T1490/"
+---
+
+<Moment>
+
+Wednesday, 10:05. “The freight rates are gone.” Lucas stands at your desk. The file is there, but inside is only the first line. Somebody imported an empty table on Tuesday afternoon. “No problem,” says Tomasz. “We have backups, every night, for six years.” Priya looks at him kindly. “When did you last restore one?” Tomasz opens his mouth, and closes it again.
+
+</Moment>
+
+Two questions decide about data. Which of it matters? And do you get it back? Most companies can answer the first one roughly, and believe that they can answer the second.
+
+## Not everything is a secret
+
+If everything is “confidential”, nothing is. People cannot treat 400,000 files carefully. So sort them, by one question: **what happens if this is in the newspaper tomorrow?** This is called <Term id="data-classification">data classification</Term>, and four drawers are enough:
+
+| Drawer | Harm | At Lanternfish | Rule |
+|---|---|---|---|
+| **Public** | None | Opening hours, job posts | Everyone may have it |
+| **Internal** | Small | Shift plans, instructions | Only inside the company |
+| **Confidential** | Serious | Customer list, freight rates, contracts | Only who needs it, encrypted on the way |
+| **Strictly confidential** | Very serious | Salaries, health data, passwords | A few people by name, every access recorded |
+
+Every drawer needs an **owner**: a person who decides who may see it. Usually that is not IT. For salaries it is Noor. IT is the *custodian*, who keeps it safe.
+
+Some data brings its own rules: names, addresses, health, card numbers. In the EU it is the GDPR, and elsewhere there are other laws. You will learn more about it in module 15. For now: **as soon as it is about people, ask somebody who knows the law.**
+
+And the cheapest protection of all: **do not have it.** Whoever does not store copies of passports cannot lose them. Ask of every table: do we still need this? Then delete it, as soon as the law allows.
+
+## Three states
+
+Data is never just “there”. It is in one of three states, and each needs something different:
+
+- **At rest,** on a disk or in a database. Protection: encryption of the disk, rights, a locked door.
+- **In motion,** on the line. Protection: TLS, VPN.
+- **In use,** open on the screen and in memory. The hardest one: whoever may read it can also photograph it. Protection: few rights, short sessions.
+
+Some more tools have names that you should recognise:
+
+- **Masking** shows only a part: `•••• •••• •••• 4417`.
+- **Tokenisation** replaces the real number with a stand-in. Only one system can translate it back.
+- **<Term id="dlp">DLP</Term>** looks at what leaves the company, and stops a table with 500 card numbers in an email. It helps against accidents. Against somebody who wants it, it helps little.
+- **Safe deletion:** a file in the bin is still there. Before a disk leaves the company, use the erase command of the drive, or destroy the key with which it was encrypted. For old disks with the worst secrets, there is the shredder.
+
+## The way back
+
+Everything up to here makes it less likely that something happens. Now to the day on which it has happened.
+
+<Scene id="backup-race" />
+
+You should know the old rule by heart: **3-2-1.** Three copies, on two kinds of storage, one of them in another place. It comes from a time of fires and broken disks. Against attackers, two more numbers were added:
+
+- **1 copy that nobody can touch.** Either it is *offline*, so really disconnected. Or it is an <Term id="immutable-backup">immutable backup</Term>, locked for a fixed time, for everybody.
+- **0 errors** at the last restore test.
+
+Why is the fourth number so important? Because attackers look for the backups *first*. Whoever can restore does not pay. So they try to delete every copy they can reach before they lock a single file. And they can reach everything that your administrator can reach. The backup system therefore needs accounts of its own, its own sign-in with a second step, and no trust in the rest.
+
+The good news is that it works. In a large study from 2026, <Fact id="ransom.restore" /> of the big companies whose data had been encrypted used backups to get it back.
+
+## Two numbers that the business chooses
+
+- **<Term id="rpo">RPO</Term>:** how much work may we lose? It decides **how often** you make a backup.
+- **<Term id="rto">RTO</Term>:** how long may it stand still? It decides **how fast** you must be, and what it may cost.
+
+| System | RPO | RTO | Why |
+|---|---|---|---|
+| Customer portal | 1 hour | 4 hours | Customers see it at once |
+| Freight rates | 24 hours | 1 day | Changes once a day |
+| Training videos | 1 week | 2 weeks | Nobody is in a hurry |
+
+Do not invent these numbers yourself. Ask the people who work with it: “If it were Monday, and everything since Friday was gone, what would that mean?” Then you write down what it costs to keep this promise. Often the number suddenly becomes bigger, and that is fine. Now it is an honest one.
+
+<Predict ask="The backup runs every night at 23:00. At 22:00, the server breaks. How much work is lost? And how much, if you find out that the last two backups cannot be read?">
+
+In the first case, 23 hours. In the second case, 71: the last good copy is then two days older. So the real RPO does not depend on how often you *make* a backup. It depends on how often you make a **good** one, and you know that only if you test it.
+
+</Predict>
+
+## Testing is the real work
+
+A backup fails silently. The disk was full. A folder was never included. One bit has flipped. The password is known only to somebody who has left. You find all of this in one of two ways: in a test on a calm Wednesday, or on the night on which you need it.
+
+Here are the first steps of every check, on the practice computer:
+
+```bash
+ls -l /srv/backups
+ls -l /srv/backups/2027-02-21
+cat /srv/backups/2027-02-21/SHA256SUMS
+```
+
+The last file holds a fingerprint of every saved file, written in the same minute as the backup. If a file changes later, its fingerprint no longer fits. `sha256sum -c` compares the whole list for you.
+
+<Lab id="restore-the-rates" />
+
+Three more rules for the serious case:
+
+- **Restore beside it, and not over it.** The broken file is evidence. And perhaps your “good” copy is not good.
+- **Clean first, then restore.** Whoever puts the data back into a network in which the attacker still sits does it twice. And the attacker may have been there for weeks: an old backup can contain the door through which they came.
+- **Write down the order.** First the directory and DNS, then databases, then applications. Keep this page on paper. On the day you need it, the intranet will be gone.
+
+Bigger companies also keep a second place ready. A **hot site** runs all the time and takes over in minutes. A **warm site** has the machines, and needs hours or days. A **cold site** is a room with electricity. The price falls in the same order.
+
+<Callout kind="tip" title="Your own photos">
+
+The same rule holds at home, and it costs little: the original on your computer, a copy on a disk that you **unplug** afterwards, and a copy in the cloud. That is 3-2-1. Then do what nobody does: open three photos from the disk, today.
+
+</Callout>
+
+<CheckTheAI
+  asked="We mirror our server to a second one in real time. Do we still need a backup?"
+  claims={[
+    { text: 'Mirroring helps when the hardware of one server fails.', why: 'Right. That is what it is for.' },
+    { text: 'If somebody deletes a file, it is gone on both within a second.', why: 'Right, and ransomware is copied just as quickly.' },
+    { text: 'Since both servers hold the same data, the mirror replaces a backup.', wrong: true, why: 'The mirror has no yesterday. A backup is a way back in time, and a mirror knows only now. The model contradicts its own second sentence here. Read AI answers also for whether they fit together.' },
+    { text: 'You need a copy that cannot be reached from the server.', why: 'Right.' },
+  ]}
+/>
+
+## What to remember
+
+At eleven, the rates are back. 42 hours are missing, and Lucas types them in again, from emails. Tomasz has gone quiet. Then he takes the wall calendar and writes “RESTORE TEST” on the first Wednesday of every month, in red. “Six years,” he says. “We were lucky for six years.”
+
+- Sort by harm. Strong protection for little, and not weak protection for everything.
+- What you do not have, nobody can steal.
+- 3-2-1-1-0. The second 1 decides after an attack.
+- RPO: lost work. RTO: lost time. The business chooses, and you check.
+- A backup that nobody has ever restored is a hope.

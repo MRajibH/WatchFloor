@@ -45,5 +45,13 @@ describe('shell', () => {
   it('reads permission shorthand like chmod does', () => { expect(newMode(0o644, 'o-r')).toBe(0o640); expect(newMode(0o600, 'u+x,g=r')).toBe(0o740); expect(newMode(0o777, 'go=')).toBe(0o700); expect(newMode(0o644, '+x')).toBe(0o755); expect(newMode(0o644, 'zz')).toBeNull(); });
   it('stops processes, with permission', () => { expect(out('kill 1')).toMatch(/not permitted/); out('kill 900'); expect(w.procs).toHaveLength(1); });
   it('shows the network', () => { expect(out('ip route')).toBe('default via 10.20.10.1 dev eth0\n10.20.10.0/24 dev eth0 src 10.20.10.14'); expect(out('ping -c 2 lanternfish.example')).toMatch(/2 received, 0% packet loss/); expect(out('traceroute lanternfish.example').split('\n')).toHaveLength(3); expect(out('dig missing.example')).toMatch(/NXDOMAIN/); expect(out('ss -tulpn')).toMatch(/0.0.0.0:22.*sshd/); });
+  it('checks files against a list, with the words of the real sha256sum', () => {
+    out('sha256sum notes.txt logs/a.log > list.txt'); expect(out('sha256sum -c list.txt')).toBe('notes.txt: OK\nlogs/a.log: OK');
+    out('echo x >> logs/a.log'); expect(out('sha256sum -c list.txt')).toBe('notes.txt: OK\nlogs/a.log: FAILED\nsha256sum: WARNING: 1 computed checksum did NOT match'); expect(runLine('sha256sum -c list.txt', w).code).toBe(1);
+    expect(out('sha256sum --quiet -c list.txt')).toBe('logs/a.log: FAILED\nsha256sum: WARNING: 1 computed checksum did NOT match');
+    expect(out('sha256sum -c notes.txt')).toBe('sha256sum: notes.txt: no properly formatted checksum lines found');
+    out('rm logs/a.log'); expect(out('sha256sum -c list.txt')).toMatch(/logs\/a\.log: FAILED open or read[\s\S]*WARNING: 1 listed file could not be read/);
+    out('sha256sum notes.txt > ok.txt'); out('echo junk >> ok.txt'); expect(out('sha256sum -c ok.txt')).toBe('notes.txt: OK\nsha256sum: WARNING: 1 line is improperly formatted'); expect(runLine('sha256sum -c ok.txt', w).code).toBe(0);
+  });
   it('survives odd input', () => { for (const x of ['|', '&&', 'echo "', 'cat |', '> ', 'ls | | wc', '__proto__', 'constructor', 'cat __proto__']) expect(() => runLine(x, w)).not.toThrow(); expect('error' in lookup(w, '/constructor')).toBe(true); });
 });

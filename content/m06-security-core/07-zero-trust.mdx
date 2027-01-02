@@ -1,0 +1,187 @@
+---
+title: Zero trust and layered defence
+summary: The castle had one wall, and everybody inside was a friend. Learn what replaces it, build the doorkeeper yourself, and find out why nobody can sell it to you in a box.
+minutes: 110
+objectives:
+  - Explain why “inside” is no longer a proof of anything
+  - Name what zero trust checks at every request
+  - Build a small policy engine and read its decisions
+  - Plan several layers so that one failure is not the end
+  - Recognise zero trust as a plan, and not as a product
+scene: castle-or-doors
+lab: the-doorkeeper
+secplus: ["3.infrastructure", "4.identity"]
+quiz:
+  - q: "What does zero trust change about a request from the office network?"
+    right: "Nothing is given for free: it is checked like every other one | The place alone proves nothing."
+    wrong:
+      - "It is forbidden | Nothing is forbidden only because of the place."
+      - "It is checked only at night | At every request."
+  - q: "What does the policy engine need for its decision?"
+    right: "Who is asking, on which device, for what, and whether anything is unusual | The more it knows, the less it has to bother people."
+    wrong:
+      - "Only the IP address | That was the castle."
+      - "The CVSS score of the application | It may be one signal, but it says nothing about who is asking."
+  - q: "A customer says: “We have bought zero trust.” What is wrong with that?"
+    right: "It is a way of building, and not a product | There are products that help with parts of it."
+    wrong:
+      - "Nothing, there are many good ones | There are good parts. Nobody sells the whole."
+      - "It is too expensive for small companies | Many steps cost only work."
+  - q: "What does defence in depth mean?"
+    right: "Several different layers, so that one failure does not decide everything | Different is the important word."
+    wrong:
+      - "Two firewalls of the same kind, one behind the other | The same flaw opens both."
+      - "A very deep cellar for the servers | That is at best one of the layers."
+  - q: "An attacker has a laptop in the warehouse. What does segmentation achieve?"
+    right: "They reach only the few systems that the warehouse really needs | The break-in stays small, and the attempts show up."
+    wrong:
+      - "They are thrown out | Segmentation limits. It does not throw anybody out."
+      - "They cannot encrypt the laptop | They can. But not the file server."
+interview:
+  q: "How would you explain zero trust to a manager, and where would you start?"
+  a: "I would say: in the past, we checked people at the gate, and then they could go everywhere. Today, people work from home, the applications are in the cloud, and attackers come in through a colleague’s laptop. So we check at every door, and not only at the gate: who is it, is the device in order, and may this person use this application? For most people, it becomes even more convenient, because a passkey on a company laptop simply works. It is no product, but a way that takes years. I would begin with three steps: a list of our applications and who needs them, strong sign-ins for the sensitive ones, and separate networks for everything that cannot protect itself, such as cameras and old machines. Each of them helps on its own, even if we never reach the last step."
+  points:
+    - "A picture that everybody understands"
+    - "A way, and not a product"
+    - "Small first steps with a use of their own"
+cards:
+  - "Zero trust in one sentence? | Being inside is not a proof. Every request is checked: person, device, and right."
+  - "What does the policy engine do? | It decides: allow, ask for more, or block."
+  - "And the policy enforcement point? | It stands in front of the application and carries out the decision."
+  - "Three principles of zero trust? | Check explicitly, give as little as possible, and assume that somebody is already inside."
+  - "Defence in depth? | Several different layers, so that one failure does not decide everything."
+  - "What is microsegmentation? | Very small network parts, down to single applications."
+  - "Fail closed or fail open? | If the check breaks down: nobody gets through, or everybody does. Decide it before."
+checked: 2027-01-02
+sources:
+  - "NIST SP 800-207: Zero Trust Architecture | https://csrc.nist.gov/pubs/sp/800/207/final"
+  - "Microsoft Learn: What is Zero Trust? | https://learn.microsoft.com/en-us/security/zero-trust/zero-trust-overview"
+  - "MITRE ATT&CK: Network Segmentation | https://attack.mitre.org/mitigations/M1030/"
+---
+
+<Moment>
+
+Tuesday. A man in a very good suit has been in the meeting room with Ingrid for an hour. Through the door you hear the words “zero trust” eleven times. When he has gone, Ingrid puts a folder on Priya’s desk. “He says that we need this. It costs 90,000, and then we have zero trust.” Priya opens the folder, closes it, and smiles. “The idea is right,” she says. “But nobody can sell it to you. Give us one day, and we will show you the heart of it. It is about ten lines long.”
+
+</Moment>
+
+You will write these ten lines today.
+
+## Why the castle has fallen
+
+For thirty years, companies were built like castles. Outside the internet, inside the good people, and between them a wall: the <Term id="firewall">firewall</Term>. Whoever was inside was trusted. It was a good idea, as long as all the people and all the computers were in one building.
+
+Today:
+
+- Amara works two days a week at her kitchen table.
+- Mail and files are in the cloud, and so outside the wall.
+- Nordhafen Cranes have access to our system for orders.
+- And on 26 January, an attacker sat *inside*, on Noor’s laptop, because she had pasted one line.
+
+In all four cases, the question “inside or outside?” gives a wrong answer. Amara at home is a friend, and Noor’s laptop in the office was not. **The place says nothing about the trust.**
+
+<Scene id="castle-or-doors" />
+
+## Three sentences
+
+<Term id="zero-trust">Zero trust</Term> is an unfriendly name for a sensible idea. It does not mean that you distrust your colleagues. It means that the *network* does not vouch for anybody. Three sentences hold it together:
+
+1. **Check explicitly.** At every request, with everything that you know: person, device, application, and whether anything is unusual.
+2. **Give as little as possible.** Only this application, only as long as needed.
+3. **Assume that somebody is already inside.** And build so that it does not get them far.
+
+The third one sounds dark. In fact it takes a weight off you: you no longer have to be perfect at the gate.
+
+## Who decides
+
+The American standard for this, NIST SP 800-207, describes three parts. The names are dry, and the idea is simple:
+
+| Part | Task | In a house |
+|---|---|---|
+| **Policy enforcement point** | Stands in front of the application, and lets through or not | The door |
+| **Policy engine** | Decides by rules | The doorkeeper |
+| **Signals** | Tell the engine what it needs | Guest list, badge, and a look at the face |
+
+There are usually three answers, and not only two: **allow**, **block**, and **ask for more**. The third one is what makes it bearable. If Lucas signs in from a hotel abroad, nobody has to lock him out. The system says: “Unusual. Please show your passkey.” Done.
+
+Here is the idea in Python, for one single question:
+
+```python
+def door(person_ok, device_ok, allowed):
+    if not allowed:
+        return "block"
+    if not person_ok or not device_ok:
+        return "ask"
+    return "allow"
+
+print(door(person_ok=True, device_ok=True, allowed=True))
+print(door(person_ok=True, device_ok=False, allowed=True))
+print(door(person_ok=True, device_ok=True, allowed=False))
+```
+
+Note the order. The question “may they at all?” comes first. Whoever is not allowed to use payroll is not asked for a stronger proof. They are sent away. And note the last line of the function: you only arrive there if **nothing** has objected.
+
+<Predict ask="Your function looks at ten signals. One day, the service that knows the state of the devices breaks down. Should your doorkeeper now let everybody in, or nobody?">
+
+There is no answer that is always right, and so somebody must decide it before. For payroll: nobody, until it works again. This is called *fail closed*. For the alarm button in the warehouse: everybody. That is *fail open*. What is always wrong is not to know it, and to find out on a Monday morning.
+
+</Predict>
+
+<Lab id="the-doorkeeper" />
+
+## Layers, because every one of them fails
+
+Zero trust does not replace an older idea. It builds on it: **defence in depth**. Every protection fails one day. So you put several behind one another, and you choose *different* ones, so that the same mistake does not open them all.
+
+Take Noor’s Tuesday, and count how many layers would have been enough on their own:
+
+| Layer | What it would have done |
+|---|---|
+| Training | Noor knows the trick with the Run window |
+| Mail and web filter | The page does not open |
+| Approved programs only | The program does not start |
+| No administrator rights | No new account, no emptied log |
+| Separate networks | The laptop does not reach the domain controller directly |
+| Passkeys | The stolen password is worthless |
+| Logs in another place | We know everything, although the log is empty |
+| Backup that cannot be deleted | Even the worst case costs only one day |
+
+Eight layers. None of them is perfect, and none has to be. An attacker must get through all of them, one after the other, without being seen once.
+
+## Small rooms
+
+The strongest single measure against <Term id="lateral-movement">lateral movement</Term> is one that you have known since module 2: <Term id="segmentation">segmentation</Term>. At Lanternfish, it looks like this now:
+
+- **The office** reaches the applications, and no servers directly.
+- **The warehouse** reaches the label server and the intranet, and nothing else.
+- **Cameras, scales, door readers** have a network of their own. They cannot protect themselves, so nobody may reach them.
+- **Administration** works only from two special computers.
+- **Guests** reach the internet, and nothing of ours.
+
+If you take it further, down to single applications, it is called *microsegmentation*. For 140 people, five networks are a very good beginning.
+
+<Callout kind="job" title="How to answer the man in the suit">
+
+Ask three questions. *Which of our applications does it protect, and which not? What happens if your service breaks down? And what do we need to have in order before we can use it?* The honest answer to the third one is nearly always: a list of applications, a list of devices, and clean groups. You can begin with these tomorrow. They cost nothing but work, and without them, the 90,000 would be wasted.
+
+</Callout>
+
+<CheckTheAI
+  asked="Explain zero trust in four sentences for our management."
+  claims={[
+    { text: 'No request is trusted only because it comes from the company network.', why: 'Right, this is the core.' },
+    { text: 'Person, device, and right are checked at every access.', why: 'Right.' },
+    { text: 'With zero trust, you no longer need a firewall, and attacks are no longer possible.', wrong: true, why: 'Both halves are wrong. Firewalls separate your small rooms and stay useful. And attacks remain possible: with a stolen session, with a flaw in the application, with a tricked help desk. Zero trust makes them smaller and easier to see. Whoever promises “no longer possible” wants to sell something.' },
+    { text: 'It is introduced step by step, beginning with the most important applications.', why: 'Right.' },
+  ]}
+/>
+
+## What to remember
+
+On Wednesday morning, you show Ingrid your function on the big screen. Amara at home: *allow*. Somebody in the office with a code: *ask*. Daniel and payroll: *block*. She looks at it for a long time. “And this is what is in the folder?” Priya nods. “In the folder, it is behind many buttons. But yes.” The folder stays closed. The list of applications begins on the same day.
+
+- The place is not a proof. Person, device, and right are.
+- Three answers: allow, ask, block. The middle one makes it bearable.
+- Assume that somebody is inside, and keep the rooms small.
+- Several different layers. Each may fail, and not all at once.
+- It is a way of building. Nobody can sell it to you in a box.

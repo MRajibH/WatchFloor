@@ -1,0 +1,184 @@
+---
+title: Identity, MFA, and passkeys
+summary: Most attackers do not break in. They sign in. Learn what a second step really protects against, why a passkey is different, and where the weak point moves afterwards.
+minutes: 120
+objectives:
+  - Separate identification, authentication, and authorisation
+  - Rank the ways of signing in by what a fake page can do with them
+  - Explain how a passkey works, without mathematics
+  - Apply today’s rules for passwords, and drop the old ones
+  - Manage an account from the first day to the last
+scene: passkey-refuses
+lab: who-has-no-mfa
+secplus: ["4.identity", "3.infrastructure"]
+quiz:
+  - q: "A password and a PIN. Is this multi-factor authentication?"
+    right: "No, both are something you know | Two factors must be of two different kinds."
+    wrong:
+      - "Yes, because there are two | Two of the same kind fall to the same trick."
+      - "Yes, if the PIN is long enough | The length does not change the kind."
+  - q: "Why does a passkey not work on a perfect copy of the sign-in page?"
+    right: "It is tied to the real address, and the browser compares it | The person does not have to notice anything."
+    wrong:
+      - "Because the copy has no valid certificate | It usually has one."
+      - "Because the fingerprint is checked by the server | The fingerprint never leaves your device."
+  - q: "At night, somebody gets twenty requests on the phone: “Is this you?” What is happening?"
+    right: "Somebody has the password, and hopes that the person taps “yes” in the end | This is called MFA fatigue. Number matching helps, and the password must be changed."
+    wrong:
+      - "The app is broken | Possible, but assume the worse case first."
+      - "Nothing, as long as nobody taps on it | The password is known. That is not nothing."
+  - q: "What do NIST’s rules from 2025 say about changing passwords?"
+    right: "Not on a fixed schedule, but at once if there is a sign that the password is known | Forced changes lead to Summer2027!"
+    wrong:
+      - "Every 90 days | This was the advice for many years. It made passwords worse."
+      - "Never | After a theft, certainly."
+  - q: "Farhan moves from development to another team. What is forgotten most often?"
+    right: "To take away the old rights | After three moves, he could open more than the director."
+    wrong:
+      - "To give him new rights | He will ask for those on the first day."
+      - "To change his name | That stays the same."
+interview:
+  q: "Why is MFA not the same everywhere, and what would you recommend?"
+  a: "Any second step is better than none, because it stops passwords that were guessed or leaked. But most of them can be passed on: a fake page asks for the code and uses it within seconds. That is true for text messages, for codes from an app, and also for a push with a number, if the fake page shows the right number. Passkeys and security keys are different. They are tied to the real address, so on a fake page there is nothing to hand over. I would start with the administrators and give them security keys, then finance and everybody who moves money, and then the rest. For people without a company phone, I would use keys on the badge. And I would look at the other door at the same time: how does somebody get a new sign-in at the help desk? If that is easy, all of it was for nothing."
+  points:
+    - "You name what can be passed on, and what cannot"
+    - "An order: administrators first"
+    - "You think of the recovery"
+cards:
+  - "Identification, authentication, authorisation? | Who do you say you are, can you prove it, and what may you do?"
+  - "Three kinds of factors? | Something you know, something you have, something you are."
+  - "Which sign-ins resist phishing? | Passkeys and security keys. They check the address themselves."
+  - "Synced or device-bound passkey? | Synced ones travel with your account. Device-bound ones never leave the device, which is best for administrators."
+  - "NIST on password length? | At least 15 characters if the password stands alone, at least 8 together with a second factor."
+  - "What is MFA fatigue? | Sending requests until somebody taps yes."
+  - "Joiner, mover, leaver? | New rights on the first day, old ones gone after a move, all of them gone on the last day."
+  - "RBAC? | Rights belong to a role, and people are given roles."
+checked: 2027-01-02
+sources:
+  - "NIST SP 800-63B-4: Authentication and Authenticator Management | https://pages.nist.gov/800-63-4/sp800-63b.html"
+  - "FIDO Alliance: State of Passkeys 2026 | https://fidoalliance.org/fido-alliance-reports-accelerating-global-passkey-adoption-on-world-passkey-day-2026/"
+  - "Microsoft Learn: Number matching in Authenticator | https://learn.microsoft.com/en-us/entra/identity/authentication/how-to-mfa-number-match"
+  - "Microsoft Learn: Authentication strengths | https://learn.microsoft.com/en-us/entra/identity/authentication/concept-authentication-strengths"
+  - "MITRE ATT&CK: Multi-Factor Authentication Request Generation | https://attack.mitre.org/techniques/T1621/"
+---
+
+<Moment>
+
+Monday, twenty-second of February. Tomasz is in a good mood. “We have MFA. For everybody. Done.” He waves a file. “I have even exported it, so that you can admire it.” You open the file and scroll. Somewhere around line 15, you stop. “Tomasz, what does *none* mean?” His mood changes. “Where?” “Four times. And your help desk administrator gets the codes by text message.”
+
+</Moment>
+
+Look back at January: Amara’s mailbox, the night of the guessed passwords, the web server, the stolen session in the cloud. Not a single wall was broken. Four times, somebody signed in. That is why people in this job say: **identity is the new perimeter.** The wall around your company no longer runs around the building. It runs around your accounts.
+
+## Three different questions
+
+- **Identification:** *Who do you say you are?* A username.
+- **<Term id="authentication">Authentication</Term>:** *Can you prove it?* A password, a key, a finger.
+- **<Term id="authorisation">Authorisation</Term>:** *What may you do?* Read payroll, or not.
+
+Mixed up, they lead to bad systems. “She has signed in, so she may see it” jumps from the second question to the third, and skips it.
+
+For the proof, there are three kinds, called *factors*: something you **know** (a password), something you **have** (a phone, a key), and something you **are** (a fingerprint). <Term id="mfa">MFA</Term> means at least two *different* kinds. Two passwords are one factor, twice.
+
+## Not every second step is the same
+
+Here is the question that ranks them all: **what happens if the person is standing in front of a perfect fake page?**
+
+| Way of signing in | Against a guessed password | Against a fake page |
+|---|---|---|
+| Password alone | Nothing | Nothing |
+| Code by text message | Good | Nothing: the code is passed on. Phone numbers can also be stolen |
+| Code from an app | Good | Nothing: the code is passed on |
+| Push, “yes or no?” | Good | Nothing, and people tap “yes” out of habit |
+| Push with a number | Good, also against blind requests | Little: a good copy shows the right number |
+| **<Term id="passkey">Passkey</Term>, security key** | **There is no password to guess** | **Works only on the real address** |
+
+Please do not misunderstand this table. A text message is **much better than nothing**, and whoever has no second step today should begin with any of them. But whoever is responsible for the keys to the whole company needs the last line.
+
+<Scene id="passkey-refuses" />
+
+## How a passkey does it
+
+When you set up a passkey, your device makes a pair: a secret half, which it keeps, and a public half, which the website gets. When you sign in, the website sends a riddle that is different every time. Your device solves it with the secret half, and the website checks the answer with the public one. You will see how this is possible in module 7.
+
+Three things follow from it:
+
+- **Nothing secret travels.** If the website is broken into, thieves find only public halves.
+- **The address belongs to it.** The browser offers the key only on the page for which it was made. You do not have to notice the fake. The device does not fall for it.
+- **Your finger stays with you.** It only unlocks the device. No website ever sees it.
+
+There are two kinds. **Synced** passkeys travel with your account from your phone to your laptop, which is convenient, and right for almost everybody. **Device-bound** ones never leave one device, such as a security key on your key ring. NIST allows the first kind for the middle level of security, and asks for the second kind at the highest. By the count of the industry group behind them, <Fact id="passkeys.used" /> passkeys are in use.
+
+<Predict ask="All 140 people have a passkey now. Where does an attacker try it next?">
+
+Where new keys are given out. “Hello, help desk? This is Ingrid, I have lost my phone, and I am standing at the airport.” Or after the sign-in: with an infostealer that takes the session away. A strong door moves the attack to the next weakest place. So plan the second door together with the first one.
+
+</Predict>
+
+## Passwords: forget half of what you have learned
+
+Passwords will be with us for years. But the rules have changed. This is what the American standards institute NIST has asked for since 2025:
+
+| Old habit | Today |
+|---|---|
+| Capital letter, number, and special character | **No such rules.** They lead to `Summer2027!` |
+| A new one every 90 days | **Only if there is a sign that it is known** |
+| At least 8 characters | **At least 15,** if the password stands alone. At least 8 with a second factor |
+| “What was the name of your first pet?” | **No longer.** It is on your social media |
+| Pasting is forbidden | **Allow pasting,** so that password managers work |
+| | **New:** compare every new password with a list of known, leaked ones |
+
+Four words that do not belong together are longer than all your old passwords, and you can remember them. Better still: let a password manager remember it.
+
+Lanternfish still forces a change every 180 days. Now you know what to write in your next letter to Tomasz.
+
+<Lab id="who-has-no-mfa" />
+
+## Who may do what
+
+Once somebody is proven to be who they are, you must decide what they may do. There are four classic models, and exams love them:
+
+- **DAC,** discretionary: the owner of a file decides. Your home folder.
+- **MAC,** mandatory: labels decide, and nobody can override them. “Secret” stays “secret”.
+- **RBAC,** role-based: rights belong to a role, and people get the role. Most companies.
+- **ABAC,** attribute-based: a rule looks at properties, such as department, device, and time. You will build one tomorrow.
+
+Over all of them stands <Term id="least-privilege">least privilege</Term>: as little as possible, for as short as possible. Modern systems even give out administrator rights **for an hour**, on request, and then take them back. This is part of *privileged access management*, PAM for short. An administrator account that is not an administrator at night cannot be misused at night.
+
+With <Term id="sso">single sign-on</Term>, one sign-in opens many applications. That sounds dangerous, and it is the opposite: one very good door instead of thirty bad ones, and on the last day you close one account instead of thirty. Behind it are three names that you should have heard: **SAML** and **OpenID Connect** carry the message “this is really Amara”, and **OAuth** carries the message “this program may read her calendar”.
+
+## From the first day to the last
+
+An account has a life, and most accidents happen at the turning points:
+
+- **Joiner:** on the first day, exactly the rights of the role. Not “the same as Farhan”.
+- **Mover:** in a new job, new rights, **and the old ones away.** This is forgotten almost everywhere.
+- **Leaver:** everything closed on the last day, at the agreed hour. In January, we found three open accounts that nobody had used for months.
+
+Do not forget accounts without a person: services, tablets, programs. Nobody notices when they behave strangely, because nobody misses them. And every company needs one or two **emergency accounts** that work even if the MFA service is down. They have a security key in the safe, and an alert that rings at every use.
+
+<Callout kind="job" title="Start at the right end">
+
+If you introduce passkeys, do not begin with those who shout the loudest. Begin with administrators, then with those who move money, then with HR, and then with everybody else. And ask the warehouse early: people with gloves, without a desk, and without a company phone need something else than an app. If security does not work in the cold at six in the morning, people will find a way around it.
+
+</Callout>
+
+<CheckTheAI
+  asked="Write a password policy for a company with 140 people."
+  claims={[
+    { text: 'Use passwords of at least 15 characters where there is no second factor, and allow long phrases.', why: 'Right, it fits NIST’s rules.' },
+    { text: 'Compare new passwords with a list of leaked ones.', why: 'Right.' },
+    { text: 'Force a change every 90 days, and require a capital letter, a digit, and a special character.', wrong: true, why: 'This is the advice of twenty years ago. It stands in thousands of old documents, and so a language model repeats it. NIST’s rules from 2025 say the opposite, for both. With rules, always ask: from which year is this, and where does it stand?' },
+    { text: 'Offer passkeys wherever it is possible.', why: 'Right. The best password policy is fewer passwords.' },
+  ]}
+/>
+
+## What to remember
+
+At noon, Tomasz corrects his sentence. “We have MFA for 136 of 140 accounts, and for the last four I have a plan until Friday.” It is less beautiful than “done”. But it is true, and he can prove it.
+
+- Most attackers sign in. So guard the accounts like a wall.
+- Any second step is good. Only passkeys and security keys withstand a good copy.
+- Long instead of complicated, and no change without a reason.
+- Joiner, mover, leaver: the one in the middle is forgotten.
+- The way to a new key must be as strong as the key.

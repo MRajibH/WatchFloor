@@ -1,0 +1,181 @@
+---
+title: MITRE ATT&CK, a shared language
+summary: “Something strange with a scheduled task” helps nobody at another company. Learn the words that defenders use all over the world, and use them to find out where you are blind.
+minutes: 100
+objectives:
+  - Tell a tactic, a technique, a sub-technique, and a procedure apart
+  - Find the right technique for something you have observed
+  - Write a finding with an ATT&CK number, without claiming too much
+  - Use the map to find gaps in what you can see
+  - Recognise what ATT&CK cannot do
+scene: attack-map
+lab: translate-january
+secplus: ["2.vectors", "2.indicators", "4.vulnerability"]
+quiz:
+  - q: "“Credential Access” and “Password Spraying”. Which is the tactic, and which the technique?"
+    right: "Credential Access is the tactic, the goal. Password Spraying is the way | The tactic answers “what for”, and the technique answers “how”."
+    wrong:
+      - "The other way round | Ask yourself which of the two is a goal."
+      - "Both are techniques | One of them names no method at all."
+  - q: "Somebody empties the event log. To which tactic does this belong today?"
+    right: "Defense Impairment | It takes the sight away from the defenders. Until April 2026, this was called Defense Evasion."
+    wrong:
+      - "Impact | It is not the goal of the attack, but it helps it."
+      - "Stealth | Stealth means looking harmless. Here, something is broken."
+  - q: "An alert tool shows “T1059.001”. What do you know now?"
+    right: "It concerns PowerShell. Whether it is an attack, you must find out | Tomasz uses the same technique every day."
+    wrong:
+      - "That an attacker is in the network | The number names a method, and not an intention."
+      - "Which group it is | Hundreds of groups use PowerShell."
+  - q: "Your map is empty for Exfiltration. What does that mean?"
+    right: "Either nothing happened, or you could not have seen it | Find out which of the two it is."
+    wrong:
+      - "No data has left the company | You cannot conclude this from it."
+      - "Exfiltration is not important for you | An empty box is a question."
+  - q: "A maker promises “100% ATT&CK coverage”. What do you think?"
+    right: "One technique can be carried out in a hundred ways. Nobody sees them all | Ask what exactly is tested, and how."
+    wrong:
+      - "Buy it | The number says little."
+      - "It is a lie, ATT&CK cannot be measured | It can be used well, but not as a percentage in an advertisement."
+interview:
+  q: "How have you used MITRE ATT&CK?"
+  a: "As a language, and as a map with gaps. In a training case, I had three incidents from one month: a stolen mailbox, a web server with a guessed password, and a laptop on which somebody had pasted a command. I assigned every single observation to a technique, for example password spraying, T1110.003, or a cleared event log, T1685.005. Put together, it showed that persistence and credential access came up again and again. And it showed where we had no data at all, such as lateral movement. From this came two concrete tasks: collect the sign-in events of the servers, and watch outgoing traffic by size. I am careful with two things: a technique number is no proof of an attack, and a coloured map is not a percentage of security."
+  points:
+    - "Your own observations, with numbers"
+    - "From the map come tasks"
+    - "You know the limits"
+cards:
+  - "Tactic, technique, procedure? | What for, how in general, and how exactly in this case."
+  - "How do you read T1566.002? | Technique 1566, Phishing, and its second variant, Spearphishing Link."
+  - "Stealth or Defense Impairment? | Looking harmless, or breaking the alarm system."
+  - "What is the difference to the kill chain? | The kill chain is one fixed order. ATT&CK is a collection of goals in any order."
+  - "What does an empty box mean? | It did not happen, or you could not have seen it."
+  - "What is D3FEND? | A similar collection by MITRE for defences."
+  - "What can a technique number not prove? | That it was an attack, or who it was."
+checked: 2027-01-02
+sources:
+  - "MITRE ATT&CK: Enterprise tactics | https://attack.mitre.org/tactics/enterprise/"
+  - "MITRE ATT&CK: Updates, with the current version | https://attack.mitre.org/resources/updates/"
+  - "MITRE ATT&CK: Updates of April 2026, the split of Defense Evasion | https://attack.mitre.org/resources/updates/updates-april-2026/"
+  - "MITRE ATT&CK: Clear Windows Event Logs | https://attack.mitre.org/techniques/T1685/005/"
+  - "MITRE D3FEND | https://d3fend.mitre.org/"
+---
+
+<Moment>
+
+Friday, twenty-sixth of February. Nordhafen Cranes have a security person, too, and she is on the phone. “You wrote that you had an incident in January. We had something as well. What was yours?” You begin: “Somebody had a program that looked like audio software, and it came back again and again …” She interrupts you kindly. “A scheduled task? T1053? With a pasted command at the beginning, T1204.004?” You look at your notes. Yes. Exactly. In ten seconds, she has understood more than your page of text had explained.
+
+</Moment>
+
+Doctors all over the world write the same name for the same illness. Otherwise nobody could learn from a case in another hospital. For attacks, this language is called <Term id="attack">MITRE ATT&CK</Term>. It is free, it is fed from real cases, and since module 0 you have heard a few of its words.
+
+## Three levels
+
+| Level | Answers | Example |
+|---|---|---|
+| **<Term id="tactic">Tactic</Term>** | *What for?* | Persistence: to be able to come back |
+| **<Term id="technique">Technique</Term>** | *How, in general?* | Scheduled Task or Job, `T1053` |
+| **Sub-technique** | *Which variant?* | Scheduled Task on Windows, `T1053.005` |
+| **Procedure** | *How exactly, in this case?* | A task “AudioHelper Update”, every 15 minutes |
+
+People say **TTP** for all of this together: tactics, techniques, and procedures. In the current version, <Fact id="attack.version" />, there are <Fact id="attack.tactics" /> tactics and <Fact id="attack.techniques" /> techniques for companies. You do not learn them by heart. You learn to *look them up*.
+
+## The fifteen goals
+
+| Tactic | “The attacker wants to …” |
+|---|---|
+| Reconnaissance | learn about you |
+| Resource Development | prepare tools, accounts, and addresses |
+| Initial Access | get in |
+| Execution | run something |
+| Persistence | be able to come back |
+| Privilege Escalation | get more rights |
+| Stealth | look harmless |
+| Defense Impairment | blind or break your protection |
+| Credential Access | get passwords and keys |
+| Discovery | look around |
+| Lateral Movement | go to the next computer |
+| Collection | gather what is interesting |
+| Command and Control | give orders from afar |
+| Exfiltration | take it out |
+| Impact | destroy, lock, or use it |
+
+Two of them are new. Until April 2026 there was one tactic called *Defense Evasion*. It had become a big drawer for everything, and was split: **Stealth** for hiding, and **Defense Impairment** for breaking. You will still find the old name in many books, tools, and job posts. If a source knows only fourteen tactics, it is older than that, and its numbers may have changed as well. Clearing the event log, for example, moved from `T1070.001` to `T1685.005`.
+
+<Scene id="attack-map" />
+
+## How to find the right number
+
+1. **Describe what you have seen,** in one sentence, without any opinion. “At 10:49, the Security log of LF-WS-019 was cleared.”
+2. **Ask: what did it give to the attacker?** We can no longer look. So Defense Impairment.
+3. **Look at the list of this tactic,** or search for a word from your sentence on attack.mitre.org.
+4. **Read the page.** It has examples from real cases, ways to detect it, and ways to prevent it. This third part is the treasure.
+5. **Check whether a sub-technique fits better.** If you are not sure, stay with the more general number. That is honest.
+
+Some techniques belong to several tactics. A scheduled task can *run* something, *bring it back*, or *raise rights*. That is no mistake. The same hammer can be used for different things. Decide by what it was used for in your case.
+
+<Predict ask="A stolen password is used for a normal sign-in: Valid Accounts, T1078. ATT&CK lists this technique under four tactics. Which four could they be?">
+
+Initial Access: to get in. Persistence: to come back at any time. Privilege Escalation: if the account may do more than the first one. And Stealth: because a normal sign-in looks like a normal sign-in. This is exactly why stolen accounts are so popular: one thing solves four problems.
+
+</Predict>
+
+## How it sounds in a report
+
+Put the number behind the observation, and not in place of it:
+
+> At 10:45:02 on 26 January, the account n.haddad requested service tickets for five service accounts within one second (T1558.003, Kerberoasting). Source: Security log of LF-DC-01, event 4769.
+
+Ingrid reads the sentence and skips the brackets. The colleague at Nordhafen reads the brackets, and knows at once what to look for. One text for both.
+
+<Lab id="translate-january" />
+
+## A map with white areas
+
+Now comes the use that makes ATT&CK really valuable. Take the map and ask of every technique that matters for you:
+
+- **Would we see it?** In which log?
+- **Would anybody get a message?**
+- **Have we ever tried it?**
+
+Colour the boxes: green, yellow, white. The white ones are your plan for the year. At Lanternfish, two are white: *Lateral Movement* and *Exfiltration*. In January we saw nothing of either. Now you know that this is not good news. It is no news at all.
+
+Do not try to fill all <Fact id="attack.techniques" />. Begin with those that groups really use against companies like yours, and with those that you met in January. Ten that really work are worth more than a hundred green boxes that nobody has tested.
+
+## What it cannot do
+
+- **It is not a checklist.** Nobody has “all of ATT&CK”. One technique can be carried out in very many ways.
+- **A number is not proof.** `T1059.001` is PowerShell. Tomasz does it thirty times a day.
+- **It looks backwards.** Only what has been seen somewhere is on the map.
+- **It is not an order.** An older picture, the *cyber kill chain* by Lockheed Martin, shows seven steps in a row. It is good for explaining. Real attackers jump.
+
+For the other side, there is **D3FEND**, also by MITRE: a collection of defences, with links to the techniques. And for attacks on AI systems there is **ATLAS**. You will use it in module 14.
+
+<Callout kind="job" title="In the interview">
+
+Nearly every job post for an analyst mentions ATT&CK. Do not say “I know ATT&CK”. Take one technique that you have really seen, such as `T1204.004`, and tell its story: what it looks like in the log, how you found it, and what prevents it. Two minutes about one box convince more than the names of all fifteen.
+
+</Callout>
+
+<CheckTheAI
+  asked="Assign ATT&CK techniques: “A program called kworkerd in /tmp/.cache used 97% of the processor and connected to pool.example.”"
+  claims={[
+    { text: 'Using the processor for mining: Resource Hijacking, Compute Hijacking, T1496.001.', why: 'Right. Its tactic is Impact.' },
+    { text: 'The name imitates a part of the Linux kernel: Masquerading, T1036.', why: 'Right. Its tactic is Stealth today.' },
+    { text: 'The attacker came in through a flaw in a public application, T1190.', wrong: true, why: 'Nothing in the sentence says how the program got there. The model has filled the gap with the most common story. In a report, this would send people to look in the wrong place for days. Write: “Initial Access: unknown”. It is a good and honest line.' },
+    { text: 'For Masquerading, a tactic called Defense Evasion is given in older sources.', why: 'Right, and good to know when you search.' },
+  ]}
+/>
+
+## You finished module 6
+
+Two weeks ago, Ingrid asked whether Lanternfish is secure, and nobody could answer. Today, a page hangs in the meeting room: ten risks, sorted. A rule for payments, signed by the director. A plan for the last four accounts without a second step. Ten flaws with a date. A red cross in the calendar for the restore test. And a map with two white areas.
+
+None of this is a product. All of it is thinking, and you have done a good part of it. Keep three pieces for your portfolio: the patch memo, the doorkeeper, and the translated January.
+
+In module 7 you look into the one box that we have left closed so far. How can a passkey prove something without giving anything away? How does a fingerprint of a file work? It is time for cryptography.
+
+- Tactic: what for. Technique: how. Procedure: exactly so.
+- First the observation, then the number. Never the other way round.
+- White boxes are the most interesting ones.
+- “Unknown” is a good answer in a report, if it is true.

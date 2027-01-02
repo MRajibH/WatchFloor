@@ -403,7 +403,7 @@ function launch(sh: Shell, argv: string[], io: Io): number {
   const fn = sh.fns.get(name);
   if (fn) { const old = sh.args; sh.args = args; try { return run(sh, fn, io); } catch (e) { if (e instanceof Jump && e.kind === 'return') return e.code; throw e; } finally { sh.args = old; } }
   if (isBuiltin(name)) return builtins[name]!(sh, args, io);
-  const emit = (r: Result) => { if (r.err) io.err(`${r.err}\n`); if (r.out !== '' || r.blank) io.out(r.out + (r.bare ? '' : '\n')); if (r.clear) sh.clear = true; return r.code; };
+  const emit = (r: Result) => { if (r.err) io.err(`${r.err}\n`); if (r.out !== '' || r.blank) io.out(r.out + (r.bare ? '' : '\n')); if (r.late) io.err(`${r.late}\n`); if (r.clear) sh.clear = true; return r.code; };
   if (name === 'bash' || name === 'sh') { if (args[0] === '-n' && args[1]) { const f = lookup(sh.w, args[1]); if ('node' in f && f.node.type === 'file') parse(f.node.content); return 0; } if (args[0] === '-c') return runTop({ ...newShell(sh.w, sh.commands), args: args.slice(2), inScript: true }, args[1] ?? '', io); return args[0] ? script(sh, args[0], args.slice(1), io, 'read') : emit(bad('bash: name a script, such as bash check.sh')); }
   if (name === 'source' || name === '.') { const f = lookup(sh.w, args[0] ?? ''); return 'node' in f && f.node.type === 'file' && can(sh.w, f.node, 4) ? run(sh, parse(f.node.content), io) : emit(bad(`bash: ${args[0] ?? ''}: No such file or directory`)); }
   if (name === 'sudo') return sudo(sh, args, io, emit);

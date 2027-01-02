@@ -11,6 +11,32 @@ const ownerOf = (w: World, s: Socket) => {
   return w.user === 'root' || !proc || proc.user === w.user ? s.process : '';
 };
 
+/** sha256sum -c: calculates every file in the list again and compares. Names count from the folder you are in. */
+function checkSums(w: World, lists: [string, string][], errors: string[], quiet: boolean) {
+  const out: string[] = [];
+  const said = [...errors];
+  let failed = errors.length > 0;
+  for (const [name, text] of lists) {
+    let [odd, unread, wrong, good] = [0, 0, 0, 0];
+    for (const line of lines(text)) {
+      const m = /^([0-9a-f]{64}) [ *](.+)$/i.exec(line);
+      if (!m) { odd++; continue; }
+      const f = read('sha256sum', w, [m[2]!], null);
+      if (!f.texts.length) { said.push(...f.errors); out.push(`${m[2]}: FAILED open or read`); unread++; continue; }
+      const same = sha256(f.texts[0]![1]) === m[1]!.toLowerCase();
+      if (same) good++; else wrong++;
+      if (!same || !quiet) out.push(`${m[2]}: ${same ? 'OK' : 'FAILED'}`);
+    }
+    const warn = (n: number, one: string, many: string) => { if (n) said.push(`sha256sum: WARNING: ${n} ${n === 1 ? one : many}`); };
+    if (good + wrong + unread === 0) { said.push(`sha256sum: ${name || 'standard input'}: no properly formatted checksum lines found`); failed = true; continue; }
+    warn(odd, 'line is improperly formatted', 'lines are improperly formatted');
+    warn(unread, 'listed file could not be read', 'listed files could not be read');
+    warn(wrong, 'computed checksum did NOT match', 'computed checksums did NOT match');
+    if (wrong || unread) failed = true;
+  }
+  return { out: out.join('\n'), ...(said.length ? { late: said.join('\n') } : {}), code: failed ? 1 : 0 };
+}
+
 export const basics: Record<string, Cmd> = {
   pwd: { group: 'files', help: 'Show the folder you are in', run: (_, w) => ok(w.cwd) },
   whoami: { group: 'users', help: 'Show your username', run: (_, w) => ok(w.user) },
@@ -184,7 +210,13 @@ export const basics: Record<string, Cmd> = {
   },
   stat: { group: 'files', help: 'Show details of one file', run: ([p], w) => { if (!p) return bad('stat: missing operand'); const f = lookup(w, p); if ('error' in f) return bad(`stat: cannot stat '${p}': ${f.error}`); return ok(`  File: ${p}\n  Size: ${sizeOf(f.node)}\nAccess: (${(f.node.mode & 0o7777).toString(8).padStart(4, '0')}/${modeText(f.node)})  Owner: ${f.node.owner}  Group: ${f.node.group}\nModify: ${f.node.time}`); } },
   file: { group: 'files', help: 'Guess what kind of file something is', run: ([p], w) => { if (!p) return bad('file: missing operand'); const f = lookup(w, p); if ('error' in f) return bad(`${p}: cannot open (${f.error})`); if (f.node.type === 'dir') return ok(`${p}: directory`); const c = f.node.content; return ok(`${p}: ${c.startsWith('\u007fELF') ? 'ELF 64-bit LSB executable, x86-64' : c.startsWith('#!') ? `${c.split('\n')[0]!.slice(2).split('/').pop()} script, ASCII text executable` : c.startsWith('PK') ? 'Zip archive data' : c.startsWith('%PDF') ? 'PDF document' : c === '' ? 'empty' : 'ASCII text'}`); } },
-  sha256sum: { group: 'text', help: "Show a file's SHA-256 fingerprint", run: (a, w, s) => { const { texts, errors } = read('sha256sum', w, a, s); return join(texts.map(([p, t]) => `${sha256(t)}  ${p || '-'}`), errors); } },
+  sha256sum: { group: 'text', help: "Show a file's SHA-256 fingerprint. -c LIST checks files against a list", run: (a, w, s) => {
+    const { flags, rest, has } = options(a);
+    const odd = strange('sha256sum', flags, 'c');
+    if (odd) return odd;
+    const { texts, errors } = read('sha256sum', w, rest, s);
+    return has('c', 'check') ? checkSums(w, texts, errors, has('quiet')) : join(texts.map(([p, t]) => `${sha256(t)}  ${p || '-'}`), errors);
+  } },
   base64: { group: 'text', help: 'Encode text as Base64. -d decodes it', run: (a, w, s) => { const { rest, has } = options(a); const { texts, errors } = read('base64', w, rest, s); try { return join(texts.map(([, t]) => (has('d') ? atob(t.trim()) : btoa(t))), errors); } catch { return bad('base64: invalid input'); } } },
   ps: {
     group: 'processes', help: 'List running programs. "ps aux" shows them all',

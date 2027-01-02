@@ -1,0 +1,188 @@
+---
+title: CVE, CVSS, EPSS, and KEV
+summary: A scanner prints 214 flaws, and you have time for ten. Learn what the four abbreviations really say, and how to choose so that you can defend it.
+minutes: 130
+objectives:
+  - Follow a flaw from its discovery to its CVE number and its update
+  - Say what CVSS measures, and what it does not
+  - Read an EPSS value as a probability
+  - Use the KEV list to find what attackers already use
+  - Set deadlines with four questions, and defend the order in writing
+scene: four-questions
+lab: patch-first
+secplus: ["2.vulnerabilities", "4.vulnerability", "4.assets"]
+quiz:
+  - q: "Flaw A has CVSS 9.8, is in no list of attacks, and sits on a computer that nobody can reach. Flaw B has CVSS 7.8 and is used by attackers on your laptops. Which one first?"
+    right: "B | What attackers do weighs more than what they could do."
+    wrong:
+      - "A, because the score is higher | The score does not know your network."
+      - "Both on the same evening | You have 212 others. Choosing is the task."
+  - q: "A flaw has an EPSS value of 0.05. What does this mean?"
+    right: "Of 100 flaws with this value, about 5 will see attacks within the next 30 days | It is a probability, and it changes every day."
+    wrong:
+      - "It is 5% as bad as the worst flaw | EPSS says nothing about how bad it is."
+      - "5% of companies have been attacked through it | It looks forward, and it counts flaws, not companies."
+  - q: "What does it mean if a flaw is not on the KEV list?"
+    right: "That CISA has not confirmed any attack so far. It may still be attacked | The list is a minimum, not a complete picture."
+    wrong:
+      - "That it is harmless | It may be listed tomorrow."
+      - "That there is no update | The list has nothing to do with that."
+  - q: "You have closed a flaw that attackers were already using, and that gives full control. Are you finished?"
+    right: "No. Look for traces: somebody may have come in before the update | The update closes the door, and does not throw anybody out."
+    wrong:
+      - "Yes, the update removes the attacker | It changes the program, and nothing else."
+      - "Yes, if the scanner no longer shows it | The scanner looks for the flaw, and not for visitors."
+  - q: "Which information does no list on the internet have?"
+    right: "Whether the affected computer can be reached from outside in your company, and what depends on it | That is why you need a good list of your own computers."
+    wrong:
+      - "The CVSS score | It is public."
+      - "Whether the flaw gives full control | That is described in the record."
+interview:
+  q: "You get a list with 500 vulnerabilities. How do you decide what to fix first?"
+  a: "Not by CVSS alone, because the score describes the flaw and not our risk. I ask four questions. Is it already used in attacks? For that I look at the KEV list, and at EPSS for the probability. Can it be reached from the internet? That I must know from our own inventory. Can an attack be automated? And does it give full control, or only a part? Used in attacks and full control means within days, and then I also look for traces of a break-in. Four times no can wait for the next regular upgrade. If there is no update, I use something that stands in for it, such as a separate network, and a date for the replacement. Then I write one page for the management: what comes first, why, what can wait, and what I need. And I check afterwards whether the flaw has really gone."
+  points:
+    - "Exploitation and exposure before the score"
+    - "You look for traces, and not only for updates"
+    - "One page that others can follow"
+cards:
+  - "What is a CVE number? | The worldwide name of one flaw, so that everybody speaks of the same one."
+  - "What does CVSS measure? | How serious a flaw is in itself, from 0 to 10. Not your risk."
+  - "CVSS words? | Low up to 3.9, medium up to 6.9, high up to 8.9, critical from 9.0."
+  - "What does EPSS say? | The probability that a flaw will be attacked within the next 30 days."
+  - "What is on the KEV list? | Flaws that are known to have been used in attacks."
+  - "Four questions for the order? | Used in attacks? Reachable from the internet? Can it be automated? Full control?"
+  - "What is a zero-day? | A flaw that is attacked before there is an update."
+  - "No update exists. What now? | Separate it, limit it, watch it, and set a date for replacing it."
+checked: 2027-01-02
+sources:
+  - "FIRST: CVSS v4.0 specification | https://www.first.org/cvss/v4.0/specification-document"
+  - "FIRST: CVSS v4.0 questions and answers | https://www.first.org/cvss/v4.0/faq"
+  - "FIRST: EPSS questions and answers | https://www.first.org/epss/faq"
+  - "CISA: Known Exploited Vulnerabilities catalogue, data files | https://github.com/cisagov/kev-data"
+  - "CISA: Bulletin on BOD 26-04 | https://content.govdelivery.com/accounts/USDHSCISA/bulletins/41b445a"
+  - "Tenable: Questions and answers on BOD 26-04 | https://www.tenable.com/blog/cisa-bod-26-04-FAQ-vulnerability-remediation-impact"
+  - "NIST: NVD operations update, April 2026 | https://www.nist.gov/news-events/news/2026/04/nist-updates-nvd-operations-address-record-cve-growth"
+---
+
+<Moment>
+
+Friday. The printer has been running for a while. Tomasz puts a stack of paper on your desk, still warm. “The new scanner. 214 flaws.” He sits down heavily. “I have two evenings next week. If I go from top to bottom, I will be finished in summer. And on top is a computer that I use for *testing*.” He pushes the stack over to you. “Which ten?”
+
+</Moment>
+
+In the latest large study, <Fact id="dbir.exploit" /> of breaches began with a flaw for which there usually was an update. It had not been installed. Not out of laziness. Every company has more flaws than evenings. So the skill is not “fix everything”. The skill is **choosing, and being able to explain the choice.**
+
+## The life of a flaw
+
+1. **Somebody finds it:** a researcher, the maker, or an attacker.
+2. **The maker is told,** and gets time for an update, often 90 days. This is called *coordinated disclosure*.
+3. **It gets a name.** <Term id="cve">CVE</Term>, the year, a number: `CVE-2021-44228`. Now everybody in the world speaks of the same flaw.
+4. **The update and the description are published,** mostly on the same day.
+5. **The race begins.** Attackers compare the old and the new version, and see what has been repaired. With AI, this often takes hours now.
+6. **You install the update,** or you do not.
+
+If attackers were first, and there is no update yet, it is called a *zero-day*: you have had zero days to prepare. Zero-days make the news. But a great many break-ins use flaws for which the update had been there for weeks.
+
+## Three numbers, three questions
+
+Beside each flaw in the list stand abbreviations. Each answers a different question, and none answers yours.
+
+### CVSS: how serious is the flaw in itself?
+
+<Term id="cvss">CVSS</Term> gives a score from 0 to 10. It asks things like: does it work over the network? Do you need an account? Must somebody click? How much is lost?
+
+| Score | Word |
+|---|---|
+| 0.1 to 3.9 | Low |
+| 4.0 to 6.9 | Medium |
+| 7.0 to 8.9 | High |
+| 9.0 to 10 | Critical |
+
+The score you find on the internet is the *base score*. It is the same for a bank, for a school, and for the computer under Tomasz’ desk. It does not know whether the machine is switched on. The makers of CVSS say so themselves: the base score is not a risk, and should not be used alone to decide what to fix first. Most companies do it all the same, because it is a number, and lists can be sorted by numbers.
+
+### EPSS: how likely is an attack?
+
+<Term id="epss">EPSS</Term> is a probability from 0 to 1, calculated again every day for <Fact id="epss.all" /> flaws. It says how likely it is that somebody will attack this flaw **within the next 30 days**, anywhere in the world. Anybody can ask for it, without an account:
+
+```text
+$ curl "https://api.first.org/data/v1/epss?cve=CVE-2021-44228"
+{"status":"OK", … "data":[{"cve":"CVE-2021-44228","epss":"0.999990000","percentile":"1.000000000","date":"2027-01-01"}]}
+```
+
+Now the surprise: only <Fact id="epss.half" /> of all flaws have a value above 50%. Most of them are never attacked, by anybody. This is the best news in the whole lesson. The list is long, and the dangerous part of it is short.
+
+### KEV: is it being used already?
+
+<Term id="kev">KEV</Term> is a list by the US agency CISA. A flaw goes on it when there is good evidence that it has been used in real attacks. At the end of 2026 there were <Fact id="kev.all" /> entries, and <Fact id="kev.year" /> of them had been added in that year. For <Fact id="kev.ransom" />, it is known that they were used for ransomware.
+
+This is no longer a probability. It is a fact about the past. And remember the other direction: *not on the list* does not mean *not attacked*. It means that nobody has confirmed it yet.
+
+<Predict ask="A flaw has CVSS 9.8 and EPSS 0.4%. Another one has CVSS 6.1, and it is on the KEV list. Your colleague sorts by CVSS. What happens?">
+
+Tomasz spends his first evening on a flaw that will probably never be attacked, while the door that burglars are using right now stays open. And at the end of the week the report says “all critical flaws fixed”, so everybody feels safe. Sorting by the wrong number is worse than not sorting, because it looks like work that has been done.
+
+</Predict>
+
+<Scene id="four-questions" />
+
+## Four questions
+
+Since June 2026, US agencies have had to work with a new rule, <Fact id="bod.name" />. It replaced two older rules with fixed deadlines. Now there are four questions, and each has only two answers:
+
+1. **Is it used in attacks?** The KEV list knows.
+2. **Can it be reached from the internet?** Only you know.
+3. **Can an attack be automated,** from the first step to the last?
+4. **Does it give full control,** or only a part?
+
+The answers lead to a deadline: 3 days, 14 days, 60 days, or “with the next upgrade”. At one large agency, only about <Fact id="bod.now" /> of the findings fell into the group with 3 days, and <Fact id="bod.wait" /> could wait for the next upgrade. That is the real gain: **a rule that allows you to leave things for later.**
+
+You are not a US agency, and you do not have to follow it. But it is free, it is well thought through, and you can use the same four questions tomorrow. In the lab, you work with a simplified version that Lanternfish has written for itself.
+
+One more thing in it is worth copying. If a flaw gives full control *and* is used in attacks, the update is only half of the work. You must also **look for traces**, because somebody may have come in on the day before.
+
+<Lab id="patch-first" />
+
+## If there is no update
+
+Sometimes the maker no longer exists, or the machine costs half a million and runs with Windows 7. Then you need a <Term id="compensating-control">compensating control</Term>:
+
+- **Separate it.** A network of its own, and only the one connection that it needs.
+- **Switch off** the part that has the flaw, if nobody uses it.
+- **Put something in front of it,** such as a gateway with a proper sign-in.
+- **Watch it** more closely than the others.
+- **Write down a date** on which it will be replaced. Without a date, it stays for ever.
+
+## What the list does not tell you
+
+- **A scanner sees only what it can reach.** Without an account on the computers, it guesses from the outside. And it does not scan what is not in its list. The forgotten server is missing twice.
+- **It makes mistakes.** Some Linux distributions repair a flaw and keep the old version number. The scanner complains, although everything is fine. Check before you wake somebody.
+- **Public data has gaps.** The number of reported flaws grew by <Fact id="nvd.growth" /> between 2020 and 2025. Since April 2026, the American database NVD adds details only to the most important ones. So “no score” may mean “nobody has looked yet”, and not “harmless”.
+- **It does not see settings that are simply bad.** A share that is open to everybody has no CVE number.
+
+And when the update is installed, **check it.** Scan again, look at the version, look whether the computer has been restarted. Across many companies, the median time until a known exploited flaw was completely closed was <Fact id="dbir.days" />. The last few computers take the longest, and attackers need only one.
+
+<Callout kind="job" title="Your portfolio piece for this module">
+
+The page that you have written in the lab is the piece. Take the ten flaws, the table with the four answers, and your memo. Write on top: *practice data, invented*. Add one sentence on what you would do differently with more time. Two pages, and nobody can say any more that you have only read about it.
+
+</Callout>
+
+<CheckTheAI
+  asked="Here are our 214 findings. Give me the ten that we must fix first."
+  claims={[
+    { text: 'I have put the flaws from the KEV list at the top.', why: 'A good beginning, if the list it used is a current one. Ask for the date.' },
+    { text: 'For three of them, I would need to know whether the systems can be reached from the internet.', why: 'Excellent. This is the question that only you can answer.' },
+    { text: 'CVE-2014-0160 is a flaw in Windows printing, so it concerns only your print server.', wrong: true, why: 'Look it up. This number belongs to Heartbleed, a famous flaw in OpenSSL from 2014, which let strangers read the memory of web servers. It has nothing to do with printing. Language models mix up CVE numbers easily, because they all look alike. It takes one minute to open the record. Never send out a CVE number that you have not opened yourself.' },
+    { text: 'The CVSS score alone is not enough for this decision.', why: 'Right.' },
+  ]}
+/>
+
+## What to remember
+
+At four o’clock, your page lies in front of Ingrid. She reads it standing. “So the one with the 9.8 can wait, and the one with the 7.8 cannot.” She looks up. “And I can explain why.” She signs the maintenance window for Saturday, and orders a new camera recorder. Tomasz has two evenings next week. Now he knows what for.
+
+- CVSS: how serious. EPSS: how likely. KEV: already happening.
+- Reachable or not? You are the only one who knows.
+- Four times no may wait. Being allowed to wait is part of the plan.
+- Used in attacks, and full control: update, and look for traces.
+- No CVE number goes out that you have not opened yourself.

@@ -20,6 +20,13 @@ const isc2 = from('ISC2, 2026 Cybersecurity Workforce Study', 'https://www.isc2.
 const dbir = from('Verizon, 2026 Data Breach Investigations Report news release', 'https://www.verizon.com/about/news/breach-industry-wide-dbir-finds', '2027-06-15');
 const attack = from('MITRE ATT&CK, updates page', 'https://attack.mitre.org/resources/updates/', '2027-05-15');
 
+const today = '2027-01-02';
+const epss = from('FIRST, EPSS data interface, scores of 1 January 2027', 'https://api.first.org/data/v1/epss', '2027-07-01', today);
+const kev = from('CISA, Known Exploited Vulnerabilities, catalogue file of 31 December 2026', 'https://github.com/cisagov/kev-data', '2027-07-01', today);
+const ic3 = from('FBI, Internet Crime Report 2025', 'https://www.ic3.gov/AnnualReport/Reports/2025_IC3Report.pdf', '2027-05-31', today);
+const fido = from('FIDO Alliance, State of Passkeys 2026', 'https://fidoalliance.org/fido-alliance-reports-accelerating-global-passkey-adoption-on-world-passkey-day-2026/', '2027-06-15', today);
+const bod = from('CISA, bulletin on BOD 26-04', 'https://content.govdelivery.com/accounts/USDHSCISA/bulletins/41b445a', '2027-12-31', today);
+
 export const facts = {
   'secplus.code': { value: 'SY0-801', what: 'Current Security+ exam', ...secplus },
   'secplus.launched': { value: '17 November 2026', what: 'Launch date of the current Security+ exam', ...secplus },
@@ -47,6 +54,21 @@ export const facts = {
     value: '15', what: 'Number of Enterprise tactics in ATT&CK',
     ...from('MITRE ATT&CK, Enterprise tactics', 'https://attack.mitre.org/tactics/enterprise/', '2027-05-15'),
   },
+  'attack.techniques': { value: '227', what: 'Number of Enterprise techniques in ATT&CK, without the sub-techniques', ...from('MITRE ATT&CK, updates of October 2026', 'https://attack.mitre.org/resources/updates/updates-october-2026/', '2027-05-15', today) },
+  'epss.all': { value: 'about 437,000', what: 'Number of published flaws that have an EPSS score', ...epss },
+  'epss.half': { value: 'about 1%', what: 'Share of these flaws with an EPSS score above 50%', ...epss },
+  'kev.all': { value: '1,883', what: 'Number of flaws on the KEV list', ...kev },
+  'kev.year': { value: '399', what: 'Number of flaws added to the KEV list in 2026', ...kev },
+  'kev.ransom': { value: '366', what: 'Number of flaws on the KEV list that are known to be used for ransomware', ...kev },
+  'bod.name': { value: 'BOD 26-04', what: 'US directive on which security updates come first, since June 2026', ...bod },
+  'bod.now': { value: '1%', what: 'Share of findings that fell into the 3-day group at one large US agency', ...from('Tenable, questions and answers on BOD 26-04', 'https://www.tenable.com/blog/cisa-bod-26-04-FAQ-vulnerability-remediation-impact', '2027-12-31', today) },
+  'bod.wait': { value: 'over 60%', what: 'Share of findings that could wait for the next upgrade at the same agency', ...from('Tenable, questions and answers on BOD 26-04', 'https://www.tenable.com/blog/cisa-bod-26-04-FAQ-vulnerability-remediation-impact', '2027-12-31', today) },
+  'dbir.days': { value: '43 days', what: 'Median time in 2025 until a known exploited flaw was completely fixed', ...from('Tenable, citing the Verizon 2026 Data Breach Investigations Report', 'https://www.tenable.com/blog/cisa-bod-26-04-FAQ-vulnerability-remediation-impact', '2027-06-15', today) },
+  'nvd.growth': { value: '263%', what: 'Growth in the number of reported flaws between 2020 and 2025', ...from('NIST, NVD operations update of April 2026', 'https://www.nist.gov/news-events/news/2026/04/nist-updates-nvd-operations-address-record-cve-growth', '2027-06-30', today) },
+  'ic3.total': { value: '20.9 billion dollars', what: 'Losses through internet crime reported to the FBI for 2025', ...ic3 },
+  'ic3.bec': { value: '3 billion dollars', what: 'Part of these losses that came from business email compromise', ...ic3 },
+  'passkeys.used': { value: '5 billion', what: 'Estimated number of passkeys in use worldwide, by the industry group behind them', ...fido },
+  'ransom.restore': { value: 'about two thirds', what: 'Share of large companies with encrypted data that used backups to restore it', ...from('Help Net Security on the Sophos study of large companies, December 2026', 'https://helpnetsecurity.com/2026/12/03/sophos-enterprise-ransomware-recovery-report', '2027-12-31', today) },
   'owasp.web': {
     value: 'OWASP Top 10:2025', what: 'Current OWASP list of web application risks',
     ...from('OWASP Top 10:2025', 'https://top10.owasp.org/2025/0x00_2025-Introduction', '2027-12-31'),

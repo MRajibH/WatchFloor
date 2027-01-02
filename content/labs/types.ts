@@ -134,7 +134,64 @@ export type SiemLab = Base & {
   tasks: { goal: string; prompt: string; starter: string; solution: string; ordered?: boolean }[];
 };
 
+/** One thing in a message that can be looked at more closely, and marked as a warning sign. */
+export type Clue = {
+  id: string;
+  label: string;
+  /** What the reader sees at first. */
+  text: string;
+  /** What appears when the reader looks closer: the real address, the target of a link. */
+  closer?: string;
+  sign: boolean;
+  /** A sign that decides the case. Every one of these must be found. */
+  key?: boolean;
+  why: string;
+};
+export type Message = {
+  id: string;
+  kind: 'mail' | 'text' | 'call';
+  from: string;
+  subject: string;
+  time: string;
+  to: string;
+  /** The message itself. In a call, what was said. */
+  body: string;
+  clues: Clue[];
+  verdict: string;
+  why: string;
+};
+export type InboxLab = Base & {
+  engine: 'inbox';
+  intro: string;
+  verdicts: { id: string; label: string }[];
+  messages: Message[];
+  /** Right verdicts at the first try, needed for the second goal. */
+  passMark: number;
+};
+
+/** A flaw on one system. The four yes-or-no answers decide, and the two numbers are there to be weighed. */
+export type Flaw = {
+  id: string;
+  system: string;
+  flaw: string;
+  cvss: number;
+  /** A probability from 0 to 1. */
+  epss: number;
+  exploited: boolean;
+  exposed: boolean;
+  automatable: boolean;
+  total: boolean;
+  why: string;
+};
+export type PatchLab = Base & {
+  engine: 'patch';
+  intro: string;
+  flaws: Flaw[];
+  question: { prompt: string; options: { id: string; label: string; correct: boolean; why: string }[] };
+  memo: { prompt: string; checks: { label: string; test: RegExp }[]; example: string };
+};
+
 export type Lab =
-  | SortLab | ChecklistLab | AlertLab | EncoderLab | SubnetLab | TerminalLab | PowerShellLab | PacketLab | EventLab | PythonLab | ScriptLab | WebLab | SiemLab;
+  | SortLab | ChecklistLab | AlertLab | EncoderLab | SubnetLab | TerminalLab | PowerShellLab | PacketLab | EventLab | PythonLab | ScriptLab | WebLab | SiemLab | InboxLab | PatchLab;
 
 export type LabMeta = Pick<Base, 'id' | 'title' | 'minutes' | 'summary' | 'goals' | 'debrief'> & { engine: Lab['engine']; needsPledge: boolean };

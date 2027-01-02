@@ -22,7 +22,7 @@ test('every internal link, anchor, and file exists', () => {
   expect(pages.length).toBeGreaterThan(90);
 });
 
-const templates = ['/', '/course/', '/learn/networks/', '/learn/networks/dns/', '/learn/start-here/permission/', '/labs/', '/labs/first-alert/', '/review/', '/exam/computers/', '/glossary/', '/sources/', '/security-plus/', '/about/', '/toolkit/', '/toolkit/planner/', '/toolkit/portfolio/', '/toolkit/skills/', '/toolkit/job-post/', '/toolkit/cv/', '/toolkit/interview/'];
+const templates = ['/', '/course/', '/learn/networks/', '/learn/networks/dns/', '/learn/security-core/vulnerabilities/', '/learn/start-here/permission/', '/labs/', '/labs/first-alert/', '/review/', '/exam/computers/', '/glossary/', '/sources/', '/security-plus/', '/about/', '/toolkit/', '/toolkit/planner/', '/toolkit/portfolio/', '/toolkit/skills/', '/toolkit/job-post/', '/toolkit/cv/', '/toolkit/interview/'];
 const report = (violations: { id: string; nodes: { target: unknown[] }[] }[]) => violations.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`);
 for (const path of templates) {
   test(`accessible in both themes: ${path}`, async ({ page }) => {
@@ -42,7 +42,7 @@ test('open labs are accessible too', async ({ page }) => {
   test.setTimeout(60_000);
   await seed(page, { lessons: { 'm00.04': { doneAt: 2 } } });
   const problems: string[] = [];
-  for (const id of ['first-alert', 'who-does-what', 'boot-order', 'protect-yourself', 'decode-the-note', 'subnet-drill', 'meet-the-system', 'who-has', 'first-hunt', 'sql-login', 'failed-logins', 'check-logins', 'harden-the-server', 'harden-the-laptop', 'tuesday-on-the-laptop']) {
+  for (const id of ['first-alert', 'real-or-fake', 'patch-first', 'who-does-what', 'boot-order', 'protect-yourself', 'decode-the-note', 'subnet-drill', 'meet-the-system', 'who-has', 'first-hunt', 'sql-login', 'failed-logins', 'check-logins', 'harden-the-server', 'harden-the-laptop', 'tuesday-on-the-laptop']) {
     await page.goto(`/labs/${id}/`);
     await page.getByRole('button', { name: 'Start the lab' }).click();
     await expect(page.getByRole('button', { name: 'Start this lab again' })).toBeVisible();

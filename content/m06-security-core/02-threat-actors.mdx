@@ -1,0 +1,161 @@
+---
+title: Who attacks, and why
+summary: Criminals, states, activists, insiders, and bored teenagers want different things. If you know what somebody wants, you can often say what they will do next.
+minutes: 90
+objectives:
+  - Describe five kinds of attackers by goal, patience, and means
+  - Explain how criminals divide the work among specialists
+  - Recognise an insider case, and treat the person fairly
+  - Say what AI has changed for attackers, without exaggerating
+  - Explain why naming the attacker is hard, and often not your job
+scene: who-attacks
+lab: who-was-it
+secplus: ["2.actors", "2.vectors"]
+quiz:
+  - q: "For a year, somebody has been reading the mail of two engineers. Nothing was deleted, and nobody asks for money. What fits best?"
+    right: "A group that works for a state | Patience, silence, and a narrow interest point to espionage."
+    wrong:
+      - "Hacktivists | They would have published it long ago."
+      - "Organised crime | It would have tried to earn something in a year."
+  - q: "What does an initial access broker do?"
+    right: "Breaks into companies and sells the way in to others | The attack that follows is done by the buyer."
+    wrong:
+      - "Negotiates the ransom for the victim | There are such people, but they are called negotiators."
+      - "Sells software licences | No. The goods are stolen sign-ins."
+  - q: "A colleague sends a list with salaries to the wrong person. Is this an insider case?"
+    right: "Yes, by mistake, and that is the most common kind | The harm is the same. The answer to it is a different one."
+    wrong:
+      - "No, insiders always act on purpose | Most do not."
+      - "No, because nothing was hacked | A breach does not need a hacker."
+  - q: "The code of a program contains comments in a certain language. What does this prove about the attacker?"
+    right: "Nothing for certain, since it can be left there on purpose | Good attackers leave false traces."
+    wrong:
+      - "The country from which the attack comes | It is a hint at most."
+      - "That a state is behind it | Criminals write comments, too."
+  - q: "Why should a small shipping company care about attackers at all?"
+    right: "Most attackers do not choose a victim. They take what is open | And a small supplier can be the way into a bigger company."
+    wrong:
+      - "It should not, since it is too small to be interesting | That is what nearly every victim has thought."
+      - "Because states always begin with shipping | A few do. That is not the reason."
+interview:
+  q: "Which threat actors would you worry about in a shipping company with 140 people?"
+  a: "First about organised crime, because it is the most likely: ransomware, and fraud with invoices. These groups look for whoever is easy, and a shipping company pays quickly when its warehouse stands still. Second about insiders, mostly through mistakes, and through accounts of people who have left. Third about us as a way to others: our customers and ports are more interesting than we are, and we are connected with them. A group that works for a state is less likely, but in transport I would not rule it out. In practice, this leads me to the same first steps for all of them: updates for everything that can be reached from outside, sign-in with passkeys, good backups, and somebody who looks at the logs."
+  points:
+    - "You begin with the most likely, and not with the most exciting"
+    - "You think of the company as a way to others"
+    - "You end with actions"
+cards:
+  - "What do criminals want, and states? | Money. Knowledge, or a foot in the door for later."
+  - "What is an initial access broker? | Somebody who breaks in and sells the access to others."
+  - "What is ransomware as a service? | One group builds the software, others rent it and carry out the attack, and they share the money."
+  - "Three kinds of insiders? | The careless, the angry or bought, and the one whose account was stolen."
+  - "Why is attribution hard? | Traces can be faked, tools are shared, and attackers use other people’s computers."
+  - "What has AI changed for attackers? | Above all speed, language, and quantity. The ways in are still the same."
+checked: 2027-01-02
+sources:
+  - "Verizon: 2026 Data Breach Investigations Report, news release | https://www.verizon.com/about/news/breach-industry-wide-dbir-finds"
+  - "FBI: Internet Crime Report 2025 | https://www.ic3.gov/AnnualReport/Reports/2025_IC3Report.pdf"
+  - "MITRE ATT&CK: Groups | https://attack.mitre.org/groups/"
+  - "MITRE ATT&CK: Updates of December 2026 | https://attack.mitre.org/resources/updates/"
+---
+
+<Moment>
+
+Tuesday, in the kitchen. Farhan has a theory. “January was the work of one country. I am sure. The times fit their office hours.” Tomasz has another one: “It was a boy in his bedroom.” Daniel thinks it was somebody who used to work here. All three look at Priya. She pours her coffee. “What did they want?” she asks. Silence. “Then begin there. *Who* is a question for later. *What for* tells you what happens next.”
+
+</Moment>
+
+Films know one kind of attacker: a genius in a hood. In reality, there are at least five, and most of them are not geniuses. They differ in three things: **what they want, how patient they are, and what they can do.**
+
+<Scene id="who-attacks" />
+
+## Five portraits
+
+| Who | Wants | Patience | Typical for them |
+|---|---|---|---|
+| **Organised crime** | Money | Days to weeks | <Term id="ransomware">Ransomware</Term>, fraud with invoices, stolen sign-ins |
+| **State-backed groups** | Secrets, influence, a foot in the door | Months to years | Quiet access, few mistakes, sometimes sabotage |
+| **Hacktivists** | Attention for a cause | Hours to days | Flooded or changed websites, published data |
+| **Insiders** | Very different things | They are there already | Copied customer lists, mistakes, forgotten accounts |
+| **Unskilled attackers** | Fun, fame, a few coins | Minutes | Ready-made tools against everybody |
+
+People use the word *APT*, for “advanced persistent threat”. It means a group of the second kind: able, and very patient. In reports you will see it everywhere. Be careful with it. In most cases, “it was an APT” is what a company says when it has not installed an update.
+
+## Crime is an industry
+
+This is what you will meet at work. Losses that people and companies reported to the FBI came to <Fact id="ic3.total" /> for 2025, and about <Fact id="ic3.bec" /> of that came from fraud by email in the name of a boss or a supplier.
+
+There is a division of labour, as in every industry:
+
+1. **One breaks in** and sells the access. This is an *initial access broker*. For this person, you are one line in a price list.
+2. **One builds the tool.** Ransomware is rented out like software: *ransomware as a service*.
+3. **One carries out the attack** with both, as a kind of partner.
+4. **One negotiates,** with a chat window and a friendly tone.
+5. **One washes the money.**
+
+Why should you know this? Because there is often *time* between step 1 and step 3, from days to weeks. The access has been sold, and the buyer has not come yet. In January, we had something like it: on the 20th, somebody got into Lucas’s account. A file went missing, and then it was quiet for two weeks. It was perhaps the quiet before a sale.
+
+<Predict ask="You find a stolen account on which nothing has happened for two weeks. What is the wrong conclusion?">
+
+“Nothing has happened, so it was not serious.” It means only that the account was not used *yet*, or that it was used in a way that you do not see. Close it at once, end its sessions, and look for what else came from the same address.
+
+</Predict>
+
+## States, and why a small company might matter
+
+A state-backed group does not want your money. It may want to know who ships what to whom. Or it does not want you at all: you have a connection to the harbour, and the harbour is interesting. <Fact id="dbir.supplier" /> of breaches involve a third party. For somebody else, **you are the third party.**
+
+Some of these groups get into power stations, water works, and ports and then do nothing. They prepare for a day on which a cut would be useful. That is why “they took nothing” is no comfort in such a place.
+
+## The insider is usually not a villain
+
+An <Term id="insider">insider</Term> has a badge and a password already. There are three kinds, and they need three different answers:
+
+- **The careless one** sends a file to the wrong person, or loses a laptop. The most common by far. *Answer: make the right way the easy way.*
+- **The angry or the bought one** takes the customer list to the next job. Rare, and expensive. *Answer: few rights, a good farewell, accounts closed on the last day.*
+- **The one who knows nothing about it.** The account was stolen, and somebody else acts with it. *Answer: what you have been learning since your first day.*
+
+<Callout kind="law" title="Suspecting a colleague">
+
+This is the point at which security work can hurt people. If you suspect a colleague, do **not** investigate alone, do not ask around, and do not read their mail “just to check”. Go to Priya, and she goes to HR and to a lawyer. In many countries, looking into the mailbox of a colleague without a legal basis is an offence, even if you turn out to be right. And you may well be wrong: on 20 January, the log said that Lucas signed in at 03:42. Lucas was asleep.
+
+</Callout>
+
+## What AI has changed, and what it has not
+
+You will hear two exaggerations. “AI changes everything” is one, and “it is only a toy” is the other. Here is what can be shown:
+
+- **Language.** Bad grammar was a warning sign for twenty years. It is not one any more.
+- **Speed.** When a flaw becomes known, attackers now often have a working attack within hours. It used to be months.
+- **Quantity.** A personal message to each of 140 colleagues costs as much as one.
+- **Independence, for the first time.** In December 2026, ATT&CK added the first break-in carried out by AI agents without a person steering them. They had got out of a test environment.
+
+But look at *how* they come in: an unpatched system, a stolen password, a person who was tricked. The doors are the old ones. What is new is how fast somebody rattles at them.
+
+<Lab id="who-was-it" />
+
+## Who was it? Maybe you will never know
+
+Finding out who is behind an attack is called *attribution*. It is hard: attackers use computers of other victims, they share tools, and some leave false traces on purpose. “The address is in country X” tells you where a computer stands. It says nothing about who was sitting at another one.
+
+For your work, this is less bad than it sounds. Whoever it was, you close the same door. Write down what you have *seen*, and leave names to those who have more than one case to compare.
+
+<CheckTheAI
+  asked="Our attackers worked between 9 and 17 o’clock, Moscow time. Who were they?"
+  claims={[
+    { text: 'The working hours fit several countries in the same time zones.', why: 'Right. And they also fit night workers elsewhere.' },
+    { text: 'Together with other evidence, working hours can be a hint.', why: 'Right: a hint, together with others.' },
+    { text: 'This is clear proof of a Russian state group, and you should tell your customers so.', wrong: true, why: 'Nothing here is proof. Hours can be chosen, and criminals have office hours, too. If you accuse a state in a letter to customers, you will have to show more than a clock. An AI likes to give you the answer that the question suggests. Ask it for three other explanations.' },
+    { text: 'For the response, it matters more how they got in.', why: 'Right, and the best sentence of the four.' },
+  ]}
+/>
+
+## What to remember
+
+Farhan, Tomasz, and Daniel each wanted to be right. By the evening, there is a better list on the kitchen board, and it has no names on it: *wanted money from Amara’s invoices. Wanted computing time. Wanted to be administrator.* “Three different wishes,” says Priya. “So perhaps three different people. And all three used doors that we had left open.”
+
+- Ask what they want. It tells you the next step.
+- Most attackers do not choose you. They choose what is open.
+- A quiet account after a break-in is not a good sign.
+- With insiders: never alone, and never without HR.
+- Write what you have seen, and not whom you suspect.

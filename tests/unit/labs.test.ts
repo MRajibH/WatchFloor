@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import initSqlJs from 'sql.js';
 import { describe, expect, it } from 'vitest';
-import type { Lab } from '@content/labs/types.ts';
+import type { Lab, Message } from '@content/labs/types.ts';
 import { decoders } from '@/lib/engines/encode.ts';
 import { runKql, sameResult } from '@/lib/engines/kql/run.ts';
 import { filterEvents } from '@/lib/engines/events.ts';
@@ -14,6 +14,8 @@ import { runLine } from '@/lib/engines/shell/run.ts';
 import { runPs } from '@/lib/engines/powershell/run.ts';
 import { goalsMet, runScript } from '@/lib/engines/shell/script-lab.ts';
 import { safeQuery, seedSql, unsafeQuery } from '@/lib/engines/sql-login.ts';
+import { inboxGoals } from '@/lib/engines/inbox.ts';
+import { deadline, deadlines, sortFlaws } from '@/lib/engines/patch.ts';
 
 const files = readdirSync(new URL('../../content/labs/', import.meta.url)).filter((f) => f.endsWith('.ts') && f !== 'types.ts');
 const labs = await Promise.all(files.map(async (f) => ((await import(`../../content/labs/${f.slice(0, -3)}.ts`)) as { default: Lab }).default));
@@ -44,6 +46,40 @@ describe.each(labs.map((l) => [l.id, l] as const))('%s', (_, lab) => {
       expect(lab.verdicts.filter((v) => v.correct)).toHaveLength(1);
       expect(lab.actions.filter((v) => v.correct)).toHaveLength(1);
       for (const c of lab.note.checks) { expect(c.test.test(lab.note.example), c.label).toBe(true); expect(c.test.test('asdf jkl'), c.label).toBe(false); }
+    });
+  }
+  if (lab.engine === 'inbox') {
+    const judge = (verdict: (m: Message) => string, marked: (c: Message['clues'][number]) => boolean) => inboxGoals(lab, Object.fromEntries(lab.messages.map((m) => [m.id, { verdict: verdict(m), marked: m.clues.filter(marked).map((c) => c.id) }])));
+    it('is solved by the right decisions and the real signs, and by nothing less', () => {
+      const goals = lab.goals.map((g) => g.id);
+      expect(goals).toHaveLength(4);
+      expect(judge((m) => m.verdict, (c) => c.sign)).toEqual(goals);
+      expect(judge((m) => m.verdict, (c) => Boolean(c.key))).toEqual(goals);
+      // Marking everything finds every sign, and accuses the harmless ones. Calling everything an attack is not enough either.
+      expect(judge(() => lab.verdicts[0]!.id, () => true)).toEqual([goals[0], goals[2]]);
+      expect(judge((m) => m.verdict, () => false)).toEqual([goals[0], goals[1], goals[3]]);
+      expect(inboxGoals(lab, {})).toEqual([]);
+    });
+    it('explains every decision, and keeps real and harmless messages apart', () => {
+      for (const v of lab.verdicts) expect(lab.messages.some((m) => m.verdict === v.id), v.label).toBe(true);
+      const harmless = lab.verdicts.at(-1)!.id;
+      for (const m of lab.messages) { expect(m.clues.some((c) => c.key), m.id).toBe(m.verdict !== harmless); if (m.verdict === harmless) expect(m.clues.some((c) => c.sign), m.id).toBe(false); for (const c of m.clues) { expect(c.why.length, `${m.id}.${c.id}`).toBeGreaterThan(20); if (c.key) expect(c.sign).toBe(true); } }
+    });
+  }
+  if (lab.engine === 'patch') {
+    it('uses every deadline, and its last hints list the right plan', () => {
+      for (const d of deadlines) expect(lab.flaws.some((f) => deadline(f) === d.id), d.label).toBe(true);
+      const plan = deadlines.map((d) => `${d.label}: ${lab.flaws.filter((f) => deadline(f) === d.id).map((f) => f.id).join(', ')}`);
+      expect(lab.goals[2]!.hints[2]).toBe(`${plan.join('. ')}.`);
+      for (const f of lab.flaws.filter((x) => deadline(x) === 'now')) expect(lab.goals[1]!.hints[2]).toContain(f.id);
+    });
+    it('punishes sorting by score alone', () => {
+      const first = sortFlaws(lab.flaws, 'cvss').slice(0, lab.flaws.filter((f) => deadline(f) === 'now').length);
+      expect(first.every((f) => deadline(f) === 'now')).toBe(false);
+    });
+    it('has one right answer, and a memo that passes its own checks', () => {
+      expect(lab.question.options.filter((o) => o.correct)).toHaveLength(1);
+      for (const c of lab.memo.checks) { expect(c.test.test(lab.memo.example), c.label).toBe(true); expect(c.test.test('We will fix everything soon.'), c.label).toBe(false); }
     });
   }
   if (lab.engine === 'encoder') {
@@ -177,4 +213,14 @@ describe('the SQL sandbox, with a real database', async () => {
     honest.bind(['s.ito', 'wQ4-something-else']);
     expect(honest.step()).toBe(true);
   });
+});
+
+it('the house rule agrees with the published examples of BOD 26-04', () => {
+  const yes = (...keys: string[]) => ({ exploited: keys.includes('exploited'), exposed: keys.includes('exposed'), automatable: keys.includes('automatable'), total: keys.includes('total') });
+  // Known exploited and full control: three days, whatever the other two answers are.
+  for (const more of [[], ['exposed'], ['automatable'], ['exposed', 'automatable']]) expect(deadline(yes('exploited', 'total', ...more))).toBe('now');
+  expect(deadline(yes('exposed', 'automatable', 'total'))).toBe('now');
+  expect(deadline(yes('exploited'))).toBe('soon');
+  expect(deadline(yes('automatable'))).toBe('month');
+  expect(deadline(yes())).toBe('later');
 });

@@ -1,0 +1,171 @@
+---
+title: Physical security and change control
+summary: A ladder and a yellow vest open doors that no password opens. And an update five minutes before closing time can do more damage than an attacker.
+minutes: 100
+objectives:
+  - Protect a building in layers, from the street to the rack
+  - Recognise tailgating and other tricks at the door, and react kindly
+  - Explain why availability begins with electricity and air
+  - Carry out a change in nine steps, with a way back
+  - Use the list of changes to recognise an attack
+scene: way-to-the-server
+lab: change-done-well
+secplus: ["1.change", "1.controls", "5.awareness"]
+quiz:
+  - q: "Somebody with a big box walks through the door behind you, without a badge. What is the best reaction?"
+    right: "Friendly: “Whom are you visiting? I will take you there.” | You help, and the person is not alone in the building."
+    wrong:
+      - "Say nothing, since it is not your job | This is exactly what the person is counting on."
+      - "Hold them by the arm | Not your task, and dangerous. Call somebody."
+  - q: "What is an access control vestibule?"
+    right: "Two doors, of which the second opens only when the first is closed | So that only one person at a time gets through."
+    wrong:
+      - "A room in which badges are printed | No, but there should be one with a lock."
+      - "A firewall with two network cards | The idea is similar. The word belongs to buildings."
+  - q: "What belongs in every request for a change, apart from the change itself?"
+    right: "A tested way back | You write it before you need it."
+    wrong:
+      - "The name of the person to blame | Then nobody will request anything any more."
+      - "The CVSS score | Only if it is about a flaw, and even then it is not the most important thing."
+  - q: "At 02:40, a new rule appears in the firewall. There is no request for it. What do you think first?"
+    right: "Either somebody has gone around the rules, or it is an attack. Ask immediately | Without a list of changes, you could not even ask the question."
+    wrong:
+      - "Tomasz will have had a reason | Perhaps. Call Tomasz on the number that you know."
+      - "Delete the rule, and go on | First save it, and find out who made it."
+  - q: "An emergency: attackers are using a flaw, and there is an update. The next meeting for changes is on Thursday. What now?"
+    right: "An emergency change: one person approves by phone, and the paper follows | Good rules have a quick way, and it is recorded."
+    wrong:
+      - "Wait until Thursday | The rule is there to protect the company, and not the other way round."
+      - "Install it, and tell nobody | Then the next person looks for a fault for hours."
+interview:
+  q: "Tell me about the risk of changes in IT. How do you keep them under control?"
+  a: "Many outages are not caused by attackers, but by a change that somebody made in good faith. So I want five things for every change: what and why, who is affected, a test on a copy, a way back, and a yes from the owner of the system, who is not the one who does the work. Then the people affected are told, there is a fixed time window, and afterwards somebody checks with the real task whether it works. For routine changes there is a short way, such as a standard change that was approved once. For emergencies there is a quick way, and the paper follows within a day. And there is a second use which many forget: if I know all planned changes, then every other change is a signal. A new firewall rule at night without a request is an alert, and no longer background noise."
+  points:
+    - "Test, way back, approval by another person"
+    - "A short way and an emergency way"
+    - "Changes without a request as a signal"
+cards:
+  - "What is tailgating? | Walking through a secured door right behind somebody with a badge."
+  - "Access control vestibule? | Two doors, never open at the same time. Also called a mantrap."
+  - "What belongs to every change? | What and why, impact, test, way back, approval, time window, check, record."
+  - "Backout plan? | The way back, written down before the change."
+  - "Separation of duties? | Whoever does it does not approve it."
+  - "UPS or generator? | The UPS bridges minutes with batteries. The generator runs for hours and days."
+  - "Why is a list of changes a security tool? | Everything that is not on it is a mistake or an attack."
+checked: 2027-01-02
+sources:
+  - "NIST SP 800-53: Physical and environmental protection, configuration management | https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+  - "NIST SP 800-128: Security-Focused Configuration Management | https://csrc.nist.gov/pubs/sp/800/128/upd1/final"
+  - "MITRE ATT&CK: Hardware Additions | https://attack.mitre.org/techniques/T1200/"
+---
+
+<Moment>
+
+Thursday, two things before nine. At 08:14, Daniel holds the door open for a man with a ladder and a yellow vest. “Air conditioning,” says the man. Nobody has ordered anyone for the air conditioning. And at 08:30, not one label printer works. Yesterday at 16:45, before going home, Tomasz had “quickly” updated the label server. Now there are eleven lorries in the yard, and the drivers are beginning to sound their horns.
+
+</Moment>
+
+The man with the ladder came from Priya. It was a test, and he had a letter with her signature in his pocket. The lorries were real. The morning cost more than the whole of January. Nobody had attacked us.
+
+## The computer is in a room
+
+All the protection that you have learned stands on something that you can touch. Whoever stands in front of a server can carry it away, plug something into it, or pour coffee into it.
+
+<Scene id="way-to-the-server" />
+
+A good building works like good <Term id="segmentation">segmentation</Term>: from the outside to the inside, every ring is a little stricter.
+
+| Ring | Keeps out or notices | Watch out for |
+|---|---|---|
+| Street and yard | Fence, light, bollards, cameras, signs | A camera that nobody looks at |
+| Entrance | Reception, badges for visitors, a guard | “I only need to go up quickly” |
+| Work area | Badge readers, closed doors | <Term id="tailgating">Tailgating</Term> |
+| Server room | Badge **and** PIN, alarm if the door stays open, a list | The window, and the ceiling |
+| Rack | Lock, seals | Free network sockets, USB ports |
+
+Three things to know by name. An **access control vestibule** is two doors, of which the second opens only when the first has closed. **Sensors** react to movement, pressure, glass, or heat. And a **badge** that is never blocked when it has been lost is a key in a stranger’s pocket.
+
+### Politeness is the tool
+
+Hardly anybody climbs over a fence. People come with a parcel, with coffee in both hands, or with a ladder. They know that nobody likes to ask. So the answer is not “be suspicious”. It is a sentence that anybody can say, and that is even polite:
+
+> “Good morning! Whom are you visiting? I will take you there.”
+
+Real visitors are pleased. Others suddenly remember that they have left something in the car.
+
+It works in the other direction, too: a USB stick in the yard, labelled “Salaries 2027”. Leave it, or bring it to Priya. Do not plug it in, not even “only to see whose it is”. Small computers that pretend to be a keyboard type their commands in two seconds.
+
+### Electricity, air, and water
+
+<Term id="availability">Availability</Term> is one third of security, and it often hangs on very simple things. A **UPS**, a box with batteries, bridges the first minutes. A **generator** takes over after that, if somebody has bought fuel. Servers need cool air, and they do not like water, so a server room does not belong under the bathroom. For fire, there are systems that use gas instead of water. Two power supplies in one server are worth little if both are in the same socket.
+
+<Predict ask="The server room has a badge reader. The electricity fails. Should the door now be open or locked?">
+
+From the inside, it must always open: people must be able to get out. That is *fail safe*, and lives come before data. From the outside it may stay locked, *fail secure*. This is the same question as with the doorkeeper on Tuesday, and here the answer is also a matter of law. Ask the fire safety people, and not the internet.
+
+</Predict>
+
+## The other kind of bad day
+
+Now to the eleven lorries. Tomasz had done nothing wrong in the technical sense. The update was the right one, and it was necessary. But he did it alone, at the end of a long day, without a test, without a way back, and told nobody. Then he went home.
+
+<Term id="change-management">Change management</Term> sounds like forms. In fact it is a handful of questions, asked *before*:
+
+1. **What** do we change, and **why?**
+2. **Who** uses it, and what stands still if it goes wrong? (*impact analysis*)
+3. Has it been **tried** on a copy?
+4. What is the **way back**, step by step? (*backout plan*)
+5. Who says **yes?** Not the one who does it. (*separation of duties*)
+6. **When?** And who has been told? (*maintenance window*)
+7. Afterwards: does the **real task** work, and not only the service?
+8. Are the **drawings and instructions** still right?
+
+If you answer these for the label server, you come across Daniel at question 2. Daniel would have said: “Today? At six tomorrow morning we print 900 labels. Please do it on Saturday, and I will come and print one.”
+
+There is a technical side, too. An update can close connections, change lists of what is allowed, and needs a restart. Other systems depend on it, some of them so old that nobody remembers. *Dependencies* like these are the reason why “only a small change” is the most expensive sentence in IT.
+
+### Three speeds
+
+If every change needs four signatures, people will go around the rule. So there are three ways:
+
+- **Standard:** done often, small risk, approved once for all. A new laptop.
+- **Normal:** the eight questions, and a yes from the owner. In bigger companies a *change advisory board* decides once a week.
+- **Emergency:** the flaw is being used *now*. One person approves by phone, and the paper follows the next day.
+
+<Lab id="change-done-well" />
+
+## Why this is security
+
+Until now, it might simply be good craftsmanship. Here is the part that concerns you as an analyst.
+
+On your screen, a message appears: *LF-FW-01, 02:40, new rule: allow 3389 from any.* Is that an attack? Without a list of changes, you do not know. Tomasz may have been working late. With a list, you look, find nothing, and know within one minute: **this was either a mistake or an intruder, and both are urgent.**
+
+So good change management turns noise into a signal. Ask for the list in your first week at a new job. It answers half of your alerts.
+
+The same goes for *versions*: if all settings are kept in Git, as you did with your own code, you can see what was different yesterday, who changed it, and how to get back.
+
+<Callout kind="job" title="When something has gone wrong">
+
+Tomasz stood in front of everybody at ten o’clock and said: “That was me. I did not test it, and I told nobody.” Ingrid asked only one question: “What do we need so that it cannot happen again?” Remember both sentences. In a company where the first one is dangerous, mistakes are hidden, and hidden mistakes look exactly like attacks. A review without blame is a security measure.
+
+</Callout>
+
+<CheckTheAI
+  asked="Write a change request for the update of our label server."
+  claims={[
+    { text: 'Impact: the warehouse cannot print labels during the update. Affected: shift leaders.', why: 'Good. But only Daniel can tell you whether that is all.' },
+    { text: 'Way back: restore the snapshot that was made directly before the change.', why: 'Right, if somebody has tried that the snapshot can be restored.' },
+    { text: 'The update was tested successfully on a copy on 24 February.', wrong: true, why: 'Who tested it? The model has written it because a good change request contains such a sentence. If you hand this in, it says with your name that a test took place. Invented evidence is worse than no evidence. Delete it, do the test, and then write the sentence yourself.' },
+    { text: 'Time: Saturday, 06:00 to 08:00, after agreement with the warehouse.', why: 'Sensible. Check whether the agreement exists.' },
+  ]}
+/>
+
+## What to remember
+
+On Saturday at ten past seven, Daniel holds a label up to the camera of his phone. It is straight, readable, and has the right barcode. Tomasz has the drawing in front of him and corrects one line. Then they both go home. Nobody in the company has noticed anything. That is how a good change looks.
+
+- From the street to the rack: every ring a little stricter.
+- “Whom are you visiting?” One friendly sentence is a security system.
+- Lives before data. Doors must open from the inside.
+- Test, way back, a second person, a window, a check.
+- What is not on the list of changes is a mistake or an attack.

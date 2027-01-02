@@ -1,0 +1,67 @@
+questions:
+  - q: "A camera system cannot be updated any more. Until the new one arrives, it gets a network of its own. Which kind of control is this?"
+    right: "Compensating | It stands in for a protection that is not possible at the moment."
+    wrong:
+      - "Detective | It does not notice anything."
+      - "Deterrent | No attacker sees it beforehand."
+      - "Corrective | Nothing has happened yet that would have to be repaired."
+  - q: "The director knows about a risk, finds the protection too expensive, and signs that she will live with it. What is that?"
+    right: "The risk is accepted, by the person who owns it | This is allowed, as long as it is written down."
+    wrong:
+      - "The risk is transferred | Then an insurance or a supplier would carry it."
+      - "The risk is avoided | Then the activity would be stopped."
+      - "A mistake, since risks may not be accepted | Every company accepts risks, every day."
+  - q: "Somebody breaks into 40 companies and sells each way in to other criminals. What is this person called?"
+    right: "An initial access broker | The buyer often comes days or weeks later."
+    wrong:
+      - "A hacktivist | There is no cause here, only a price."
+      - "An insider | This person comes from outside."
+      - "A penetration tester | They need permission, and they sell a report."
+  - q: "A supplier writes from the real address, and SPF, DKIM, and DMARC pass. New bank details are attached. What do you do?"
+    right: "Call the number from your own records | The mailbox may have been broken into, and then every test passes."
+    wrong:
+      - "Pay, since the tests have passed | They prove where the mail came from, and not who wrote it."
+      - "Answer, and ask whether it is true | You would be asking the attacker."
+      - "Call the number given in the mail | It was chosen by the sender."
+  - q: "To whom does https://intranet.lanternfish.example.files-share.example/hr belong?"
+    right: "To the owner of files-share.example | Read from the right, before the first single slash."
+    wrong:
+      - "To Lanternfish | The name stands only in front, as decoration."
+      - "To the HR department | That is only a folder name."
+      - "You can see it only after clicking | You can see it before, and you should."
+  - q: "An infostealer ran on a laptop. In which order do you act?"
+    right: "Isolate the laptop, end all sessions, change the passwords from another device | The stolen cookies are open doors, right now."
+    wrong:
+      - "Scan the laptop, and wait for the result | It has probably deleted itself."
+      - "Change the passwords on this laptop, and then scan it | You do not trust this device yet."
+      - "Wipe the laptop, and close the case | The stolen sessions would stay open."
+  - q: "A flaw has CVSS 6.5. It is on the KEV list, and the computer can be reached from the internet. Another one has CVSS 9.9, is on no list, and is on a computer without any connection. What is right?"
+    right: "The first one comes first | It is being used, and somebody can reach it."
+    wrong:
+      - "The second one comes first, because 9.9 is critical | Nobody can get there."
+      - "Both are equally urgent | Then the order would be left to chance."
+      - "Neither, since both can wait for the next upgrade | Not the first."
+  - q: "What does an EPSS value of 0.90 tell you?"
+    right: "That an attack on this flaw somewhere in the world within 30 days is very likely | About 90 out of 100 such flaws."
+    wrong:
+      - "That your company will be attacked with a probability of 90% | It knows nothing about your company."
+      - "That the flaw is almost as bad as possible | How bad it is, is the question for CVSS."
+      - "That 90% of all computers have the flaw | It does not measure how common it is."
+  - q: "Which way of signing in gives a perfect fake page nothing that it could use?"
+    right: "A passkey or a security key | It is tied to the real address."
+    wrong:
+      - "A code from an app | The page asks for it, and uses it at once."
+      - "A push in which you type a number | The page can show you the right number."
+      - "A password of 30 characters | Long, and still typed into the wrong page."
+  - q: "The backups run every night. Ransomware gets administrator rights. Which copy can you rely on?"
+    right: "The one that is disconnected, or locked against any change for a fixed time | An administrator cannot delete it, and so the attacker cannot either."
+    wrong:
+      - "The one on the network drive, since it is the newest | It is deleted first."
+      - "The mirrored server | It holds the encrypted files one second later."
+      - "The snapshot on the same server | The attacker has the same buttons as you."
+  - q: "On the ATT&CK map of your company, “Lateral Movement” is empty. Which sentence belongs in your report?"
+    right: "“We have no data with which we could have seen it” | If that is so, it is the next task."
+    wrong:
+      - "“There was no lateral movement” | You do not know that."
+      - "“This tactic is not relevant for us” | It is relevant for everybody with more than one computer."
+      - "“100% of the observed techniques were covered” | It sounds good, and says nothing."

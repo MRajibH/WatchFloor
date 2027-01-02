@@ -1,0 +1,177 @@
+---
+title: Risk, threats, and controls
+summary: “Are we secure?” is a question without an answer. Learn the three words that turn it into a better one, and the six things that a protection can do for you.
+minutes: 90
+objectives:
+  - Tell an asset, a threat, a vulnerability, and a risk apart
+  - Rate a risk by how likely and how bad it is
+  - Name the six jobs that a control can have, and the four things it can be made of
+  - Find the holes in a list of controls
+  - Say who may accept a risk
+scene: risk-scale
+lab: sort-the-controls
+secplus: ["1.controls", "4.assets"]
+quiz:
+  - q: "An old web server has a known flaw. It is switched off and stands in a cupboard. How big is the risk?"
+    right: "Close to zero: the flaw is there, but nobody can reach it | A vulnerability alone is not a risk. A threat must be able to meet it."
+    wrong:
+      - "High, because the flaw is known | Nobody can use it while the machine is off."
+      - "Impossible to say without the CVSS score | The score describes the flaw, and not your cupboard."
+  - q: "A camera records who enters the warehouse. What kind of control is it, above all?"
+    right: "Detective | It notices. The sign that says “this yard is filmed” is the deterrent."
+    wrong:
+      - "Preventive | It has never held a door shut."
+      - "Corrective | It repairs nothing."
+  - q: "An old machine cannot be updated. It gets a network of its own instead. What is that called?"
+    right: "A compensating control | It stands in for the update that is not possible."
+    wrong:
+      - "Residual risk | That is what remains after the control."
+      - "A corrective control | Nothing has happened yet that could be corrected."
+  - q: "Who may decide that Lanternfish lives with a risk?"
+    right: "The person who owns it, such as the operations director, in writing | Security explains and advises. The owner decides."
+    wrong:
+      - "The analyst who found it | You would carry a risk that belongs to somebody else."
+      - "Nobody, every risk must be removed | Then the company would have to close."
+  - q: "After an update and a separate network, a small risk is left. What is the name for it?"
+    right: "Residual risk | It is normal. It should be known, and written down."
+    wrong:
+      - "A false positive | That is an alert without an attack."
+      - "A vulnerability | That is the weak point itself."
+interview:
+  q: "What is the difference between a threat, a vulnerability, and a risk?"
+  a: "A threat is anything that could do harm, such as a criminal group or a flood. I cannot switch it off. A vulnerability is a weak point through which it could do harm, such as a missing update. That I can change. The risk comes from both together, and I describe it by how likely it is and how bad it would be for the thing we want to protect. An example: our customer portal had an old version. Criminals scan for exactly that, the portal is public, and it holds all customer data, so the risk was high. We installed the update and put the portal into its own network. What is left is the residual risk, and the operations director knows it and has accepted it in writing."
+  points:
+    - "Three words, clearly apart"
+    - "An example with a result"
+    - "You know that the owner accepts a risk, and not the analyst"
+cards:
+  - "Risk in one line? | How likely something bad is, together with how bad it would be."
+  - "Threat or vulnerability: a flood? | A threat. The server in the cellar is the vulnerability."
+  - "Six jobs of a control? | Preventive, detective, corrective, deterrent, compensating, directive."
+  - "Four things a control can be made of? | Technical, managerial, operational, physical."
+  - "Four answers to a risk? | Reduce it, transfer it, avoid it, or accept it."
+  - "What is residual risk? | What is left after the controls are in place."
+  - "Who accepts a risk? | The person who owns it, in writing. Not the analyst."
+checked: 2027-01-02
+sources:
+  - "NIST SP 800-30: Guide for Conducting Risk Assessments | https://csrc.nist.gov/pubs/sp/800/30/r1/final"
+  - "NIST Cybersecurity Framework 2.0 | https://www.nist.gov/cyberframework"
+  - "NIST glossary: Residual risk | https://csrc.nist.gov/glossary/term/residual_risk"
+  - "NIST glossary: Compensating controls | https://csrc.nist.gov/glossary/term/compensating_controls"
+---
+
+<Moment>
+
+Monday, fifteenth of February, nine o’clock. Ingrid stands in the door with her coat still on. “Nordhafen Cranes want to sign for three more years. They have one question first, and I need the answer by noon.” She looks at her phone and reads it out. “*Is Lanternfish secure?*” Then she looks at Priya. Priya looks at you. “Your first day on the other side,” she says. “What do we write?”
+
+</Moment>
+
+You could write “yes”, and it would be a lie. You could write “no”, and it would be true for every company in the world. The question has no answer, because it is the wrong question. In the next two weeks, you learn to ask the right ones.
+
+Here is the first: **what could happen to us, how likely is it, how bad would it be, and what are we doing about it?**
+
+## Three words that people mix up
+
+| Word | Question | At Lanternfish | Can you change it? |
+|---|---|---|---|
+| <Term id="threat">Threat</Term> | Who or what could do harm? | A group that sells stolen customer data | No |
+| <Term id="vulnerability">Vulnerability</Term> | Where could they get through? | The portal runs an old version | Yes |
+| <Term id="asset">Asset</Term> | What would we lose? | The data of 2,300 customers | A little: keep less of it |
+
+Only when all three come together, you have a <Term id="risk">risk</Term>. A thief in a town without houses is no risk. An open door in a house where nobody ever passes is a small one.
+
+This is more than a game with words. A scanner gives you a list of *vulnerabilities*. The news gives you a list of *threats*. Neither of them is a list of your risks, and whoever treats them as one works a lot and protects little.
+
+<Scene id="risk-scale" />
+
+## How big is it?
+
+You rate two things, and three steps are enough to begin with:
+
+- **How likely?** Is the thing reachable from outside? Has it happened to us, or to companies like ours? Are attackers doing it right now?
+- **How bad?** What stands still? Whose data is it? What would it cost, and who would have to be told?
+
+Likely and bad comes first. Rare and small comes last, and perhaps never. In between, people will argue, and that is fine. The value of the picture is that you argue about the same thing.
+
+Some companies calculate in money. If a broken server costs 20,000 and happens once in four years, that is 5,000 a year. So a protection for 30,000 a year would be a bad deal, and one for 1,000 a good one. You will do this properly in module 15. Until then, remember the idea: **a protection may not cost more than the harm.**
+
+<Predict ask="Two risks: A happens twice a month and costs ten minutes each time. B happens perhaps once in ten years and would end the company. Which one comes first?">
+
+Most people take A, because they see it all the time. But B deserves the attention: twenty minutes a month is a nuisance, and the end is the end. This is the most common mistake with risks. We fear what we have seen lately, and not what would hurt most.
+
+</Predict>
+
+## What a control can do
+
+Anything that makes a risk smaller is called a <Term id="control">control</Term>. There are thousands, but they have only six jobs:
+
+| Job | What it does | Example |
+|---|---|---|
+| **Preventive** | Stops it | No sign-in without a passkey |
+| **Detective** | Notices it | An alert, a camera, a monthly check of the administrators |
+| **Corrective** | Repairs it | Restoring a backup, wiping a laptop |
+| **Deterrent** | Changes somebody’s mind | A sign, a warning at the sign-in |
+| **Compensating** | Stands in when the normal one is not possible | A separate network for a machine without updates |
+| **Directive** | Tells people what to do | A policy, a checklist |
+
+And they can be made of four things:
+
+- **Technical:** a program or a device does it. A firewall, encryption.
+- **Operational:** people do it, again and again. Training, patrols, checking logs.
+- **Managerial:** it is decided and written down. A risk assessment, a policy.
+- **Physical:** you can touch it. A lock, a fence, a fire extinguisher.
+
+Every control has one of each. The camera in the yard is *detective* and *physical*. The monthly check of administrators is *detective* and *operational*. In exams and in interviews, you will be asked for both.
+
+## The holes are the interesting part
+
+Now comes what makes this table useful. Take one risk, and fill in what you have. Here is “somebody signs in with a stolen password”, as it was at Lanternfish on 14 January:
+
+| | What we had in January | What we have now |
+|---|---|---|
+| Preventive | A password of 8 characters | MFA for almost everybody |
+| Detective | The alert that you worked on your first day | The same, and a daily program of your own |
+| Corrective | Nobody knew who may close an account | A page with three steps and two phone numbers |
+| Directive | A policy from 2019, which nobody had read | One page, with a picture |
+
+Look at the third line. In January, we would have seen the attack and then searched for somebody who was allowed to stop it. Such a hole does not show up in any scanner. It shows up when you draw the table.
+
+Many companies spend nearly everything on prevention. Then one day something gets through, and nobody notices, and nobody can repair it. A modest lock, a loud bell, and a good spare key are better than the best lock in the world alone.
+
+<Lab id="sort-the-controls" />
+
+## What we do with what is left
+
+When the controls are in place, something remains. It is called the <Term id="residual-risk">residual risk</Term>, and it is never zero. For each risk, somebody must choose one of four answers:
+
+- **Reduce** it, with a control. The usual answer.
+- **Transfer** it: to an insurance, or by contract to a supplier. The money moves, but your name stays in the newspaper.
+- **Avoid** it: stop doing the thing. Whoever stores no card numbers can lose none.
+- **Accept** it: live with it, knowingly.
+
+Accepting is a real answer, and not a defeat. But it has one condition: **the person to whom the risk belongs must sign it.** That is the one who would answer for the harm, such as Ingrid for the operation of the warehouse. It is not you, and it is not Tomasz.
+
+<Callout kind="job" title="A sentence that will save you one day">
+
+“I have described the risk and two ways to reduce it. Which one do you choose, or do you want to accept it?” Say it kindly, and write down the answer with the date. Security advises. The business decides. An analyst who quietly accepts risks for others will be the only one in the room when it goes wrong.
+
+</Callout>
+
+<CheckTheAI
+  asked="Our file server has no MFA. What kind of problem is this, and what should we do?"
+  claims={[
+    { text: 'The missing MFA is a vulnerability. Attackers with stolen passwords are the threat.', why: 'Right, and well separated.' },
+    { text: 'If the server itself cannot do MFA, a gateway in front of it can. That would be a compensating control.', why: 'Right.' },
+    { text: 'After you have introduced MFA, the risk is eliminated.', wrong: true, why: 'It is smaller, and not gone. Somebody can be tricked into giving away a code, a session can be stolen, and an administrator can make a mistake. “Eliminated” is almost never true. Write “reduced”, and say what is left.' },
+    { text: 'Check also who notices when a sign-in fails many times.', why: 'A good addition: it asks for the detective part.' },
+  ]}
+/>
+
+## What to remember
+
+At five to twelve, Ingrid’s answer goes out. It does not say “yes”. It says: *We know our ten biggest risks. Here are the three that concern you, what we do about them, and when we last checked.* Nordhafen sign on the same afternoon. They had asked four other companies. The other four had written “yes”.
+
+- Threat, vulnerability, asset: a risk needs all three.
+- How likely, and how bad? Rate both, and begin at the top right.
+- Six jobs, four materials. Draw the table, and look for the empty line.
+- Something always remains. The owner signs for it, and not you.

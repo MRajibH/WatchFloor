@@ -1,0 +1,187 @@
+---
+title: Phishing, phone calls, and fake voices
+summary: No flaw in any program is as old as this one. Learn how people are talked into things, why “look for spelling mistakes” no longer helps, and which two habits still do.
+minutes: 120
+objectives:
+  - Name the levers with which people are talked into something
+  - Recognise phishing by mail, text message, QR code, phone, and video
+  - Read the real target of a link and the real sender of a mail
+  - Check a request in a second, independent way
+  - Receive a report from a colleague so that they will report again
+scene: one-phone-call
+lab: real-or-fake
+secplus: ["2.vectors", "5.awareness"]
+quiz:
+  - q: "To whom does the address https://lanternfish.example.portal-help.example/login belong?"
+    right: "To the owner of portal-help.example | Read from the right, before the first single slash."
+    wrong:
+      - "To Lanternfish, since the name is at the beginning | Anyone may write anything in front."
+      - "To nobody, such an address is not possible | It is perfectly normal, technically."
+  - q: "Your director calls and wants an urgent payment. The voice is right, and so is the number. What do you do?"
+    right: "Hang up, and call back on the number that you have yourself | Voice and displayed number can both be faked."
+    wrong:
+      - "Ask a private question, and pay if the answer is right | Much of it can be found on the internet."
+      - "Pay, but write an email about it | Then the money is gone, and the email is well written."
+  - q: "A mail passes SPF, DKIM, and DMARC. What do you know now?"
+    right: "It really came from that domain. Not whether the person is honest | The mailbox may have been broken into, or the domain bought yesterday."
+    wrong:
+      - "It is safe | This is a very common and expensive mistake."
+      - "It contains no malware | These tests do not look at the content."
+  - q: "Why do attackers like QR codes in emails?"
+    right: "The address is hidden in a picture, and you open it on a phone without company protection | Two protections are avoided at once."
+    wrong:
+      - "Because QR codes can contain viruses | They contain text, most often an address."
+      - "Because they look modern | That does not hurt, but it is not the reason."
+  - q: "A colleague says: “I think I clicked on something stupid.” What is the best first sentence?"
+    right: "“Thank you for telling me so quickly.” | The next report depends on this sentence."
+    wrong:
+      - "“Did you not pay attention in the training?” | Then you will never hear from this person again."
+      - "“Just delete the mail.” | You need it, and you need to know who else has received it."
+interview:
+  q: "An employee forwards a suspicious email to you. What do you do?"
+  a: "First I thank them, because fast reports are worth more than any filter. Then I look at the mail without clicking on anything in it: the real sender address, the address for answers, whether SPF, DKIM, and DMARC passed, and where the links really lead. I ask the person one question: did you click on it, open something, or type something in? If so, I end the sessions, have the password changed, and look at the computer. Then I look at the whole company: who else has received this mail, and who has visited the address? I have it removed from all mailboxes, block the address, and write down what I have found. At the end, I tell the person what came of it, so that they report the next one, too."
+  points:
+    - "Thanks first, and an answer at the end"
+    - "You look without clicking"
+    - "From one mail to the whole company"
+cards:
+  - "Four levers of social engineering? | Authority, urgency, secrecy, and kindness or flattery. Fear and curiosity belong to them, too."
+  - "How do you read a web address? | From the right, before the first single slash. The last two parts usually show the owner."
+  - "Vishing, smishing, quishing? | Phishing by phone, by text message, and by QR code."
+  - "What does DMARC pass prove? | That the mail came from this domain. Not that the sender is honest."
+  - "What is a second channel? | Another way of contact that you chose yourself, and not the sender."
+  - "First sentence after a report? | Thank you for telling me."
+  - "What is a pretext? | The invented story with which somebody asks for something."
+checked: 2027-01-02
+sources:
+  - "FBI: Criminals Use Generative Artificial Intelligence to Facilitate Financial Fraud | https://www.ic3.gov/PSA/2024/PSA241203"
+  - "FBI: Senior US Officials Impersonated in Malicious Messaging Campaign | https://www.ic3.gov/PSA/2025/PSA250515"
+  - "Verizon: 2026 Data Breach Investigations Report, news release | https://www.verizon.com/about/news/breach-industry-wide-dbir-finds"
+  - "MITRE ATT&CK: Phishing | https://attack.mitre.org/techniques/T1566/"
+  - "MITRE ATT&CK: Spearphishing Voice | https://attack.mitre.org/techniques/T1566/004/"
+---
+
+<Moment>
+
+Wednesday, 10:50. Amara comes to your desk, and she is pale. “Ingrid has just called me. A crane has to be paid today. 48,600, to a new account, and I should not talk about it yet.” She sits down. “It was her voice. I know her voice. And then I thought of January, and I said that I would call back.” She holds up her phone. “I have called back. Ingrid is in a meeting. She has never heard of a crane.”
+
+</Moment>
+
+Amara has just saved the company 48,600, and she needed no software for it. She needed a habit. This lesson is about habits like that one, and about the people who try to break them.
+
+<Term id="social-engineering">Social engineering</Term> means getting people to do something that they would not do if they had time to think. It is not a question of intelligence. It works on professors, on police officers, and on security people. It works best on those who are helpful, and that is why it works in every good company.
+
+<Scene id="one-phone-call" />
+
+## The levers
+
+The stories change every month. The levers have been the same for centuries:
+
+| Lever | How it sounds | What it switches off |
+|---|---|---|
+| **Authority** | “This is the director speaking” | The question “may I?” |
+| **Urgency** | “Within the next hour” | The time to think |
+| **Secrecy** | “Please tell nobody yet” | The colleague who would have noticed |
+| **Kindness** | “You are the only one who can help” | The word “no” |
+| **Fear** | “Your account will be locked” | Calm |
+| **Curiosity** | “Salary list 2027.xlsx” | Caution |
+
+The invented story around it is called a <Term id="pretext">pretext</Term>. A good one is made of true facts: the name of your director, the crane company, the trade fair last week. All of this is on your website.
+
+So here is a better question than “does it look real?”: **“What does this message want me to do, and which lever is it pulling?”** When you notice a lever, stop. Even if the message turns out to be real, two minutes have cost nothing.
+
+## One trick, many channels
+
+<Term id="phishing">Phishing</Term> began with email, and it has moved on. Tricks on the phone and by text message now succeed <Fact id="dbir.mobile" /> more often than email.
+
+- **Spear phishing:** written for one person, with details that fit.
+- **<Term id="business-email-compromise">Business email compromise</Term>:** a mail in the name of a boss or a supplier, often from the *real* mailbox. Usually about new bank details.
+- **<Term id="smishing">Smishing</Term>:** by text message. Phones show little of an address, and few companies protect them.
+- **<Term id="vishing">Vishing</Term>:** by phone. “I am from IT, please read me the code.”
+- **Quishing:** with a QR code. The address hides in a picture, and you open it with a phone.
+- **ClickFix:** “Press these keys to prove that you are human.” Noor knows this one.
+
+And the other direction exists, too: somebody calls *your* help desk in the name of an employee and asks for a new password. Some of the largest break-ins of the past years began like this.
+
+## “It was her voice”
+
+A few seconds of sound are enough today to imitate a voice. The FBI has been warning of it since 2024: fake voices of relatives who need money, and video meetings with directors who are not there. Lists of “signs” circulate, such as strange teeth or a delay in the picture. Do not build on them. They get worse every month, and in the noise of a warehouse nobody can hear a difference.
+
+**So do not check the voice. Check the way.** A caller can fake a voice, a number, and a picture. A caller cannot answer the phone when *you* dial the number that has been in your list for years.
+
+This is called a *second channel*, and it needs three conditions. You choose it. It was known to you before. And it is a different one from the first. Whoever answers a strange email with an email to the same address has checked nothing.
+
+<Predict ask="A mail from a supplier with new bank details contains the sentence: “If you have questions, call us at …”. You call the number, and a friendly person confirms everything. Is that a second channel?">
+
+No. The number came from the same mail. You have asked the attacker whether the attacker is honest. Take the number from an old invoice, from the contract, or from your own address book.
+
+</Predict>
+
+## Look behind what you see
+
+Three places in a mail tell more than the text. You do not have to click on anything.
+
+**The address, letter by letter.** The name is free text. `Priya Raman` can stand in front of any address. Look for `lanternf1sh` with a one, for `rn` instead of `m`, and for an extra word.
+
+**The link, from the right.** On a computer, hold the mouse over it. Go to the first single slash, and then read backwards:
+
+```text
+https://lanternfish.example.login-check.example/keep
+                            └──── owner ──────┘
+```
+
+Everything in front of it is decoration. The lock in the browser does not help here. It says that the line is encrypted, and not with whom you are speaking.
+
+**The header.** Every mail has a hidden part, and there your mail server writes down three tests:
+
+```text
+Authentication-Results: mail.lanternfish.example;
+  spf=pass dkim=pass dmarc=pass header.from=nordhafen-cranes.example
+Reply-To: nordhafen.accounts@postbox-mail.example
+```
+
+- **SPF:** may this server send mail for the domain?
+- **DKIM:** is the signature of the domain right, and has nothing been changed?
+- **DMARC:** do these results fit the address that you see?
+
+If these tests *fail* and the mail claims to come from your own company, the case is clear. If they *pass*, you know only that the mail came from there. In the example, all three pass, and it is still an attack: the crane company’s mailbox was broken into, and answers go somewhere else. You will take such headers apart in module 10.
+
+<Lab id="real-or-fake" />
+
+## What really protects a company
+
+If you ask 140 people to be careful every day, one will be tired. So build the company in such a way that one click is not a disaster:
+
+1. **Passkeys.** Nobody can read a passkey out on the phone. More on this on Monday.
+2. **A rule for money.** New account or urgent payment: call back, and a second person. For everybody, without exception, the director included.
+3. **One button for reports,** and a person who answers.
+4. **Short, frequent training with real examples,** instead of one hour per year.
+5. **A word for emergencies.** Some teams and many families agree on a secret word. It is free.
+
+Test mails that the company sends itself can help, if they are used to learn. If they are used to shame people, they teach only one thing: to keep quiet.
+
+<Callout kind="job" title="The sentence that decides about the next attack">
+
+When somebody comes to you and says “I think I have done something stupid”, your first sentence is: **“Thank you for telling me so quickly.”** Mean it. This person has just given you the minutes that you need. In a company where people are laughed at, you find out after two weeks, from a stranger.
+
+</Callout>
+
+<CheckTheAI
+  asked="Is this mail dangerous? It has no spelling mistakes, and DMARC says pass."
+  claims={[
+    { text: 'DMARC pass means that the mail really comes from the domain shown in the sender address.', why: 'Right.' },
+    { text: 'Check where the links lead, and whether the answer address is a different one.', why: 'Right, both without clicking.' },
+    { text: 'Since there are no mistakes and DMARC has passed, the mail is safe.', wrong: true, why: 'Neither of the two says so. Faultless text costs nothing today, and DMARC passes as well if a real mailbox was broken into, or if an attacker bought a domain yesterday and set it up properly. What decides is what the mail wants from you.' },
+    { text: 'If it asks for money or for a sign-in, check it in a second way.', why: 'Right, and the most important of the four.' },
+  ]}
+/>
+
+## What to remember
+
+In the afternoon, Ingrid comes down to accounts in person. She does not say much. She puts a cake on Amara’s desk, and next to it a page that she has signed: *New accounts and urgent payments are checked by a call back and released by two people. This applies to me, too.*
+
+- Ask what the message wants, and which lever it is pulling.
+- Read addresses from the right, and senders letter by letter.
+- A passed test says where the mail came from, and not who wrote it.
+- Check with a second way that you have chosen yourself.
+- “Thank you for telling me so quickly.”
