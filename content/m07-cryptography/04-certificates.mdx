@@ -1,0 +1,168 @@
+---
+title: Signatures and certificates
+summary: A certificate says whose key this is, and somebody signs for it. Learn to read one, to follow the chain to its end, and to say in a minute why a browser warns.
+minutes: 110
+objectives:
+  - Read the name, the dates, the key, and the issuer of a certificate
+  - Follow a chain from a website to a root, and find the broken link
+  - Explain what a valid certificate proves, and what it does not
+  - Replace certificates by machine before they run out
+  - React when a key or an authority is no longer to be trusted
+scene: chain-of-trust
+lab: why-the-site-warns
+secplus: ["1.crypto", "3.data"]
+quiz:
+  - q: "What does a valid certificate for shop.example prove?"
+    right: "You have reached the server that belongs to this name | Nothing more. It does not say whether the people behind it are honest."
+    wrong:
+      - "The shop is honest and was checked | The authority checks who controls the name, and usually nothing else."
+      - "The website has no security flaws | That is a completely different question."
+  - q: "openssl says: unable to get local issuer certificate. What is the most likely cause?"
+    right: "A link in the chain is missing | The server forgot to send the certificate in between, or your computer does not know the root."
+    wrong:
+      - "The certificate has expired | Then it would say so: certificate has expired."
+      - "The private key was stolen | No tool can see that from the certificate."
+  - q: "Why do web certificates live for a shorter time every year?"
+    right: "A stolen or wrong one does less harm, and it forces everybody to replace them by machine | Both reasons stand in the rules."
+    wrong:
+      - "So that the authorities earn more | Many of them are free."
+      - "Because the keys wear out | Keys do not get weaker by being used."
+  - q: "An application for the warehouse has a certificate from the company’s own authority. Private phones warn, and company computers do not. Why?"
+    right: "Only the company computers know the company’s own root | That is normal, and no fault of the certificate."
+    wrong:
+      - "The phones are infected | They simply do not know this root."
+      - "The certificate has the wrong name | Then the company computers would warn as well."
+  - q: "A private key was in a public repository for an hour. What now?"
+    right: "Get a new certificate with a new key, and have the old one revoked | Assume that somebody has copied it."
+    wrong:
+      - "Delete the file, and wait | Copies are made by machines within minutes."
+      - "Renew the certificate with the same key | Then the thief’s copy still fits."
+interview:
+  q: "A user reports a certificate warning on one of our sites. How do you proceed?"
+  a: "First I tell them not to click through it and not to type a password, and I ask for the exact text and the address. Then I look for myself, from another network, with the browser or with openssl s_client. I check four things: does the name fit, are the dates right, is the chain complete, and does it end at a root that devices know? If everybody gets the warning, it is usually a date or a missing link in the chain, and then somebody has to replace the certificate. If only one person gets it, I become more careful: a wrong clock, a company root that is missing on a private device, or really somebody in the middle, for example on a hotel Wi-Fi. Then I compare the fingerprint that they see with the real one. And afterwards I ask why nobody noticed earlier, because an expiry date is known months in advance. It belongs into monitoring and into automatic renewal."
+  points:
+    - "First protect the user"
+    - "Four checks: name, dates, chain, root"
+    - "All users, or only one?"
+    - "Prevent it next time, by automation"
+cards:
+  - "Certificate? | A name and a public key, signed by somebody whom your device trusts."
+  - "Four checks of a browser? | The name fits, the dates are right, every signature fits, and the chain ends at a known root."
+  - "Root, intermediate, leaf? | In your device from the beginning, signed by the root, and the certificate of the server itself."
+  - "CSR? | The request for a certificate. It holds the name and the public key. The private key stays at home."
+  - "Self-signed? | Nobody vouches for it. Fine for a test, and a warning sign on the internet."
+  - "How is a certificate declared invalid early? | It is revoked. Lists (CRL) say which ones. Short lifetimes help more."
+  - "Certificate Transparency? | Public logs of all web certificates. There you can find certificates that you never ordered."
+  - "ACME? | The protocol with which a server gets and renews certificates by itself."
+checked: 2027-01-02
+sources:
+  - "CA/Browser Forum: Baseline Requirements | https://cabforum.org/working-groups/server/baseline-requirements/requirements/"
+  - "Let’s Encrypt: Upcoming features | https://letsencrypt.org/upcoming-features/"
+  - "Google: Protecting users from compromised eMudhra certificates, October 2026 | https://blog.google/security/protecting-chrome-and-android-users-from-compromised-emudhra-intermediate-ca-certificates/"
+  - "Certificate Transparency: How it works | https://certificate.transparency.dev/howctworks/"
+  - "OpenSSL documentation: openssl verify | https://docs.openssl.org/3.5/man1/openssl-verify/"
+---
+
+<Moment>
+
+Thursday, 08:10. Three phones are ringing at once in customer service. “Your parcel tracking says that somebody wants to steal my data!” Ingrid comes to you in person. “Have we been hacked?” You open the tracking page. A red page appears: *Your connection is not private*. You click on “Advanced”, read one line, and breathe out. “No. But since midnight, our certificate is out of date.”
+
+</Moment>
+
+Yesterday ended with a question: whose key is this? A <Term id="certificate">certificate</Term> is the answer. It is a short document with one sentence in it: **this public key belongs to this name.** And below it stands the signature of somebody whom your device trusts.
+
+## What is in it
+
+The tool for this is `openssl`. Look at the certificate of the tracking page:
+
+```bash
+openssl x509 -in certs/tracking.pem -noout -subject -issuer -dates -ext subjectAltName
+```
+
+| Line | Question | Typical trouble |
+|---|---|---|
+| `subjectAltName` | For which **names** is it valid? | `www` was forgotten |
+| `notBefore`, `notAfter` | From when until **when**? | Forgotten, as today |
+| `issuer` | **Who** vouches for it? | Nobody: issuer and subject are the same |
+| Public key | Which **key** belongs to it? | An old, short, or weak one |
+
+The name that counts stands under *Subject Alternative Name*. A star stands for one part: `*.lanternfish.example` fits `portal.lanternfish.example`. That is convenient and dangerous, because one stolen key then opens all doors.
+
+## Who says so?
+
+<Scene id="chain-of-trust" />
+
+Your device comes with a list of a hundred or more <Term id="root-certificate">root certificates</Term>. They belong to organisations that every browser maker has checked, the <Term id="certificate-authority">certificate authorities</Term>, CA for short. The key of a root is so valuable that it lies offline in a safe. So it signs only a few certificates *in between*, and those sign the certificates of the websites. This is the **chain of trust**.
+
+The server must send its own certificate **and** the one in between. If it forgets the second one, some browsers find it by themselves, and other programs fail. “It works on my machine” is a very common sentence with certificates.
+
+Let `openssl` walk along the chain:
+
+```bash
+openssl verify -untrusted certs/between.pem certs/portal.pem
+```
+
+Companies can also run an authority of their own, for servers inside. Its root must then be installed on every company device. To the rest of the world it means nothing, and that is as it should be.
+
+<Lab id="why-the-site-warns" />
+
+<Predict ask="The certificate for portal.lanternfish-login.example is genuine, and every check is green. Has the authority made a mistake?">
+
+No. It checks whether the person who asks controls this name, and a criminal really does control it. They bought it yesterday. The certificate says “this is lanternfish-login.example”, and that is true. Whether it is the company you were looking for is something only you can see, by reading the name. That is why the padlock never meant “honest”.
+
+</Predict>
+
+## How you get one
+
+1. You make a pair of keys on your server. The private key stays there.
+2. You send a request, a **CSR**, with your name and your public key.
+3. The authority gives you a task: “put this number onto your website”, or “into your DNS”. Only whoever controls the name can do that.
+4. You get the certificate, signed.
+
+Nobody does this by hand any more, or nobody should. A protocol named **ACME** does all four steps by machine, and Let’s Encrypt gives the certificates away for free. Its own certificates live for 90 days, and from February 2027 on for <Fact id="le.next" />. Soon, a machine will be the only way that works, because the longest life that the rules allow is being cut:
+
+| Issued | Longest life |
+|---|---|
+| Since March 2026 | <Fact id="cert.before" /> |
+| From <Fact id="cert.nextDate" /> | <Fact id="cert.next" /> |
+| From March 2029 | <Fact id="cert.last" /> |
+
+A short life limits the damage of a stolen key. And it makes sure that nobody renews by hand eight times a year. Lanternfish did it by hand, with a note in a calendar. The calendar belonged to somebody who left in November.
+
+## When trust breaks
+
+A certificate can become worthless before its last day, because its key was stolen. Then the authority **revokes** it. Browsers learn about it from lists, called *CRL*. There was also a live question to the authority, called *OCSP*, which is disappearing, because it was slow and told the authority which sites you visit.
+
+It gets worse if an *authority* falls. On 17 October 2026, a researcher reported that the keys of eight certificates of the authority eMudhra had been made with bad random numbers. Anybody could have calculated them, and then signed for **any name in the world**. Chrome blocked them within two hours, and Microsoft removed the last of its roots a month later. Honest customers of this authority had to replace their certificates in a hurry.
+
+Two lessons follow from this, and both are for you:
+
+- **You may have to replace every certificate within days.** Whoever does it by machine presses a button.
+- **Somebody must watch.** Every public certificate is recorded in open logs, called <Term id="certificate-transparency">Certificate Transparency</Term>. There, you can look for names that resemble yours, and find the fake login page on the day on which it gets its certificate, before the first email is sent.
+
+The logs have another side, too. Everything you ever ordered a certificate for stands there, also `vpn-backup` and `test-old`. Attackers read them first.
+
+<Callout kind="careful" title="Never teach people to click through">
+
+“Just click on Advanced and Continue, it is only our test server.” With this sentence, a company teaches 140 people to ignore the one warning that protects them from a man in the middle. Give internal servers a proper certificate from your own authority. If you need an exception, then for yourself, and never in a guide for everybody.
+
+</Callout>
+
+<CheckTheAI
+  asked="Our script fails with: unable to get local issuer certificate. How do I fix it?"
+  claims={[
+    { text: 'The server may not be sending the certificate in between. Look with openssl s_client -showcerts.', why: 'Right, this is the most common cause.' },
+    { text: 'If it is an internal server, give the script the company’s root with the right option.', why: 'Right. In Python, for example, with verify="/path/root.pem".' },
+    { text: 'The fastest solution is verify=False. The connection stays encrypted anyway.', wrong: true, why: 'Encrypted, yes, but to whoever answers. Without the check, a stranger in the middle is not noticed. You will find this line in many real programs, and it is a finding in every audit.' },
+  ]}
+/>
+
+## What to remember
+
+At 09:40, the new certificate is in place, and you have checked it before. At 10:00, Tomasz sets up the automatic renewal. At 11:00, you have the domain `lanternfish-login.example` reported and blocked. Nobody had asked about that one. It was simply in the same folder.
+
+- A certificate binds a name to a key, and somebody signs for it.
+- Name, dates, signatures, known root: four checks.
+- Green means “really this name”, and not “honest”.
+- Replace by machine. The life of certificates is getting shorter.
+- Read the public logs for your own name.

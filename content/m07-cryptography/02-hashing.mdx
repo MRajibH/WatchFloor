@@ -1,0 +1,174 @@
+---
+title: Hashing and storing passwords
+summary: A fingerprint for any data, with no way back. Learn what it proves, how thieves still get passwords out of it, and how to store them so that the table is hardly worth stealing.
+minutes: 110
+objectives:
+  - Separate hashing from encrypting, encoding, and replacing
+  - Name what a good hash function must do, and why MD5 and SHA-1 no longer do it
+  - Explain how stolen password tables are cracked
+  - Store passwords with a salt and a slow function
+  - Use file hashes at work without giving data away
+scene: slow-mill
+lab: crack-our-own-list
+secplus: ["1.crypto", "3.data"]
+quiz:
+  - q: "A vendor writes: “The passwords are encrypted with SHA-256.” What is wrong?"
+    right: "SHA-256 does not encrypt. It is a hash, and a fast one without a salt is a bad home for passwords | The sentence shows that two things were mixed up."
+    wrong:
+      - "Nothing, SHA-256 is modern | It is modern, and made for other things. It is far too fast for passwords."
+      - "It should be SHA-512 | That is also fast. The length is not the problem."
+  - q: "What is a salt for?"
+    right: "The same password gives a different result for each user | So every user must be attacked alone, and prepared lists are useless."
+    wrong:
+      - "It makes the password longer, so it cannot be guessed | The thief has the salt too, since it stands beside the hash."
+      - "It must be kept secret, like a key | It may be stolen with the table. That is a *pepper*, which is kept elsewhere."
+  - q: "Why should a password function be slow?"
+    right: "A user calculates once, a thief billions of times | What costs you a part of a second costs the thief years."
+    wrong:
+      - "So that the computer does not get too hot | It does get warmer."
+      - "So that a hash cannot be calculated backwards | No hash can be, whether fast or slow."
+  - q: "You suspect a file and want to know whether others have seen it. It could be a contract. What do you do?"
+    right: "Calculate its hash, and search for the hash | You ask about the file without showing it."
+    wrong:
+      - "Upload it to a public scanner | Then a confidential contract may lie in front of many people."
+      - "Open it, and look | If it is malware, it is running now."
+  - q: "A partner’s server sends you messages with an HMAC. What does it prove?"
+    right: "The message comes from somebody with the shared key, and was not changed | A simple hash could be calculated again by any attacker."
+    wrong:
+      - "That nobody can read the message | An HMAC hides nothing."
+      - "That the message is recent | For that, a time must be in the message as well."
+interview:
+  q: "How should an application store passwords?"
+  a: "Never in plain text, and not encrypted either, because whoever steals the key would have all of them at once. I would store only the result of a slow function that was made for passwords, with a random salt for every user. The salt makes sure that two people with the same password have different entries, and that nobody can use a prepared list. The slowness makes every guess expensive. OWASP recommends Argon2id first, because it also needs a lot of memory, and that hurts graphics cards. Where a FIPS rule applies, PBKDF2 with a very high number of rounds. I would take it from a well-known library and not write it myself, and store the settings beside the hash, so that I can raise them later. And I would compare new passwords with a list of leaked ones, because the best storage does not help against Summer2027."
+  points:
+    - "Hash, not encrypt, and you say why"
+    - "Salt and slowness, each with its reason"
+    - "A name: Argon2id"
+    - "A library, and not your own invention"
+cards:
+  - "Hash function? | Any input gives a fingerprint of fixed length. Same in, same out, and no way back."
+  - "Encoding, encrypting, hashing? | Encoding: another way of writing, no secret. Encrypting: back with the key. Hashing: no way back."
+  - "How are stolen hashes cracked? | Not backwards. Guess a word, hash it, compare, billions of times."
+  - "Salt? | A random value for each user, stored beside the hash. The same password looks different for everybody."
+  - "Which function for passwords? | Argon2id. Otherwise scrypt, or PBKDF2 with very many rounds. Never plain SHA-256."
+  - "What is a collision? | Two different inputs with the same hash. It can be done for MD5 and SHA-1, so do not sign with them."
+  - "HMAC? | A hash with a shared key. It proves who sent something, and that it was not changed."
+  - "Search or upload a suspicious file? | Search for its hash first. An upload can give away confidential content."
+checked: 2027-01-02
+sources:
+  - "OWASP: Password Storage Cheat Sheet | https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html"
+  - "NIST SP 800-63B-4: Authentication and Authenticator Management | https://pages.nist.gov/800-63-4/sp800-63b.html"
+  - "Have I Been Pwned: LinkedIn | https://haveibeenpwned.com/Breach/LinkedIn"
+  - "Python documentation: hashlib | https://docs.python.org/3/library/hashlib.html"
+  - "NIST: Cryptographic Algorithm Transition Timelines | https://csrc.nist.gov/projects/crypto-transitions/timelines"
+---
+
+<Moment>
+
+On Tuesday, Farhan is cleaning up. The old label system is to be switched off, and he has looked into its database one last time. “There is a table with users. But do not worry, the handbook says that the passwords are encrypted with SHA-256.” He turns the screen to you. “Look, nobody can read that.” You look at it for ten seconds and point with your finger. “Why do *gate3* and *m.novak* have exactly the same one?”
+
+</Moment>
+
+You know the <Term id="hash">hash</Term> already. In module 1 it told you whether a download was the right one, and last week whether a backup was still whole. Today you look at it properly, and then at the place where it is most often used badly.
+
+## The fingerprint
+
+A hash function takes anything, from one letter to a whole film, and gives back a value that always has the same length. Try it in the terminal:
+
+```bash
+echo -n "Pay 100 euros" | sha256sum
+echo -n "Pay 900 euros" | sha256sum
+```
+
+One character is different, and the two results have nothing in common. A good hash function keeps four promises:
+
+- **Same in, same out.** Today, tomorrow, on every computer in the world.
+- **No way back.** From the result, nobody can calculate what went in.
+- **A tiny change turns everything around.** “Almost the same” does not exist.
+- **Nobody finds two inputs with the same result.** Such a pair is called a <Term id="collision">collision</Term>.
+
+The last promise is broken for two old friends. For **MD5** and **SHA-1**, people have made such pairs on purpose, two different documents with the same fingerprint. So never use them where somebody might cheat, above all not for signatures. In reports you will still meet them as *names* for known malware. **SHA-256** is the normal choice today.
+
+## Four things that people mix up
+
+| | Example | Is there a way back? | What for |
+|---|---|---|---|
+| **Encoding** | Base64, hex | Yes, for everybody | To write data differently. Protects nothing |
+| **Encrypting** | AES | Yes, with the key | To hide something and read it again later |
+| **Hashing** | SHA-256 | No | To recognise something again |
+| **<Term id="tokenisation">Tokenising</Term>, masking** | `**** 4471` | Only in one guarded system, or not at all | To work without the real value |
+
+“The passwords are encrypted with SHA-256” mixes up two lines of this table. Whoever writes such a sentence has probably mixed up more.
+
+Now the question for a login: does a website need to *read* your password? No. It only has to *recognise* it. So it stores the fingerprint. When you sign in, it calculates again and compares. The password itself can be thrown away.
+
+It sounds perfect. So why did Farhan’s table worry you?
+
+<Scene id="slow-mill" />
+
+## The thief goes forwards
+
+Nobody calculates a hash backwards. A thief goes the normal way, only very often: take a word, hash it, compare, next word. SHA-256 was built to be *fast*, and a graphics card manages billions of them per second. Add that people choose the same passwords everywhere, and that lists of leaked ones are free.
+
+This is not theory. In 2012, the table of LinkedIn was stolen, with 164 million addresses, and the passwords were simple SHA-1 hashes without a salt. Most of them were cracked within days of the data appearing.
+
+Two things help, and you need both:
+
+1. **A <Term id="salt">salt</Term>.** A random value for each user goes into the calculation and is stored beside the result. Now the same password looks different for everybody. The thief must attack each user alone, and no prepared list fits.
+2. **Slowness.** The function goes around many times, or needs a lot of memory. OWASP asks for at least <Fact id="hash.rounds" /> rounds with PBKDF2, or at least <Fact id="hash.memory" /> of memory for each calculation with Argon2id. You do not notice it when you sign in. The thief notices it with every word.
+
+Some systems add a **pepper**: one secret value for all users, kept in another place than the table. Whoever steals only the database is then missing a piece.
+
+<Predict ask="A friend says: “Then I will hash the password in the browser and send only the hash. So the password never travels.” Is this a good idea?">
+
+No. Now the hash *is* the password: whoever steals the table can send the stolen value directly, without cracking anything. You have seen this before, in module 4. Windows works like this with NTLM, and the attack is called *pass the hash*. Send the password through TLS, and do the slow calculation on the server.
+
+</Predict>
+
+<Lab id="crack-our-own-list" />
+
+## What you take to work
+
+In the lab, you wrote a slow function so that you understand it. In a real program you take a finished one. In Python, it can look like this:
+
+```text
+from argon2 import PasswordHasher
+
+hasher = PasswordHasher()
+stored = hasher.hash("copper-otter-seventeen-violins")
+hasher.verify(stored, password_from_the_form)
+```
+
+The value in `stored` holds everything that is needed later: the name of the method, the settings, the salt, and the result. So you can raise the settings next year, and everybody gets the new ones at their next login.
+
+And Lanternfish? The five people get new passwords, also in every other place where they used the old one. The table is deleted, **with its backups**. Farhan crosses out a sentence in the handbook.
+
+## A hash with a key
+
+If a message and its hash travel together, a forger simply changes both. So there is a version with a shared key in it, the <Term id="hmac">HMAC</Term>. Only whoever has the key can calculate the right value. You meet it when one server sends messages to another, for example “parcel delivered”. The tag of AES-GCM from yesterday does the same job.
+
+And if you join hashes together, so that each entry contains the hash of the one before, nobody can change an old entry without changing everything after it. Git works like this, and so does a *blockchain*.
+
+<Callout kind="job" title="Ask with the hash, not with the file">
+
+A strange file arrives, and you want to know whether the world has seen it before. Calculate its SHA-256, and search for the **hash** on a service such as VirusTotal. If you upload the file itself, others can download it. If it was a contract, you have just published it. If it was made for your company alone, you have just told the attacker that you found it.
+
+</Callout>
+
+<CheckTheAI
+  asked="Review: is it secure to store passwords as sha256(salt + password)?"
+  claims={[
+    { text: 'The salt stops the use of prepared tables.', why: 'Right.' },
+    { text: 'With a salt, SHA-256 is fully sufficient for passwords.', wrong: true, why: 'The salt takes away the shortcut, and not the speed. Each user can still be attacked with billions of guesses per second. It needs a slow function.' },
+    { text: 'The salt must be different for each user and may be stored in the same table.', why: 'Right.' },
+    { text: 'Comparing should be done with a function such as compare_digest.', why: 'Right. It always takes the same time, so nobody can learn from the time how many characters were correct.' },
+  ]}
+/>
+
+## What to remember
+
+- A hash recognises. It hides nothing, and it has no way back.
+- Thieves go forwards: guess, calculate, compare.
+- Passwords need a salt for each user **and** a slow function: Argon2id.
+- MD5 and SHA-1 are fine as a name, and never as a proof.
+- Search for the hash. Do not upload the file.

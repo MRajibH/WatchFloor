@@ -1,0 +1,58 @@
+questions:
+  - q: "A supplier says: “Our encryption method is secret, so it is secure.” What do you answer?"
+    right: "Only the key should be secret. A method that nobody has tested is a risk | Good methods are public and have survived years of attacks."
+    wrong:
+      - "Good, then attackers have a harder time | Methods leak, and their mistakes with them."
+      - "Fine, as long as the key has 256 bits | The length does not help against a bad construction."
+  - q: "Which of these is a job for symmetric encryption?"
+    right: "Locking a backup of two terabytes | It is fast, and the same owner locks and opens."
+    wrong:
+      - "Proving to strangers that you wrote a text | This is a signature, with a private key."
+      - "Agreeing on a key with somebody you have never met | This is a key exchange."
+  - q: "You see the same 16 bytes again and again in an encrypted file. What do you suspect?"
+    right: "ECB: every block was locked by itself | So patterns in the data stay visible."
+    wrong:
+      - "A very strong key | No key makes the output repeat."
+      - "The file was hashed | A hash would be short, and always of the same length."
+  - q: "A table stores passwords as SHA-256 with a salt for each user. What is the remaining problem?"
+    right: "The function is too fast | Every user can be attacked with billions of guesses per second."
+    wrong:
+      - "The salt is not secret | It does not have to be."
+      - "SHA-256 can be calculated backwards | No hash can be."
+  - q: "Amara wants to send Daniel a confidential list, and both have a pair of keys. Which key does she use to lock it?"
+    right: "Daniel’s public key | Only his private key opens it."
+    wrong:
+      - "Her own private key | Then everybody could open it."
+      - "Her own public key | Then only she could open it."
+      - "Daniel’s private key | She must never have that one."
+  - q: "What does forward secrecy protect?"
+    right: "Recordings from the past, if the key of the server is stolen later | Each connection had a key of its own, which no longer exists."
+    wrong:
+      - "All future connections after a theft | For those, you need a new key and a new certificate."
+      - "The names of the websites that you visit | They are visible in the greeting."
+  - q: "openssl verify says: certificate has expired. The website was fine yesterday. What is the best repair in the long run?"
+    right: "Renewal by machine, with an alert if it fails | The lifetimes are getting shorter and shorter."
+    wrong:
+      - "A note in the calendar | Exactly this was forgotten."
+      - "A certificate for ten years | No browser accepts it."
+      - "Tell customers to click on “Continue” | So they learn to ignore the one warning that matters."
+  - q: "What can somebody on the same Wi-Fi read from a TLS 1.3 connection?"
+    right: "Usually the name of the site, the time, and the size | Content, path, and certificate are encrypted."
+    wrong:
+      - "The certificate of the server | That was so in TLS 1.2."
+      - "The password, if it is short | The length does not matter here."
+  - q: "After a restart, a device begins to count its nonces from zero again, with the same key. What follows?"
+    right: "Messages from before and after can be read by laying them over each other | The same key and the same nonce give the same noise."
+    wrong:
+      - "Nothing, because nonces may be public | Public, yes, but never repeated."
+      - "The device can no longer encrypt | It can. That is why nobody notices."
+  - q: "What has to be replaced because of quantum computers?"
+    right: "RSA, Diffie-Hellman, and elliptic curves | Encryption with a shared key and hashing stay."
+    wrong:
+      - "Everything that is encrypted | AES stays."
+      - "AES and SHA-256 first | These two are the ones that may stay."
+  - q: "In a report, somebody writes: “P-256 is broken.” What is right, as of January 2027?"
+    right: "NIST wants it replaced by the end of 2027, and nobody has shown in public that it is broken | Write what you know, and name the source."
+    wrong:
+      - "The sentence is correct | There is no public proof of it."
+      - "P-256 may be used until 2035 | This was the older plan."

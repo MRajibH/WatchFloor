@@ -1,0 +1,201 @@
+---
+title: Getting ready for quantum computers
+summary: The public-key methods of the last forty years are being replaced, and the dates have just moved closer. Learn what falls, what stays, and how to plan the change without panic.
+minutes: 110
+objectives:
+  - Say which methods a quantum computer would break, and which it would not
+  - Explain why recorded traffic is a risk already today
+  - Read NIST’s schedule, and sort your own keys into it
+  - Audit a server, its certificate, and its key exchange
+  - Plan the change in an order that you can defend
+scene: store-now-open-later
+lab: audit-before-monday
+secplus: ["1.crypto", "3.data"]
+quiz:
+  - q: "Which of these would a large quantum computer break?"
+    right: "RSA and elliptic curves | Their secret lies in calculations that such a machine could do backwards."
+    wrong:
+      - "AES-256 | It would become a little weaker, and stay far out of reach."
+      - "SHA-256 | The same is true here."
+  - q: "Nobody has such a computer yet. Why should a company act now?"
+    right: "Traffic that is recorded today can be opened later, and the change takes years | What must stay secret for ten years is already at risk."
+    wrong:
+      - "Because all data is readable from tomorrow on | Nobody knows a date, and there is no reason for panic."
+      - "Because the new methods are faster | Some are, but that is not the reason."
+  - q: "What does X25519MLKEM768 mean?"
+    right: "An old and a new key exchange together | An attacker would have to break both of them."
+    wrong:
+      - "A new encryption in the place of AES | AES stays. This is only about agreeing on the key."
+      - "A certificate against quantum computers | It proves nobody’s name."
+  - q: "What does NIST’s schedule of December 2026 say about P-256 and Ed25519?"
+    right: "Replace them now. From 2028 on, they are no longer allowed for new use | Old signatures may still be checked."
+    wrong:
+      - "They are allowed until the end of 2035 | This was the plan of the year before."
+      - "They are broken, and were switched off at once | Nobody has shown that in public. It is a precaution with a date."
+  - q: "Where does the change begin in a company?"
+    right: "With a list of all places where keys are used | What you do not know, you cannot replace."
+    wrong:
+      - "With new certificates for all servers | Perhaps that is step four. First you must know what you have."
+      - "With buying a quantum computer | You need none to protect yourself. The new methods run on ordinary ones."
+interview:
+  q: "How would you prepare our company for post-quantum cryptography?"
+  a: "I would start with a list: where do we use public-key methods, for what, who owns the system, and how long must the data stay secret? That covers websites, VPN, SSH, code signing, tokens between services, certificates, and everything that suppliers bring along. Then I sort. First, what is already forbidden or broken, such as old Diffie-Hellman groups. Second, the key exchange, because recorded traffic can be opened later. There the solution already exists: the hybrid of X25519 and ML-KEM runs in browsers and in current OpenSSL. Third, signatures and certificates, where I look at small curves such as P-256 first, because NIST ends their use after 2027. For websites I wait for what browsers and authorities offer, and automate the renewal now, so that I can change quickly. AES and SHA-2 may stay. And I would put one question into every new contract: which date do you have for it?"
+  points:
+    - "A list before anything else"
+    - "Key exchange before signatures, with a reason"
+    - "You know that AES stays"
+    - "Suppliers, and being able to change"
+cards:
+  - "What would a quantum computer break? | RSA, Diffie-Hellman, and elliptic curves. Not AES-256, and not SHA-256."
+  - "Harvest now, decrypt later? | Record encrypted traffic today, and open it when the technology exists."
+  - "ML-KEM, ML-DSA, SLH-DSA? | The new standards of NIST: agree on a key (FIPS 203), and sign (FIPS 204 and 205)."
+  - "Hybrid key exchange? | An old and a new method together. Both would have to be broken."
+  - "NIST: curves below 384 bits? | Deprecated since December 2026, and not allowed for new use after 2027."
+  - "NIST: RSA and P-384? | Fine until the end of 2028, then deprecated. Their end is planned after 2032."
+  - "Three names for one curve? | P-256, secp256r1, and prime256v1 are the same."
+  - "Crypto agility? | Methods can be replaced by a setting, and not only by rebuilding the program."
+checked: 2027-01-02
+sources:
+  - "NIST: Cryptographic Algorithm Transition Timelines | https://csrc.nist.gov/projects/crypto-transitions/timelines"
+  - "US agencies: Follow-up joint statement on post-quantum cryptography, 30 December 2026 | https://www.nist.gov/news-events/news/usg-follow-joint-statement-post-quantum-cryptography"
+  - "Google: Keeping HTTPS connections safe in Chrome | https://blog.google/security/keeping-https-connections-safe-in-chrome/"
+  - "NIST FIPS 203: ML-KEM | https://csrc.nist.gov/pubs/fips/203/final"
+  - "Cloudflare: Radar Year in Review 2026 | https://blog.cloudflare.com/radar-2026-year-in-review/"
+  - "Trail of Bits: Questions about the lattice cryptography results | https://blog.trailofbits.com/2026/12/01/answering-your-questions-about-anthropics-lattice-cryptography-results/"
+---
+
+<Moment>
+
+Thursday, the eleventh of March. Tomasz reads aloud from a newspaper: “*AI finds holes in the encryption of the internet.* *Quantum computers will read everything.* And what now? Do I have to replace everything by Monday?” “No,” says Priya. “One thing by Monday. One thing today. And the rest according to a plan.” She looks at you. “You will tell us which is which. You have until noon.”
+
+</Moment>
+
+Security news likes big words. Your job is to turn them into a list. So first, what is really happening, in three calm sections, and then the audit.
+
+## What a quantum computer can do
+
+A quantum computer is not simply a faster computer. It is a different kind of machine, and it is good at only a few tasks. Unfortunately, two of them are exactly those on which our public-key methods rest: taking large numbers apart (RSA), and calculating powers backwards (<Term id="key-exchange">Diffie-Hellman</Term> and elliptic curves).
+
+The machines of today are far too small for it. Nobody knows when one will be large enough. The estimates of researchers reach from a few years to a few decades, and in 2026, several of them became shorter.
+
+| | Quantum computer | What to do |
+|---|---|---|
+| RSA, Diffie-Hellman, elliptic curves | **Broken**, if it is large enough | Replace |
+| AES | Weaker, and still out of reach | Keep it, with 256 bits for long secrets |
+| SHA-256 and longer | The same | Keep it |
+
+So the locks from lesson 1 stay. The **beginning** of each connection is what has to be replaced, and the **signatures**.
+
+## Why it concerns you today
+
+Two reasons, and neither of them needs a quantum computer that exists:
+
+**First: record now, open later.** Encrypted traffic can be stored. If a contract must stay secret for fifteen years, and the change takes five, and the machine comes in ten, then you are already late. Spies think in such periods.
+
+**Second: the change is slow.** Keys are in websites, printers, cars, and contracts. The move away from SHA-1 took more than ten years.
+
+<Scene id="store-now-open-later" />
+
+## What happened in December 2026
+
+This part is very new, so read it with the date in mind. It was checked on 2 January 2027.
+
+On 2 December, the US government announced that AI companies had found weaknesses in the mathematics of some public-key methods. Two companies, OpenAI and Anthropic, confirmed it. They said that it was no immediate danger for the public, and that they would not publish how it works. On <Fact id="pqc.date" />, five US agencies named the methods that should be replaced first, and NIST moved its dates forward:
+
+| Method | New use allowed |
+|---|---|
+| DSA, and the old Diffie-Hellman groups 22, 23, and 24 | No longer |
+| Elliptic curves below 384 bits, such as **P-256** and **Ed25519** | Until <Fact id="pqc.small" />, but please replace them now |
+| RSA from 2,048 bits, P-384, P-521 | Until <Fact id="pqc.large" /> without remark. The planned end is <Fact id="pqc.end" /> |
+| AES, SHA-256, and the new methods | Yes |
+
+The browsers are even faster. Chrome stops trusting authorities with a P-256 key of their own on <Fact id="chrome.p256" />, and Windows removes such roots on <Fact id="windows.p256" />.
+
+What do we **know**, and what not? We know which methods the agencies want to see replaced, and by when. We do **not** know how much weaker they really are, because nobody has published it, and experts complain about that. Nobody has shown in public that P-256 is broken. So “broken” is the wrong word for your report. “To be replaced by the end of 2027, according to NIST” is the right one. And the dates of NIST bind US government agencies and their suppliers, not Lanternfish. But our customers will ask for them.
+
+<Predict ask="In the same days, there was a second piece of news: a paper about new quantum attacks on the mathematics behind ML-KEM, the new method. Should we then wait with the change?">
+
+No. The experts who checked it say that the attack would need far more steps than anybody can ever calculate, for the sizes that are really in use. NIST has looked at it and remains confident. But it shows why you should use the new method **together** with an old one, and why you should be able to change methods quickly. To wait would mean keeping the one that we know must go.
+
+</Predict>
+
+## The new names
+
+NIST has published three standards that you should know by name:
+
+- **ML-KEM** (FIPS 203) agrees on a key. It takes the place of Diffie-Hellman.
+- **ML-DSA** (FIPS 204) signs. It takes the place of RSA and ECDSA signatures.
+- **SLH-DSA** (FIPS 205) also signs, with a different kind of mathematics, in case the first one falls one day.
+
+They run on your normal computer. Their keys are larger: you saw in the recording on Monday that the half of a key grew from 32 bytes to 1,216. For the key exchange, almost everybody uses a **hybrid**: X25519 and ML-KEM-768 together, written as `X25519MLKEM768`. At the end of 2026, <Fact id="pqc.traffic" /> of the connections between people and the network of Cloudflare already used it. Your browser probably does, and nobody had to click on anything.
+
+With certificates, it is harder. Their signatures would become so large that every page would load more slowly. So browsers and authorities are building a new form, *Merkle Tree Certificates*. For you that means: **automate the renewal now.** Then the next kind of certificate is one setting, and not a project.
+
+<Lab id="audit-before-monday" />
+
+## The order that you can defend
+
+At noon, this stands on one page:
+
+1. **Today:** the VPN to Nordhafen Cranes uses Diffie-Hellman group 24. It is no longer allowed. Change it together with the partner, and until then, limit who can reach it.
+2. **By Monday:** the certificate of the portal comes from an authority with a P-256 key. Chrome would show a red page. The new one is checked and goes live tonight.
+3. **This year:** the rest with P-256 and Ed25519: the VPN for home offices, the tokens of the partner interface, and the SSH keys. First a new one, then test, then remove the old one.
+4. **With every renewal:** switch on the hybrid key exchange, first where long-lived secrets travel.
+5. **Until 2028:** RSA. Ask the suppliers now.
+6. **Nothing to do:** AES for the backups, and Argon2id for the passwords.
+
+Notice what the page does **not** say: “replace everything”. If the numbers change next month, and they may, you change one line. Being able to change like that is called <Term id="crypto-agility">crypto agility</Term>, and it is the real goal. The methods of today will not be the last ones.
+
+## Your portfolio: a TLS audit
+
+Write the same page about a server **that is yours**: your own website, or the web server in your home lab from module 1. If you have neither, take the portal from the lab. Never test somebody else’s server without permission.
+
+```text
+TLS audit of ____________        Date: __________   Checked by: __________
+
+1. Certificate   names, issuer, valid until, renewed by machine?
+2. Chain         complete? key of each authority?
+3. Versions      which are on? which are refused?
+4. Key exchange  with ML-KEM?
+5. Findings      for each: proof, effect, repair, by when
+6. Not checked   what you did not look at, and why
+```
+
+You need three commands for it, and you know all of them:
+
+```text
+openssl s_client -connect YOUR-SERVER:443 </dev/null
+openssl s_client -brief -tls1_2 -connect YOUR-SERVER:443 </dev/null
+openssl x509 -in YOUR-CERTIFICATE.pem -noout -text
+```
+
+Point 6 is the one that makes you look professional. Only beginners write that everything was checked.
+
+<Callout kind="careful" title="Old tools give wrong answers">
+
+Your own tool must know the new things, or it cannot find them. An `openssl` older than 3.5 does not know ML-KEM, and then reports X25519 for a server that could do better. And a modern one refuses to speak TLS 1.0, and so reports that a server does not offer it, although it does. Write into each report which version of which tool you used.
+
+</Callout>
+
+<CheckTheAI
+  asked="Summarise NIST’s timeline for moving to post-quantum cryptography."
+  claims={[
+    { text: 'RSA and elliptic curves are deprecated after 2030 and disallowed after 2035.', wrong: true, why: 'This was the plan until December 2026, and it stands in thousands of texts from which language models have learned. Since 30 December 2026, earlier dates are valid. For anything with a date, open the source itself.' },
+    { text: 'ML-KEM is for agreeing on keys, and ML-DSA is for signatures.', why: 'Right.' },
+    { text: 'A hybrid key exchange with ML-KEM stays allowed, also after the old part alone is no longer allowed.', why: 'Right. NIST’s page says so for each of the old key exchanges.' },
+    { text: 'AES-256 has to be replaced as well.', wrong: true, why: 'No. AES stays acceptable, with all three key lengths. Only the public-key methods have to go.' },
+  ]}
+/>
+
+## You finished module 7
+
+Two weeks ago, “encrypted” was the end of a conversation for you. Now it is the beginning. You can lock, sign, and check. You can read a certificate and follow its chain. You have read a secret message without the key. And when the newspaper wrote that everything was falling apart, you made a list with six lines out of it.
+
+On Monday morning, Ingrid opens the portal in Chrome, sees nothing unusual, and never learns that there was something to see. That is how good work often looks in this job.
+
+- Public-key methods are being replaced. AES and SHA-2 stay.
+- What must stay secret for years comes first.
+- List, sort, automate. Panic is not a step.
+- For everything with a date, look at the source, and at the date of the source.
+
+**Next comes module 8,** the customer portal itself. Until now you have protected the line to it. Next, you will learn how websites are attacked from the inside, with nothing but a browser.

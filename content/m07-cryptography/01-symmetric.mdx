@@ -1,0 +1,165 @@
+---
+title: One shared key
+summary: One secret number locks a message, and the same number opens it again. Learn what modern encryption promises, where it is used, and why the key is always the hard part.
+minutes: 90
+objectives:
+  - Explain what AES does, and why its method may be public
+  - Name the three promises of modern encryption, and the part that keeps each of them
+  - Say what a nonce is for, and what must never happen to it
+  - Choose the right place for encryption, such as disk, file, database, or line
+  - Recognise when a key travels the wrong way
+scene: one-key
+lab: the-locked-note
+secplus: ["1.crypto", "3.data"]
+quiz:
+  - q: "Everybody can read how AES works. Is that a weakness?"
+    right: "No, only the key must be secret | A method that has been tested in public for 25 years is worth more than a secret one that nobody has tested."
+    wrong:
+      - "Yes, a secret method would be safer | Secret methods leak, and then nobody has looked for their mistakes."
+      - "Yes, but only with short keys | The length of the key has nothing to do with whether the method is public."
+  - q: "What does the tag of AES-GCM give you?"
+    right: "Proof that nobody has changed the message | If one character is different, it does not open at all."
+    wrong:
+      - "A second key, in case the first one is lost | There is no spare key. A lost key means lost data."
+      - "The name of the sender | It proves only that somebody with the key made it."
+  - q: "What must never happen to a nonce?"
+    right: "That it is used twice with the same key | Then the same hidden stream lies over two messages, and they give each other away."
+    wrong:
+      - "That a stranger sees it | It may be public. It travels beside the message."
+      - "That it is different every time | This is exactly what it is for."
+  - q: "A laptop with an encrypted disk is running, and somebody is signed in. Malware reads a file. What does the disk encryption do?"
+    right: "Nothing | It protects a computer that is switched off. For programs on a running one, the disk is open."
+    wrong:
+      - "It stops the malware | The system opens every file for whoever is signed in."
+      - "It shows the malware only noise | Only somebody who takes the disk out sees noise."
+  - q: "A list was sent in a locked file. The password was in the next email, to the same mailbox. What was protected?"
+    right: "Almost nothing | Whoever can read one of the two messages can read the other one too."
+    wrong:
+      - "Everything, because there were two emails | Both lie in the same mailbox."
+      - "Everything, if AES-256 was used | The lock was good. The key was hanging beside it."
+interview:
+  q: "What is the difference between symmetric and asymmetric encryption, and when do you use which?"
+  a: "Symmetric encryption uses one shared key for locking and opening. It is fast, so it does all the heavy work: disks, backups, databases, and the data inside a TLS connection. AES in GCM mode is the normal choice, because it also notices changes. Its problem is the key: both sides need the same one, and it must get there somehow. Asymmetric methods use a pair, one public and one private key. They are slow and can only handle small things, but they solve that problem: two sides who have never met can agree on a key, and somebody can prove who they are. In practice you almost always find both together. TLS uses the slow one at the beginning to agree on a key, and then the fast one for everything else."
+  points:
+    - "One key, or a pair"
+    - "Fast for data, slow for the beginning"
+    - "You say that they are used together, and give an example"
+cards:
+  - "Symmetric encryption? | One shared key locks and opens. Fast, and used for all large amounts of data."
+  - "What may be public, and what must be secret? | The method may be public. Only the key must be secret."
+  - "Three promises of AES-GCM? | Nobody can read it, nobody can change it unnoticed, and the same message never looks the same twice."
+  - "Nonce? | A number that is used only once with the same key. It may be public."
+  - "Why is ECB bad? | Every block is locked by itself, so the same text gives the same block, and patterns stay visible."
+  - "Against what does disk encryption help? | Against the theft of a device that is switched off. Not against somebody who is signed in."
+  - "TPM, HSM, KMS? | A chip in the computer, a device for a company, a service in the cloud. All three keep keys and do not hand them out."
+checked: 2027-01-02
+sources:
+  - "NIST FIPS 197: Advanced Encryption Standard | https://csrc.nist.gov/pubs/fips/197/final"
+  - "NIST SP 800-38D: Galois/Counter Mode (GCM) | https://csrc.nist.gov/pubs/sp/800/38/d/final"
+  - "OWASP: Cryptographic Storage Cheat Sheet | https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html"
+  - "NIST: Cryptographic Algorithm Transition Timelines | https://csrc.nist.gov/projects/crypto-transitions/timelines"
+---
+
+<Moment>
+
+Monday, the first of March. Noor from HR stops at your desk and is a little proud. “You always say that we should encrypt. Look, I have done it. The salary list for the new payroll office is in a locked file, with a password.” “Very good,” you say. “And how does the payroll office get the password?” “I have sent it to them. Right after that, in a second email.”
+
+</Moment>
+
+Nobody at Lanternfish meant better this morning than Noor. And still, whoever can read that mailbox now has the list and the key. This module is about cryptography, and it begins with the most important sentence of all: **the lock is almost never the problem. The key is.**
+
+## One number that opens everything
+
+Encryption with one shared key works like a door with one key for two people. Both have the same one. The key is nothing but a long random number:
+
+```bash
+openssl rand -hex 32
+```
+
+These are 32 random bytes, or 256 bits. Whoever has this number can lock and open. Whoever does not have it can only guess. The method is called <Term id="aes">AES</Term>, and it is in your phone, your browser, your disk, and your bank card.
+
+**How long would guessing take?** Take the shorter key, with 128 bits, and a machine that tries a billion billion keys *every second*. It would need about ten thousand billion years. The universe is about 14 billion years old. So nobody guesses AES keys. They look for them in emails, in program code, and on sticky notes.
+
+Perhaps this surprises you: how AES works is public, down to the last step. That is on purpose. An old rule in this field says that a system must stay secure even if the enemy knows everything about it **except the key**. Since 2001, thousands of clever people have tried to break AES in public. If a vendor tells you “our method is secret, and that is why it is secure”, nobody has checked it.
+
+## Three promises
+
+People say “encrypted” and think of secrecy. Modern encryption promises more:
+
+1. **Nobody can read it.** Without the key, it looks like noise.
+2. **Nobody can change it without being noticed.** A short *tag* travels with the message. If one single character was changed, the tag no longer fits, and nothing is opened.
+3. **The same message never looks the same twice.** For this, there is the <Term id="nonce">nonce</Term>, a number that is used only once.
+
+<Scene id="one-key" />
+
+The most common way to get all three is called **AES-GCM**. The older way, **ECB**, cuts the message into blocks and locks each one by itself. It keeps only the first promise, and that only halfway: the same text gives the same block. You will see in the lab how much that gives away.
+
+The nonce does not have to be secret. It travels openly beside the message. But there is one rule with no exception: **never the same nonce twice with the same key.** In lesson 6, you will break exactly this.
+
+<Predict ask="A thief changes one bit in an encrypted transfer of 100 euros, without being able to read it. What happens with AES-GCM, and what could happen with an encryption that has no tag?">
+
+With GCM, the bank opens nothing. The transfer is refused. Without a tag, the bank would open it and find a changed message. With some older methods, a changed bit in the noise changes exactly one bit in the text, and 100 can become 900, although the thief never saw the key. This is why “encrypted” without “and checked” is not enough.
+
+</Predict>
+
+<Lab id="the-locked-note" />
+
+## Where do you encrypt?
+
+“Our data is encrypted” is not an answer. It is the beginning of a question: *where*, and *against whom*?
+
+| Place | Example | Helps against | Does not help against |
+|---|---|---|---|
+| The whole disk | <Term id="bitlocker">BitLocker</Term>, LUKS | A stolen laptop that is switched off | Anybody who is signed in, and malware |
+| One file | A locked archive | A mailbox with too many readers | Whoever also gets the password |
+| A field in the database | Account numbers | Somebody who copies the database | The application itself, if it is broken into |
+| The line | <Term id="tls">TLS</Term>, <Term id="vpn">VPN</Term> | Listeners on the way | Thieves at either end |
+
+Notice the last column. Each layer protects one thing, and you need several. In January, somebody was signed in to our web server for a whole night. An encrypted disk would not have stopped them for a second.
+
+## Where does the key live?
+
+If everything depends on the key, its home must be better than a text file:
+
+- **A password manager,** for people.
+- **A <Term id="tpm">TPM</Term>,** a chip in the laptop. It gives out the key of the disk only if the computer was started unchanged.
+- **An <Term id="hsm">HSM</Term>,** a device that works with a key and never gives it out. Banks have them, and so do certificate authorities.
+- **A key service in the cloud,** often called *KMS*. Programs ask it to lock and open, and every request is in a log.
+
+What they have in common: the best key is one that nobody can copy, not even the administrator.
+
+And keys have a life, like accounts. They are made, given out, replaced, and destroyed. If you **lose** one, the data is gone, and no help desk can bring it back. Ransomware uses nothing but this fact against you: it encrypts with AES, just like you, and keeps the key.
+
+## Back to Noor
+
+You do not say “wrong”. You say: “The lock is very good. Now we only need another way for the key.” Together you do three things:
+
+1. A **new** list with a **new** password. The old one is known to the mailbox.
+2. The password goes by phone, to a number that was in the contract.
+3. For next month, you ask for something better: the payroll office has a portal where files are handed over. Then no password has to travel at all.
+
+<Callout kind="job" title="The question that you will ask most often">
+
+You will hear “it is encrypted” a hundred times a year, from colleagues, suppliers, and in audits. Ask three small questions in return: **With which method? Who has the key? And where is it kept?** The first one is answered quickly. At the second, people often go quiet, and then your work begins.
+
+</Callout>
+
+<CheckTheAI
+  asked="How do I encrypt a file with personal data before I send it to a partner?"
+  claims={[
+    { text: 'Use a tool that offers AES-256, and also encrypt the names of the files in the archive.', why: 'Right. File names often say as much as the content.' },
+    { text: 'Send the password in a separate email, so that file and password are apart.', wrong: true, why: 'This stands in countless guides, and so a language model repeats it. Two emails in the same mailbox are not two ways. Take the phone, or a portal.' },
+    { text: 'Use a long random password, because a stranger can try passwords on a copied file as long as they like.', why: 'Right. Nobody counts the failed attempts on a file that somebody took home.' },
+    { text: 'Delete the file from the mailbox afterwards.', why: 'A good habit. What is not there cannot be stolen later.' },
+  ]}
+/>
+
+## What to remember
+
+- One shared key locks and opens. The method is public, and the key is not.
+- Modern encryption hides, notices changes, and never looks the same twice.
+- Never the same nonce twice with the same key.
+- Ask of every encryption: against whom does it help here, and against whom not?
+- The key needs its own way, and its own home.
+
+One question stays open. What if you have no phone number, no contract, and no second way, like your browser with every website? That is for Wednesday. Tomorrow, somebody claims that passwords are “encrypted”, and they are not.

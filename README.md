@@ -2,7 +2,7 @@
 
 A cybersecurity course that takes a complete beginner to job-ready. It is a static website: no server, no accounts, no tracking.
 
-**Status:** 66 of 192 lessons are written. Part 1 (modules 0 to 5) and module 6 are complete, and there is one preview lesson each from web security and the SOC module.
+**Status:** 73 of 192 lessons are written. Parts 1 and 2 (modules 0 to 7) are complete, and there is one preview lesson each from web security and the SOC module.
 
 ## Run it
 

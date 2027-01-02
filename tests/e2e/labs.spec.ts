@@ -20,6 +20,12 @@ import restoreLab from '../../content/labs/restore-the-rates.ts';
 import { deadline, deadlines } from '../../src/lib/engines/patch.ts';
 import eventLab from '../../content/labs/tuesday-on-the-laptop.ts';
 import alarmLab from '../../content/labs/which-alarm.ts';
+import crackLab from '../../content/labs/crack-our-own-list.ts';
+import sealLab from '../../content/labs/the-locked-note.ts';
+import keysLab from '../../content/labs/four-keys-on-the-table.ts';
+import streamLab from '../../content/labs/one-nonce-two-letters.ts';
+import warnLab from '../../content/labs/why-the-site-warns.ts';
+import auditLab from '../../content/labs/audit-before-monday.ts';
 import { expect, finished, seed, test } from './helpers.ts';
 
 const open = async (page: Page, id: string, data = {}) => {
@@ -221,7 +227,7 @@ test('event viewer: filter, open, and answer, with the mouse and the keyboard', 
 });
 
 // Every Python lab is finished once in a real browser, with the Python that learners get.
-for (const lab of [statusLab, alarmLab, peopleLab, functionsLab, regexLab, apiLab, projectLab, reviewLab, doorLab]) {
+for (const lab of [statusLab, alarmLab, peopleLab, functionsLab, regexLab, apiLab, projectLab, reviewLab, doorLab, crackLab]) {
   test(`Python lab: ${lab.id} starts open and can be finished`, async ({ page }) => {
     test.setTimeout(45_000);
     await open(page, lab.id);
@@ -297,12 +303,110 @@ test('patch board: sort, give deadlines, correct a mistake, and defend the order
   await done(page);
 });
 
-test('backups and sign-ins: two command-line labs of module 6 can be finished', async ({ page }) => {
-  for (const lab of [restoreLab, mfaLab]) {
+test('backups, sign-ins, and certificates: four command-line labs can be finished', async ({ page }) => {
+  for (const lab of [restoreLab, mfaLab, warnLab, auditLab]) {
     await open(page, lab.id);
     const line = page.getByLabel(/Command line/);
     for (const goal of lab.goals) for (const [, c] of goal.hints[2].matchAll(/`([^`]+)`/g)) if (!lab.answers?.[goal.id]) { await line.fill(c!); await line.press('Enter'); }
-    for (const [id, a] of Object.entries(lab.answers ?? {})) { await page.getByLabel(a.label).fill(/`([^`]+)`/.exec(lab.goals.find((g) => g.id === id)!.hints[2])![1]!); await page.getByLabel(a.label).press('Enter'); }
+    for (const [id, a] of Object.entries(lab.answers ?? {})) {
+      const answer = [...lab.goals.find((g) => g.id === id)!.hints[2].matchAll(/`([^`]+)`/g)].map((m) => m[1]!).find((t) => a.accept.test(t))!;
+      const box = page.getByLabel(a.label.replaceAll('`', ''));
+      await box.fill(answer); await box.press('Enter');
+    }
     await done(page);
   }
+});
+
+test('crypto bench: lock, damage, repeat, and open a note', async ({ page }) => {
+  await open(page, 'the-locked-note');
+  await page.getByRole('button', { name: 'Lock it', exact: true }).click();
+  await page.getByRole('button', { name: 'Carry it to the lock' }).click();
+  const go = page.getByRole('button', { name: 'Open it', exact: true });
+  await go.click();
+  await expect(page.getByText('It says: Meet at gate 3, 06:00')).toBeVisible();
+  const box = page.getByLabel('Locked text', { exact: true });
+  const before = await box.inputValue();
+  await box.fill((before[0] === 'a' ? 'b' : 'a') + before.slice(1));
+  await go.click();
+  await expect(page.getByText(/^Refused\./)).toBeVisible();
+  await box.fill('no');
+  await go.click();
+  await expect(page.getByText(/This text is damaged/)).toBeVisible();
+  await page.getByRole('button', { name: 'Lock it', exact: true }).click();
+  await expect(page.getByRole('list', { name: /Locked messages/ }).getByRole('listitem')).toHaveCount(2);
+  await page.getByRole('button', { name: 'Lock it the old way' }).click();
+  await expect(page.getByText('seen twice')).toHaveCount(2);
+  await page.getByRole('button', { name: 'Put it into the fields above' }).click();
+  await go.click();
+  await expect(page.getByText(/locker 27/)).toBeVisible();
+  await page.getByLabel(sealLab.engine === 'bench' && sealLab.bench === 'seal' ? sealLab.note.label : '').fill('27');
+  await page.getByRole('button', { name: 'Check', exact: true }).click();
+  await done(page);
+});
+
+test('crypto bench: the right key for each task, and the wrong ones explain themselves', async ({ page }) => {
+  await open(page, 'four-keys-on-the-table');
+  const lock = page.getByRole('group', { name: 'Lock it with' });
+  await lock.getByRole('button', { name: 'Your own private key' }).click({ timeout: 20_000 });
+  await expect(page.getByText(/A private key does not lock secrets/)).toBeVisible();
+  await lock.getByRole('button', { name: 'Tomasz’s public key' }).click();
+  await expect(page.getByText(/Locked, but for the wrong person/)).toBeVisible();
+  await lock.getByRole('button', { name: 'Priya’s public key' }).click();
+  await expect(page.getByText(/Not even you can open it again/)).toBeVisible();
+  const key = page.getByRole('group', { name: 'Open it with' });
+  await key.getByRole('button', { name: 'Your own public key' }).click();
+  await expect(page.getByText(/It stays closed/)).toBeVisible();
+  await key.getByRole('button', { name: 'Your own private key' }).click();
+  await expect(page.getByText('It says: Your locker is number 12. Priya')).toBeVisible();
+  const mine = page.getByRole('button', { name: 'This one is from Tomasz' });
+  await expect(mine.first()).toBeDisabled();
+  for (const id of ['A', 'B', 'C']) await page.getByRole('group', { name: `Check note ${id} with` }).getByRole('button', { name: 'Tomasz’s public key' }).click();
+  await expect(page.getByText('The signature does not fit.', { exact: true })).toHaveCount(2);
+  await mine.nth(2).click();
+  await expect(page.getByText(/Tomasz did sign note C/)).toBeVisible();
+  await mine.nth(1).click();
+  await page.getByRole('button', { name: 'Use this key' }).first().click();
+  await expect(page.getByText(/Compare again, group by group/)).toBeVisible();
+  await page.getByRole('button', { name: 'Use this key' }).last().click();
+  expect(keysLab.goals).toHaveLength(4);
+  await done(page);
+});
+
+test('crypto bench: read two messages that share a nonce, from line to line', async ({ page }) => {
+  await open(page, 'one-nonce-two-letters');
+  await page.getByRole('checkbox', { name: 'Message A' }).check();
+  await page.getByRole('checkbox', { name: 'Message D' }).check();
+  await page.getByRole('button', { name: 'These two belong together' }).click();
+  await expect(page.getByText(/Two of them are the same/)).toBeVisible();
+  // A third choice pushes out the first one.
+  await page.getByRole('checkbox', { name: 'Message C' }).check();
+  await page.getByRole('button', { name: 'These two belong together' }).click();
+  const [c, d] = [page.getByLabel('Message C, 06:41'), page.getByLabel('Message D, 07:16')];
+  await c.fill('status ');
+  await expect(d).toHaveValue('SAFE CO');
+  await d.press('End');
+  await d.pressSequentially('DE ');
+  await expect(c).toHaveValue('STATUS ALL');
+  await c.press('End');
+  await c.pressSequentially(' GATES CLOSED BECAUSE OF STORM');
+  await expect(d).toHaveValue('SAFE CODE OFFICE 2 IS 49-17-82 TELL NOBO');
+  await page.getByLabel(/code of the safe/).fill('49-17-82');
+  await page.getByRole('button', { name: 'Check', exact: true }).click();
+  const fixes = streamLab.engine === 'bench' && streamLab.bench === 'stream' ? streamLab.fix.options : [];
+  await page.getByRole('button', { name: fixes.find((o) => !o.correct)!.label }).click();
+  await page.getByRole('button', { name: fixes.find((o) => o.correct)!.label }).click();
+  await done(page);
+});
+
+test('packet viewer: three greetings, and what each of them gives away', async ({ page }) => {
+  await open(page, 'three-hellos');
+  const filter = page.getByLabel(/filter/i).first();
+  await filter.fill('tls.handshake.type == 1');
+  await filter.press('Enter');
+  await filter.fill('tls.handshake.type == 2');
+  await filter.press('Enter');
+  await page.getByRole('button', { name: /^Open packet 12/ }).click();
+  await page.getByRole('button', { name: 'Use packet 12' }).first().click();
+  for (const [label, text] of [[/backup entrance/, 'vpn-backup.baltic-ports.example'], [/record now, open later/, 'portal.lanternfish.example'], [/How many bytes/, '1,216 bytes']] as const) { await page.getByLabel(label).fill(text); await page.getByLabel(label).press('Enter'); }
+  await done(page);
 });

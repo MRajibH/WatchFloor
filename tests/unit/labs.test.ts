@@ -16,6 +16,7 @@ import { goalsMet, runScript } from '@/lib/engines/shell/script-lab.ts';
 import { safeQuery, seedSql, unsafeQuery } from '@/lib/engines/sql-login.ts';
 import { inboxGoals } from '@/lib/engines/inbox.ts';
 import { deadline, deadlines, sortFlaws } from '@/lib/engines/patch.ts';
+import { ecb, lockFor, open, otherSide, person, proves, repeated, seal, signWith, unlockWith } from '@/lib/engines/bench.ts';
 
 const files = readdirSync(new URL('../../content/labs/', import.meta.url)).filter((f) => f.endsWith('.ts') && f !== 'types.ts');
 const labs = await Promise.all(files.map(async (f) => ((await import(`../../content/labs/${f.slice(0, -3)}.ts`)) as { default: Lab }).default));
@@ -46,6 +47,55 @@ describe.each(labs.map((l) => [l.id, l] as const))('%s', (_, lab) => {
       expect(lab.verdicts.filter((v) => v.correct)).toHaveLength(1);
       expect(lab.actions.filter((v) => v.correct)).toHaveLength(1);
       for (const c of lab.note.checks) { expect(c.test.test(lab.note.example), c.label).toBe(true); expect(c.test.test('asdf jkl'), c.label).toBe(false); }
+    });
+  }
+  if (lab.engine === 'bench' && lab.bench === 'seal') {
+    it('has a note that opens with its key, and refuses everything else', async () => {
+      expect(lab.goals).toHaveLength(5);
+      const { key, box, accept } = lab.note;
+      const r = await open(key, box);
+      expect(r.ok && accept.test(/(\d+)\.?$/.exec(r.message)![1]!)).toBe(true);
+      const other = (x: string) => (x[0] === 'a' ? 'b' : 'a') + x.slice(1);
+      for (const b of [{ ...box, box: other(box.box) }, { ...box, tag: other(box.tag) }, { ...box, nonce: other(box.nonce) }]) expect(await open(key, b)).toEqual({ ok: false, why: 'refused' });
+      expect(await open(other(key), box)).toEqual({ ok: false, why: 'refused' });
+      expect(await open('12', box)).toEqual({ ok: false, why: 'key' });
+      expect(await open(key, { ...box, box: 'zz' })).toEqual({ ok: false, why: 'box' });
+      expect(await open(key, await seal(key, box.nonce, 'Grüße, 你好'))).toEqual({ ok: true, message: 'Grüße, 你好' });
+    });
+    it('shows equal blocks in the old way, and only there', async () => {
+      const blocks = await ecb(lab.note.key, lab.repeats);
+      expect(blocks[0]).toBe(blocks[1]);
+      expect(new Set(repeated(blocks)).size).toBe(1);
+      expect(repeated(await ecb(lab.note.key, 'no two blocks of this are the same text'))).toEqual([]);
+    });
+  }
+  if (lab.engine === 'bench' && lab.bench === 'keys') {
+    it('works with real keys: one reader, and one honest note', async () => {
+      expect(lab.goals).toHaveLength(4);
+      const [priya, tomasz, stranger] = await Promise.all([person(), person(), person()]);
+      const box = await lockFor(priya.lock.publicKey, lab.send);
+      expect(await unlockWith(priya.lock.privateKey, box)).toBe(lab.send);
+      expect(await unlockWith(tomasz.lock.privateKey, box)).toBeNull();
+      const honest = await Promise.all(lab.notes.map(async (n) => proves(tomasz.sign.publicKey, n.text, await signWith((n.signed === 'tomasz' ? tomasz : stranger).sign.privateKey, n.original ?? n.text))));
+      expect(honest).toEqual(lab.notes.map((n) => n.signed === 'tomasz' && !n.original));
+      expect(honest.filter(Boolean)).toHaveLength(1);
+      expect(priya.print).toMatch(/^([0-9A-F]{4} ){4}[0-9A-F]{4}$/);
+      expect(priya.print).not.toBe(stranger.print);
+    });
+  }
+  if (lab.engine === 'bench' && lab.bench === 'stream') {
+    it('has exactly one pair with the same nonce, and that pair gives the answer away', () => {
+      expect(lab.goals).toHaveLength(4);
+      const same = lab.letters.filter((l) => lab.letters.some((x) => x !== l && x.nonce === l.nonce)).map((l) => l.id);
+      expect(same).toEqual(lab.pair);
+      const [a, b] = lab.pair.map((id) => lab.letters.find((l) => l.id === id)!.box);
+      const text = /`(STATUS [^`]+)`/.exec(lab.goals[2]!.hints[2])![1]!;
+      const other = otherSide(a!, b!, text);
+      expect(other).toMatch(/^[A-Z0-9 -]+$/);
+      expect(lab.ask.accept.test(/[\d-]{8}/.exec(other)![0])).toBe(true);
+      expect(otherSide(b!, a!, other)).toBe(text.slice(0, other.length));
+      expect(otherSide(a!, b!, lab.start)).toBe('SAFE CO');
+      expect(lab.fix.options.filter((o) => o.correct)).toHaveLength(1);
     });
   }
   if (lab.engine === 'inbox') {

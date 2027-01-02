@@ -1,0 +1,173 @@
+---
+title: TLS 1.3, message by message
+summary: Key exchange, signature, certificate, and AES, all in one round trip. Watch the greeting of every secure connection, and learn what a listener still sees.
+minutes: 100
+objectives:
+  - Tell the TLS 1.3 handshake in order, and say what each message is for
+  - Name what a listener can read before and after the key is there
+  - Compare TLS 1.3 with 1.2, and say which versions must be switched off
+  - Read the settings of a server, and judge them
+  - Explain what inspection of encrypted traffic costs
+scene: tls13-messages
+lab: three-hellos
+secplus: ["1.crypto", "3.data"]
+quiz:
+  - q: "At which point does a TLS 1.3 connection become unreadable for a listener?"
+    right: "Right after the Server Hello | Then both halves of the key are on the table, and even the certificate is already encrypted."
+    wrong:
+      - "After the certificate | That was so in TLS 1.2."
+      - "From the first packet on | The two greetings are open."
+  - q: "What does a listener still learn about a TLS 1.3 connection?"
+    right: "Address, usually the name of the site, time, and size | This is what defenders use to find malware."
+    wrong:
+      - "The page that was opened | The path is part of the encrypted request."
+      - "Nothing at all | The Client Hello carries the name openly, unless it is protected too."
+  - q: "Why does the server sign the greeting, and not just send its certificate?"
+    right: "Anybody can copy a certificate. Only the owner of the private key can sign | The signature also covers everything that was said before."
+    wrong:
+      - "To make the certificate longer | The length has no meaning."
+      - "So that the browser can skip the certificate | It needs both of them."
+  - q: "An old scanner only speaks TLS 1.0. What is the best way?"
+    right: "Keep it away from everything else, plan its replacement, and do not lower the settings for everybody | One old device must not decide how weak the portal is."
+    wrong:
+      - "Switch on TLS 1.0 on the portal | Then the door is weak for everybody."
+      - "Switch off TLS for the scanner | Then everything is readable."
+  - q: "Which of these belongs into the settings of a public web server today?"
+    right: "TLS 1.3 and 1.2, and a key exchange with ML-KEM | 1.2 only with good ciphers, for older clients."
+    wrong:
+      - "All versions, so that everybody can connect | Whatever is switched on will be used, also by attackers."
+      - "Only TLS 1.1, as the middle way | It is forbidden, like 1.0."
+interview:
+  q: "What happens in the TLS 1.3 handshake?"
+  a: "The client starts with the Client Hello. It lists the versions and ciphers that it knows, usually names the site, and already sends its half of the key exchange. The server answers with the Server Hello: its choice, and its own half. From here on, both can calculate the same keys, and everything else is encrypted. Now the server proves who it is. It sends its certificate, then a signature over the whole conversation so far, and a Finished message. The client checks the chain, the name, and the signature, sends its own Finished, and can send its first request right behind it. That is one round trip, and TLS 1.2 needed two. The other big differences: the certificate is no longer visible, every connection has forward secrecy, and the old weak methods have been removed from the standard, so nobody can switch them on by mistake."
+  points:
+    - "The right order"
+    - "Where the encryption begins"
+    - "What the signature is for"
+    - "Differences to TLS 1.2"
+cards:
+  - "Client Hello? | Versions, ciphers, usually the name of the site, and the client’s half of the key."
+  - "Server Hello? | The choice, and the server’s half. After it, everything is encrypted."
+  - "Certificate Verify? | A signature over the whole greeting. It proves that the server has the private key."
+  - "TLS 1.3 against 1.2? | One round instead of two, a hidden certificate, always forward secrecy, and no old methods."
+  - "Which versions are switched off? | SSL, TLS 1.0, and TLS 1.1."
+  - "Mutual TLS? | The client shows a certificate, too. Common between servers."
+  - "What does a listener still see? | Addresses, time, size, and usually the name of the site."
+  - "What is a downgrade? | Somebody tries to push both sides to an older, weaker version."
+checked: 2027-01-02
+sources:
+  - "RFC 9846: The Transport Layer Security (TLS) Protocol Version 1.3 | https://www.rfc-editor.org/info/rfc9846"
+  - "RFC 9849: TLS Encrypted Client Hello | https://www.rfc-editor.org/info/rfc9849"
+  - "RFC 8996: Deprecating TLS 1.0 and TLS 1.1 | https://www.rfc-editor.org/info/rfc8996"
+  - "NIST SP 800-52 Rev. 2: Guidelines for TLS | https://csrc.nist.gov/pubs/sp/800/52/r2/final"
+  - "Cloudflare: Automatic Key Exchange for origins | https://blog.cloudflare.com/automatic-key-exchange-for-origins/"
+---
+
+<Moment>
+
+Monday, the eighth of March. Priya puts a recording on your screen: three connections from one laptop, all with a padlock. “All encrypted, so all good?” she asks. By now, you know this voice. It is the voice she uses for trick questions. “With which method?” you ask back. She smiles and pushes the chair towards you. “Find out. It is in there. They say it aloud, before they start to whisper.”
+
+</Moment>
+
+In module 2 you learned the result: after the handshake, both sides have the same key, and a listener does not. Now you have all the pieces to understand **how**: the shared key from Monday, the hash from Tuesday, the pair of keys from Wednesday, and the certificate from Thursday. <Term id="tls">TLS</Term> puts them together in the right order.
+
+## One round there and back
+
+<Scene id="tls13-messages" />
+
+Once more, slowly, and with the reason for every step:
+
+| Message | What is in it | Why |
+|---|---|---|
+| **Client Hello** | Versions, ciphers, name of the site, half of the key | The browser guesses what the server likes, and that saves a round |
+| **Server Hello** | The choice, the other half | Now both can calculate the key |
+| *from here on encrypted* | | |
+| **Certificate** | Name and public key, with the chain | Who are you? |
+| **Certificate Verify** | A signature over everything so far | Prove it, and prove that nobody changed our greeting |
+| **Finished** | A check value over the whole conversation | We have both heard the same |
+| **Data** | The first request | Off we go |
+
+Look at *Certificate Verify*. A certificate is public, and anybody can copy it and show it. But only the real server can **sign** with the private key that belongs to it. And since it signs the whole greeting, a stranger in the middle can neither swap the halves of the key nor cross out the good methods without being noticed.
+
+The keys for each connection are fresh and are thrown away afterwards. So every TLS 1.3 connection has <Term id="forward-secrecy">forward secrecy</Term>. If somebody steals the key of the server next year, the recordings of today stay closed.
+
+## Old versions
+
+| Version | From | Today |
+|---|---|---|
+| SSL 2 and 3 | 1995, 1996 | Broken. Off |
+| TLS 1.0 and 1.1 | 1999, 2006 | Forbidden since 2021. Off |
+| TLS 1.2 | 2008 | Allowed with good settings, for older clients |
+| **TLS 1.3** | 2018 | **The normal case.** Its text was renewed in July 2026, as <Fact id="tls.rfc" /> |
+
+TLS 1.2 is not broken. But it can be set up badly: dozens of <Term id="cipher-suite">cipher suites</Term>, and some of them are weak. TLS 1.3 has thrown all of this out. It has a handful of methods, and all of them are good. So a rule for your first audit: **with 1.3 you check whether it is on, and with 1.2 you check how it is set up.**
+
+You will see names like `TLS_AES_256_GCM_SHA384`. You can read them now: AES with 256 bits, in the mode GCM, and SHA-384 for the calculations with keys.
+
+<Lab id="three-hellos" />
+
+<Predict ask="In the lab, the laptop offered the modern key exchange in all three connections, and only one of them got it. Whose task is it to improve that?">
+
+The task of the owner of the server. The client offers, and the server chooses. Your own browser is probably far ahead of many servers that it visits. So an audit looks at servers: our own first, and then those of the partners to whom we send confidential things.
+
+</Predict>
+
+## What is still visible
+
+The listener in the lab never opened an encrypted byte, and still learned a lot: who talks to whom, when, how much, and **which site**. The name stands openly in the Client Hello, because one server often hosts many sites and must know which certificate to show.
+
+There is an answer to that too, the *Encrypted Client Hello*, a standard since 2026. It hides the name. Good for the privacy of people, and harder for those who search for malware by names. Then you look more at the devices themselves, and less at the line.
+
+Some companies open the encryption on purpose. A device in the middle ends the connection, looks inside, and encrypts again. For this, every computer must trust a root of the company. That is **TLS inspection**, and technically it is a man in the middle with permission. It finds things that nothing else finds. And it costs something:
+
+- The device sees everything: passwords, health, banking. Such sites must be left out, and employees must know about it.
+- Whoever breaks into this device has everything.
+- If it checks certificates badly itself, it makes everybody less secure.
+
+So it is a decision for management, law, and data protection, and not a switch for a quiet afternoon.
+
+## When both sides show a passport
+
+Normally only the server proves who it is, and you sign in afterwards with a password or a passkey. Between machines there is often a stricter way: the client shows a certificate, too. This is called **mutual TLS**, or mTLS. The label printers could do that, and then no stranger could talk to the label server at all. It costs you a small authority of your own, and the work of replacing all those certificates on time.
+
+## Settings that you can recommend
+
+For a web server, this is a good answer today:
+
+```text
+ssl_protocols TLSv1.3 TLSv1.2;
+ssl_ecdh_curve X25519MLKEM768:secp384r1;
+ssl_ciphers ECDHE+AESGCM:ECDHE+CHACHA20;
+add_header Strict-Transport-Security "max-age=31536000" always;
+```
+
+- **First line:** only the two good versions.
+- **Second line:** the new key exchange first. Lesson 7 explains it. Your OpenSSL must be version 3.5 or newer for this.
+- **Third line:** in TLS 1.2, only methods with forward secrecy and a tag.
+- **Fourth line:** the browser should never again try to come without encryption. This is called *HSTS*. Switch it on only when everything really works over HTTPS, because for a year, there is no way back.
+
+Nobody knows such lines by heart. Mozilla offers a generator for them, and you copy from there and check the date.
+
+<Callout kind="job" title="A hint that stands in every recording">
+
+Which ciphers and options a program lists in its Client Hello is like handwriting. Tools make a short fingerprint out of it, known by names such as **JA3** and **JA4**. A browser writes differently from a Python script, and that one differently from some malware. So you can notice that “Chrome” is not Chrome, without decrypting anything. Treat it as a hint and never as proof, because handwriting can be copied.
+
+</Callout>
+
+<CheckTheAI
+  asked="Explain the differences between TLS 1.2 and TLS 1.3 in four points."
+  claims={[
+    { text: 'TLS 1.3 needs one round trip for the handshake, and TLS 1.2 needs two.', why: 'Right, for a first connection.' },
+    { text: 'In TLS 1.3, the certificate of the server is encrypted.', why: 'Right. In 1.2, everybody on the way could read it.' },
+    { text: 'TLS 1.3 hides the name of the website from listeners.', wrong: true, why: 'Not by itself. The name still stands in the Client Hello. Only the additional Encrypted Client Hello hides it, and both sides must support that.' },
+    { text: 'TLS 1.3 removed the old key exchange with RSA, so there is always forward secrecy.', why: 'Right.' },
+  ]}
+/>
+
+## What to remember
+
+- Hello with half a key, hello with the other half, and from then on only whispers.
+- The certificate says who, and the signature proves it.
+- TLS 1.3 on, 1.2 set up well, everything older off.
+- Who, when, how much, and usually where to: that stays visible.
+- The client offers, the server chooses. So check the servers.

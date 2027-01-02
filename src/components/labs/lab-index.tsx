@@ -6,7 +6,7 @@ import { Icon } from '@/components/ui/icons';
 import { useProgress } from '@/lib/progress/store';
 
 type Row = Pick<LabMeta, 'id' | 'title' | 'summary' | 'minutes' | 'engine'>;
-const kinds: Record<LabMeta['engine'], string> = { sort: 'Exercise', checklist: 'On your computer', alert: 'Alert desk', encoder: 'Encoder bench', subnet: 'Subnet trainer', terminal: 'Terminal', powershell: 'PowerShell', packets: 'Packet viewer', events: 'Event viewer', python: 'Python', script: 'Bash script', web: 'Web sandbox', siem: 'SIEM console', inbox: 'Phishing inspector', patch: 'Patch board' };
+const kinds: Record<LabMeta['engine'], string> = { sort: 'Exercise', checklist: 'On your computer', alert: 'Alert desk', encoder: 'Encoder bench', subnet: 'Subnet trainer', terminal: 'Terminal', powershell: 'PowerShell', packets: 'Packet viewer', events: 'Event viewer', python: 'Python', script: 'Bash script', web: 'Web sandbox', siem: 'SIEM console', inbox: 'Phishing inspector', patch: 'Patch board', bench: 'Crypto bench' };
 
 export function LabIndex({ groups }: { groups: { id: string; title: string; labs: Row[] }[] }) {
   const done = useProgress((s) => s.labs);

@@ -56,6 +56,7 @@ sources:
   - "Ubuntu Server: OpenSSH | https://documentation.ubuntu.com/server/how-to/security/openssh-server/"
   - "Ubuntu Server: Firewall | https://documentation.ubuntu.com/server/how-to/security/firewalls/"
   - "OpenSSH: sshd_config manual | https://man.openbsd.org/sshd_config"
+  - "OpenSSH: Release notes, 28 December 2026 | https://www.openssh.com/releasenotes.html"
 ---
 
 <Moment>
@@ -91,9 +92,11 @@ An <Term id="ssh-key">SSH key</Term> is a pair of files. The private one stays o
 On your own computer, it takes two commands:
 
 ```text
-ssh-keygen -t ed25519
+ssh-keygen -t ecdsa -b 384
 ssh-copy-id trainee@lf-web-01
 ```
+
+Many older guides use `-t ed25519` here. That still works, but at the end of December 2026, the American standards institute NIST asked everybody to move away from keys of this size, and OpenSSH changed its own default to <Fact id="ssh.key" />. If you already have such a key, you do not have to hurry. Lesson 7 of module 7 explains the dates.
 
 Then sign in with the key, *and only if that works*, switch the passwords off on the server:
 

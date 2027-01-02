@@ -191,7 +191,41 @@ export type PatchLab = Base & {
   memo: { prompt: string; checks: { label: string; test: RegExp }[]; example: string };
 };
 
+type Choice = { id: string; label: string; correct: boolean; why: string };
+/** The crypto bench. Three benches, and everything on them is calculated for real. */
+export type SealLab = Base & {
+  engine: 'bench';
+  bench: 'seal';
+  intro: string;
+  /** What lies in the message box at the start of the last part, where two blocks should look alike. */
+  repeats: string;
+  /** A locked note that somebody sent, and the key that came on another way. */
+  note: { from: string; key: string; box: { nonce: string; box: string; tag: string }; label: string; accept: RegExp };
+};
+export type KeysLab = Base & {
+  engine: 'bench';
+  bench: 'keys';
+  intro: string;
+  /** The message to send to Priya, and the one that waits for the learner. */
+  send: string;
+  waiting: string;
+  /** Three notes that claim to come from Tomasz. Only one was signed by him and arrived as he wrote it. */
+  notes: { id: string; text: string; signed: 'tomasz' | 'stranger'; original?: string; why: string }[];
+};
+export type StreamLab = Base & {
+  engine: 'bench';
+  bench: 'stream';
+  intro: string;
+  letters: { id: string; time: string; nonce: string; box: string }[];
+  pair: [string, string];
+  /** The name of the first letter, the one that starts with a well-known word. */
+  start: string;
+  ask: { label: string; accept: RegExp };
+  fix: { prompt: string; options: Choice[] };
+};
+export type BenchLab = SealLab | KeysLab | StreamLab;
+
 export type Lab =
-  | SortLab | ChecklistLab | AlertLab | EncoderLab | SubnetLab | TerminalLab | PowerShellLab | PacketLab | EventLab | PythonLab | ScriptLab | WebLab | SiemLab | InboxLab | PatchLab;
+  | SortLab | ChecklistLab | AlertLab | EncoderLab | SubnetLab | TerminalLab | PowerShellLab | PacketLab | EventLab | PythonLab | ScriptLab | WebLab | SiemLab | InboxLab | PatchLab | BenchLab;
 
 export type LabMeta = Pick<Base, 'id' | 'title' | 'minutes' | 'summary' | 'goals' | 'debrief'> & { engine: Lab['engine']; needsPledge: boolean };

@@ -1,0 +1,193 @@
+---
+title: "Two keys: public and private"
+summary: One key for everybody, and one that never leaves you. With this pair, strangers can send you secrets, you can prove who you are, and two sides can agree on a key while everybody listens.
+minutes: 100
+objectives:
+  - Choose the right one of four keys for locking, opening, signing, and checking
+  - Explain how two strangers agree on a secret in public
+  - Say why real systems combine a pair of keys with a shared key
+  - Describe how a passkey and an SSH key prove who you are
+  - Check whose key you have before you use it
+scene: secret-in-public
+lab: four-keys-on-the-table
+secplus: ["1.crypto"]
+quiz:
+  - q: "You want to send Priya something that only she can read. Which key do you take?"
+    right: "Priya’s public key | Only her private key opens it, and only she has that one."
+    wrong:
+      - "Your private key | With that you sign. Everybody could open it with your public key."
+      - "Your public key | Then only you could open it."
+      - "Priya’s private key | If you had that, something would have gone badly wrong."
+  - q: "Tomasz signs a note. With which key do you check it?"
+    right: "With Tomasz’s public key | He signed with the private one, and the two belong together."
+    wrong:
+      - "With your private key | It has nothing to do with this note."
+      - "With Tomasz’s private key | He never gives that to anybody, not even for checking."
+  - q: "Why does nobody encrypt a whole film with RSA?"
+    right: "It is slow, and it only fits a few hundred bytes | So RSA or a key exchange handles a short key, and AES handles the film."
+    wrong:
+      - "RSA is no longer secure for films | The content does not matter."
+      - "The public key would be too long to send | It is short."
+  - q: "Two sides agree on a key with Diffie-Hellman. A listener hears everything. What do they have?"
+    right: "Everything except the key | The secret numbers were never sent, and calculating backwards takes too long."
+    wrong:
+      - "The key, if they listen from the beginning | The key never travels."
+      - "Nothing, because the exchange is encrypted | It is open. That is the remarkable thing about it."
+  - q: "What is missing if two strangers only do a key exchange?"
+    right: "Proof of who is on the other side | Somebody in the middle could agree on one key with each of them."
+    wrong:
+      - "A third key | The number of keys is not the problem."
+      - "A longer password | There is no password here."
+interview:
+  q: "Explain how two computers that have never met can talk privately over the internet."
+  a: "They need a shared key, and they cannot send it, because others are listening. So they use a key exchange such as Diffie-Hellman. Each side thinks of a secret number, calculates a second number from it, and sends only that one. From the other side’s number and their own secret, both calculate the same result. A listener sees both numbers that were sent, but getting the secrets out of them is not possible in any useful time with ordinary computers. With that shared result they encrypt everything else, for example with AES. One thing is still missing: each side must know who it is talking to, because somebody in the middle could do the exchange with both. So the server signs the exchange with its private key, and a certificate says to whom this key belongs. That is TLS, in short."
+  points:
+    - "The key itself never travels"
+    - "Key exchange first, then fast encryption"
+    - "You name the man in the middle, and the signature that stops him"
+cards:
+  - "Lock a secret for somebody? | With their public key. Only their private key opens it."
+  - "Sign something? | With your own private key. Everybody can check it with your public key."
+  - "Diffie-Hellman? | Two sides agree on a shared key in public. The key itself never travels."
+  - "Why combine both kinds? | Pairs of keys are slow and small. They agree on a shared key, and AES does the rest."
+  - "Forward secrecy? | A fresh key for every connection. A stolen server key does not open old recordings."
+  - "How does a passkey prove who you are? | It signs a riddle that is new every time. The private key never leaves the device."
+  - "Man in the middle? | Somebody who talks to both sides, and each believes it is the other."
+  - "Key fingerprint? | A short hash of a public key, to compare over another channel."
+checked: 2027-01-02
+sources:
+  - "RFC 9846: The TLS 1.3 protocol | https://www.rfc-editor.org/info/rfc9846"
+  - "NIST SP 800-57 Part 1: Recommendation for Key Management | https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final"
+  - "MDN: Web Authentication API | https://developer.mozilla.org/en-US/docs/Web/API/Web_Authentication_API"
+  - "OpenSSH release notes | https://www.openssh.com/releasenotes.html"
+---
+
+<Moment>
+
+Wednesday. Priya is at a conference and writes to you: “I need the code for gate 3, for the fire inspection. But please not openly. Half the hotel is on this Wi-Fi.” You want to lock it, and you stop. With which key? You have never shared one with her. And if you send one now, half the hotel will have it too. Her next message arrives: “Take my *public* key. It is in the directory. You may even read it aloud if you like.”
+
+</Moment>
+
+A key that you may read aloud sounds like a joke. It is one of the best ideas of the last century, and your browser uses it every time it opens a page.
+
+## The trouble with many keys
+
+If 140 people at Lanternfish all want to talk to each other in private, each pair needs its own shared key. That makes **9,730 keys**, and every one of them must somehow get to two people.
+
+With pairs of keys, there are 140 pairs. Everybody has:
+
+- a <Term id="public-key">public key</Term>, which stands in the directory for all to see, and
+- a <Term id="private-key">private key</Term>, which **never** leaves its owner.
+
+The two belong together: what one does, only the other can undo or check. Think of the public key as an open padlock. Priya puts hundreds of them in the hall. Anybody can take one, close it around a box, and then nobody opens it again except Priya, who has the only key.
+
+## Two uses, and four keys
+
+Here is the table that decides many exam questions. Two people, four keys, and for every task exactly one is right:
+
+| You want to … | Take | The other side takes |
+|---|---|---|
+| **send a secret** to Priya | Priya’s **public** key | her private key |
+| **prove** that you wrote something | your own **private** key | your public key |
+
+There is a simple way to remember it. Ask: *who should be able to do this?*
+
+- **Only Priya** may read it. So it must need the key that only Priya has: her private one. You lock with its partner.
+- **Only you** may sign as you. So it must need the key that only you have: your private one.
+
+The second use is called a <Term id="digital-signature">digital signature</Term>. In fact, not the whole text is signed, but its hash from yesterday. So a signature proves two things at once: who it was, and that not one letter was changed.
+
+<Lab id="four-keys-on-the-table" />
+
+## A secret, agreed in public
+
+There is one more trick, and it is even more surprising. Two sides can agree on a shared key while everybody listens, and **the key itself is never sent.** It is called a <Term id="key-exchange">key exchange</Term>, and the first one was published in 1976 by Whitfield Diffie and Martin Hellman.
+
+<Scene id="secret-in-public" />
+
+Calculate it yourself. Python has everything you need. The `%` in the function stands for “on a clock with 23 hours”:
+
+```python
+clock, start = 23, 5          # everybody may know these
+yours, theirs = 6, 15         # secret, each on its own side
+
+you_send = pow(start, yours, clock)
+they_send = pow(start, theirs, clock)
+print("on the line:", you_send, they_send)
+
+print("you calculate:", pow(they_send, yours, clock))
+print("they calculate:", pow(you_send, theirs, clock))
+```
+
+The listener sees 23, 5, 8, and 19, and not the 2. With such small numbers, they can try all possibilities:
+
+```python
+for guess in range(1, clock):
+    if pow(start, guess, clock) == you_send:
+        print("your secret was", guess)
+        break
+```
+
+With real numbers, which have hundreds of digits, this loop would run longer than the universe has existed. At least, on every computer that we know how to build today. Lesson 7 is about the day on which that changes.
+
+<Predict ask="Priya’s laptop is stolen, and with it her private key. Which messages can the thief read now? What would you do first?">
+
+Everything that was ever locked directly with her public key, also the old messages, if the thief has recorded them. First, her key must be declared invalid, and everybody must get a new one. For connections there is something better: both sides make fresh secret numbers for each connection and throw them away afterwards. Then the stolen key does not open old recordings. That is called <Term id="forward-secrecy">forward secrecy</Term>, and TLS 1.3 always works like this.
+
+</Predict>
+
+## Why both kinds work together
+
+Pairs of keys have a weakness: they are slow, and small. With RSA and 2,048 bits, you can lock at most 190 bytes at once, in the way your browser does it. That is not even this paragraph. So all real systems combine:
+
+1. The **pair** agrees on a short shared key, or locks it.
+2. The **shared key** does all the rest, with AES.
+
+Your browser does it, encrypted messengers do it, and so do encrypted emails.
+
+You will meet two families. **RSA** is the older one, with long keys: 2,048 bits and more. **Elliptic curves** reach the same strength with far shorter keys, and they are behind names such as P-256, P-384, Ed25519, and X25519. So you cannot compare the lengths of different families: 256 bits are much for AES, normal for a curve, and a joke for RSA.
+
+## Riddles instead of passwords
+
+Last week, we left a question open: how does a <Term id="passkey">passkey</Term> prove something without giving it away? Now you can answer it in three lines:
+
+1. The website sends a random number that it has never sent before.
+2. Your device signs it with the private key, together with the address of the page.
+3. The website checks the signature with your public key.
+
+Nothing secret travels. A recorded answer is useless tomorrow, because tomorrow’s number is a different one. An <Term id="ssh-key">SSH key</Term> works in the same way. This is why the thief of a website finds only public keys, and why a fake page gets a signature that fits nowhere else.
+
+A note on SSH, because it has just changed: since December 2026, the tool `ssh-keygen` makes a key of the kind <Fact id="ssh.key" /> if you do not choose one. Older guides recommend Ed25519. Why this was changed comes in lesson 7.
+
+## Whose key is this?
+
+The mathematics works. And now look at step 4 in the lab once more. If an email brings you “Priya’s new key”, and you use it, then the whole beautiful mathematics works for the forger. And in a key exchange, somebody can sit between two sides, agree on one key with each, and read everything. This is the <Term id="man-in-the-middle">man in the middle</Term>.
+
+So there must be a way to know *whose* key you have:
+
+- **Compare the fingerprint** over another channel. This is what SSH asks you at the first connection, when most people simply type “yes”. And messengers show you a number that you can compare with a friend.
+- **Let somebody vouch for it** whom you trust already. With billions of websites, nothing else works. That is tomorrow’s lesson.
+
+<Callout kind="careful" title="A private key is never sent">
+
+If somebody asks for your private key, to “check” it or to “set something up”, it is either a mistake or an attack. Others get only the public one, the file that ends in `.pub`. If a private key was ever in an email, a chat, or a repository, it no longer counts as private. Make a new pair, and remove the old public key everywhere.
+
+</Callout>
+
+<CheckTheAI
+  asked="Explain public and private keys for our staff page."
+  claims={[
+    { text: 'Everybody may know your public key.', why: 'Right. That is the idea.' },
+    { text: 'To send a colleague something confidential, encrypt it with your private key.', wrong: true, why: 'Then everybody could open it with your public key. For a secret, take the public key of the person who should read it.' },
+    { text: 'A signature shows who wrote a text and that it was not changed, but it does not hide the text.', why: 'Right. Signing and hiding are two different things.' },
+    { text: 'Before you use a new key, compare its fingerprint by phone.', why: 'Right, and most guides forget it.' },
+  ]}
+/>
+
+## What to remember
+
+- Lock with the other person’s public key. Sign with your own private key.
+- Two sides can agree on a secret in public. The key itself is never sent.
+- The pair of keys begins, and AES does the work.
+- Passkeys and SSH keys solve a new riddle each time.
+- All of this is worth nothing if you have the key of the wrong person.

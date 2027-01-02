@@ -19,6 +19,9 @@ export type Service = {
 export type Pkg = { version: string; next?: string; about: string };
 export type Rule = { action: 'ALLOW' | 'DENY'; to: string; from: string };
 
+/** A server that speaks TLS: what it offers, and the certificates it sends, the leaf first. */
+export type TlsServer = { ip: string; versions: ('TLSv1.3' | 'TLSv1.2')[]; group: string; group12: string; cipher12: string; chain: string[] };
+
 export type World = {
   host: string;
   system: string;
@@ -47,6 +50,8 @@ export type World = {
   /** Lines of the system journal: "Jan 22 02:14:07 host unit[pid]: text". */
   journal?: string[];
   logins?: string[];
+  /** The certificates that openssl can read here, the roots that this computer trusts, and the servers it can reach. */
+  tls?: { certs: { pem: string; text: string; print: string }[]; trusted: string[]; servers: Record<string, TlsServer> };
   web?: Record<string, { status: number; headers?: Record<string, string>; body: string }>;
 };
 

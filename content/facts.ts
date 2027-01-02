@@ -27,6 +27,11 @@ const ic3 = from('FBI, Internet Crime Report 2025', 'https://www.ic3.gov/AnnualR
 const fido = from('FIDO Alliance, State of Passkeys 2026', 'https://fidoalliance.org/fido-alliance-reports-accelerating-global-passkey-adoption-on-world-passkey-day-2026/', '2027-06-15', today);
 const bod = from('CISA, bulletin on BOD 26-04', 'https://content.govdelivery.com/accounts/USDHSCISA/bulletins/41b445a', '2027-12-31', today);
 
+const nist = from('NIST, Cryptographic Algorithm Transition Timelines, 30 December 2026', 'https://csrc.nist.gov/projects/crypto-transitions/timelines', '2027-04-01', today);
+const cab = from('CA/Browser Forum, Baseline Requirements, section 6.3.2', 'https://cabforum.org/working-groups/server/baseline-requirements/requirements/', '2027-03-15', today);
+const le = from("Let's Encrypt, upcoming features", 'https://letsencrypt.org/upcoming-features/', '2027-02-10', today);
+const owaspPw = from('OWASP, Password Storage Cheat Sheet', 'https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html', '2027-12-31', today);
+
 export const facts = {
   'secplus.code': { value: 'SY0-801', what: 'Current Security+ exam', ...secplus },
   'secplus.launched': { value: '17 November 2026', what: 'Launch date of the current Security+ exam', ...secplus },
@@ -67,6 +72,22 @@ export const facts = {
   'nvd.growth': { value: '263%', what: 'Growth in the number of reported flaws between 2020 and 2025', ...from('NIST, NVD operations update of April 2026', 'https://www.nist.gov/news-events/news/2026/04/nist-updates-nvd-operations-address-record-cve-growth', '2027-06-30', today) },
   'ic3.total': { value: '20.9 billion dollars', what: 'Losses through internet crime reported to the FBI for 2025', ...ic3 },
   'ic3.bec': { value: '3 billion dollars', what: 'Part of these losses that came from business email compromise', ...ic3 },
+  'pqc.date': { value: '30 December 2026', what: 'Date of the NIST schedule for replacing older public-key methods', ...nist },
+  'pqc.small': { value: 'the end of 2027', what: 'Until when NIST allows new use of elliptic curves below 384 bits, such as P-256 and Ed25519', ...nist },
+  'pqc.large': { value: 'the end of 2028', what: 'Until when RSA from 2048 bits, P-384, and P-521 are acceptable to NIST without remark', ...nist },
+  'pqc.end': { value: 'the end of 2032', what: 'Planned end of all older public-key methods at NIST', ...nist },
+  'pqc.traffic': { value: '73%', what: 'Share of connections from people to Cloudflare that used a post-quantum key exchange at the end of 2026', ...from('Cloudflare, Radar Year in Review 2026', 'https://blog.cloudflare.com/radar-2026-year-in-review/', '2027-12-15', today) },
+  'chrome.p256': { value: '15 March 2027', what: 'Day on which Chrome stops trusting issuing authorities with a P-256 key', ...from('Google, Keeping HTTPS connections safe in Chrome', 'https://blog.google/security/keeping-https-connections-safe-in-chrome/', '2027-03-15', today) },
+  'windows.p256': { value: '23 February 2027', what: 'Day on which Windows removes its trust in P-256 root certificates', ...from('Microsoft Trusted Root Program, announcements', 'https://github.com/TrustedRootProgram/Program-Requirements/blob/main/Announcements.md', '2027-03-15', today) },
+  'cert.before': { value: '200 days', what: 'Longest life of a public web certificate issued from 15 March 2026 on', ...cab },
+  'cert.next': { value: '100 days', what: 'Longest life of a public web certificate issued from 15 March 2027 on', ...cab },
+  'cert.nextDate': { value: '15 March 2027', what: 'Start of the limit of 100 days for web certificates', ...cab },
+  'cert.last': { value: '47 days', what: 'Longest life of a public web certificate issued from 15 March 2029 on', ...cab },
+  'le.next': { value: '64 days', what: "Life of a Let's Encrypt certificate from 10 February 2027 on, instead of 90 days", ...le },
+  'hash.rounds': { value: '600,000', what: 'Smallest number of rounds that OWASP recommends for PBKDF2 with SHA-256', ...owaspPw },
+  'hash.memory': { value: '19 MiB', what: 'Smallest amount of memory that OWASP recommends for one Argon2id calculation', ...owaspPw },
+  'tls.rfc': { value: 'RFC 9846', what: 'The current text of the TLS 1.3 standard, from July 2026', ...from('RFC Editor', 'https://www.rfc-editor.org/info/rfc9846', '2028-06-30', today) },
+  'ssh.key': { value: 'ECDSA with P-384', what: 'Kind of key that ssh-keygen makes by default since OpenSSH 10.7', ...from('OpenSSH release notes, 28 December 2026', 'https://www.openssh.com/releasenotes.html', '2027-06-30', today) },
   'passkeys.used': { value: '5 billion', what: 'Estimated number of passkeys in use worldwide, by the industry group behind them', ...fido },
   'ransom.restore': { value: 'about two thirds', what: 'Share of large companies with encrypted data that used backups to restore it', ...from('Help Net Security on the Sophos study of large companies, December 2026', 'https://helpnetsecurity.com/2026/12/03/sophos-enterprise-ransomware-recovery-report', '2027-12-31', today) },
   'owasp.web': {

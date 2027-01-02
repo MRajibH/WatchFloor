@@ -28,6 +28,7 @@ const engines = {
   siem: dynamic(() => import('./engines/siem'), { loading: Opening }),
   inbox: dynamic(() => import('./engines/inbox'), { loading: Opening }),
   patch: dynamic(() => import('./engines/patch'), { loading: Opening }),
+  bench: dynamic(() => import('./engines/bench'), { loading: Opening }),
 } as unknown as Record<LabConfig['engine'], ComponentType<EngineProps<LabConfig>>>;
 
 const none: string[] = [];
@@ -77,7 +78,7 @@ export function LabPanel({ meta, level = 'h3' }: { meta: LabMeta; level?: 'h1' |
         </>
       ) : allowed ? (
         <div className="px-5 py-5">
-          <ul className="mb-5 space-y-1.5">{meta.goals.map((g) => <li key={g.id} className="flex gap-2.5"><span aria-hidden="true" className="mt-2.5 size-1.5 shrink-0 rounded-full bg-signal" /><RichText>{g.text}</RichText></li>)}</ul>
+          <ul className="mb-5 space-y-1.5">{meta.goals.map((g) => <li key={g.id} className="flex gap-2.5"><span aria-hidden="true" className="mt-2.5 size-1.5 shrink-0 rounded-full bg-signal" /><span className="min-w-0"><RichText>{g.text}</RichText></span></li>)}</ul>
           <button type="button" className="btn btn-go" onClick={start} disabled={status === 'loading'}>{status === 'loading' ? 'Opening…' : once ? 'Open the lab again' : 'Start the lab'}</button>
           {status === 'failed' && <p role="alert" className="mt-3 text-hostile">The lab did not load. Check your connection and press the button again.</p>}
         </div>

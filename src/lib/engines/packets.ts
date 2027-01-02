@@ -26,7 +26,7 @@ function tokens(text: string): string[] {
   return out;
 }
 
-export const knownFields = ['ip.addr', 'ip.src', 'ip.dst', 'ip.ttl', 'eth.src', 'eth.dst', 'tcp.port', 'tcp.srcport', 'tcp.dstport', 'tcp.flags.syn', 'tcp.flags.ack', 'tcp.flags.reset', 'tcp.flags.fin', 'udp.port', 'dns.qry.name', 'dns.flags.response', 'http.request.method', 'http.host', 'http.request.uri', 'http.response.code', 'tls.handshake.extensions_server_name', 'arp.opcode', 'arp.src.proto_ipv4', 'arp.src.hw_mac', 'frame.len', 'frame.number'];
+export const knownFields = ['ip.addr', 'ip.src', 'ip.dst', 'ip.ttl', 'eth.src', 'eth.dst', 'tcp.port', 'tcp.srcport', 'tcp.dstport', 'tcp.flags.syn', 'tcp.flags.ack', 'tcp.flags.reset', 'tcp.flags.fin', 'udp.port', 'dns.qry.name', 'dns.flags.response', 'http.request.method', 'http.host', 'http.request.uri', 'http.response.code', 'tls.handshake.extensions_server_name', 'tls.handshake.type', 'arp.opcode', 'arp.src.proto_ipv4', 'arp.src.hw_mac', 'frame.len', 'frame.number'];
 const protocols = ['eth', 'arp', 'ip', 'icmp', 'tcp', 'udp', 'dns', 'dhcp', 'http', 'tls'];
 
 /** A small, honest part of Wireshark's display filter language. */

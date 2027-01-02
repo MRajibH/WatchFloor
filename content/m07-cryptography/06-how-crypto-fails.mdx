@@ -1,0 +1,185 @@
+---
+title: How cryptography fails in real life
+summary: Almost nobody breaks AES. People repeat a number, leave a key in the code, or turn a check off. Learn the seven usual mistakes, and break one of them yourself.
+minutes: 100
+objectives:
+  - Name the seven most common mistakes with cryptography
+  - Explain why a repeated nonce gives two messages away
+  - Recognise weak random numbers, and say where good ones come from
+  - Find typical mistakes in a few lines of code
+  - Write a finding that a developer can use
+scene: fish-in-the-noise
+lab: one-nonce-two-letters
+secplus: ["1.crypto"]
+quiz:
+  - q: "An app locks two messages with the same key and the same nonce. What can a listener do?"
+    right: "Combine both, and get to the texts without the key | The hidden stream is the same, and so it cancels itself out."
+    wrong:
+      - "Calculate the AES key | The key stays unknown. It is simply not needed."
+      - "Nothing, because AES-256 is secure | AES is. This use of it is not."
+  - q: "Where does a program get random numbers for keys?"
+    right: "From the operating system, for example with the module secrets in Python | They are made for this purpose."
+    wrong:
+      - "From the module random, started with the time | Whoever knows the time roughly can try all possibilities."
+      - "From a formula of your own that nobody knows | It can be found out from a few results."
+  - q: "You find KEY = \"lanternfish2024\" in the code. What is the first step?"
+    right: "Replace the key, and then take it out of the code | It has been known since the first copy. Deleting it changes nothing about that."
+    wrong:
+      - "Delete the line, and be done | It stands in the history, in copies, and in backups."
+      - "Replace it by a longer one in the same place | Then the next one is public as well."
+  - q: "Why is verify=False so dangerous?"
+    right: "The line is encrypted, but nobody checks with whom | A stranger in the middle is no longer noticed."
+    wrong:
+      - "It switches the encryption off | It does not. That is why nobody notices anything."
+      - "It makes the connection slow | It makes it a little faster."
+  - q: "A colleague wants to develop an encryption method for the warehouse. What do you say?"
+    right: "Take a well-known library or TLS | Anybody can invent a lock that they cannot open themselves. That proves nothing."
+    wrong:
+      - "Good, then no attacker knows it | The method will become known, and its mistakes with it."
+      - "Fine, if the key is longer than 256 bits | The length does not help against a bad construction."
+interview:
+  q: "You review an application that encrypts customer data. What do you look at?"
+  a: "I do not begin with the algorithm, because it is almost always AES and rarely the problem. I begin with the key: where does it come from, where is it kept, who can read it, and how is it replaced? A key in the code or in the repository is the most common finding. Then the method: is it one with a tag, such as GCM, and is there a fresh nonce for each message, also after a restart or when two servers run at the same time? Then the random numbers: do they come from the operating system? Then the connections: are certificates really checked, or did somebody turn that off during development? And for passwords: a slow function with a salt, and not encryption. In the end I write for every finding what somebody could do with it, and the smallest change that repairs it."
+  points:
+    - "Keys first, algorithm last"
+    - "Nonce, also after a restart"
+    - "Certificate checks that were turned off"
+    - "Findings with a repair"
+cards:
+  - "The most common mistake with cryptography? | The key lies in the code, or in another place where too many can read it."
+  - "The same nonce twice? | Both texts can be read without the key, and in GCM, messages can even be forged."
+  - "How do you recognise ECB? | The same blocks of text give the same blocks of noise."
+  - "Random numbers in Python? | secrets for keys and tokens. random only for games and tests."
+  - "verify=False? | Encrypted, but with an unknown partner. A finding in every review."
+  - "Never roll your own? | Do not invent methods, and do not build them yourself. Use a tested library."
+  - "Encrypted without a tag? | Changes are not noticed. Take a mode such as GCM."
+checked: 2027-01-02
+sources:
+  - "OWASP Top 10:2025, A04 Cryptographic Failures | https://top10.owasp.org/2025/A04_2025-Cryptographic_Failures/"
+  - "CWE-323: Reusing a Nonce, Key Pair in Encryption | https://cwe.mitre.org/data/definitions/323.html"
+  - "Key Reinstallation Attacks (KRACK) | https://www.krackattacks.com/"
+  - "Have I Been Pwned: Adobe | https://haveibeenpwned.com/Breach/Adobe"
+  - "Google: Protecting users from compromised eMudhra certificates | https://blog.google/security/protecting-chrome-and-android-users-from-compromised-emudhra-intermediate-ca-certificates/"
+  - "Python documentation: secrets | https://docs.python.org/3/library/secrets.html"
+---
+
+<Moment>
+
+Tuesday morning. There was a short power cut at the gates, and afterwards a label printer was talking nonsense. Farhan has the recording of its messages. “At least it is encrypted,” he says. “AES-256, the maker is very proud of it.” You scroll through the list. Times, long rows of hex, and in front of each a number that goes up by one. Up by one. Up by one. And then the same one once more.
+
+</Moment>
+
+You are the attacker today, with permission, and you will see how little it takes. No supercomputer and no secret mathematics. You need two messages, a word that you can guess, and a little patience.
+
+## The seven mistakes
+
+If you read a hundred reports about broken encryption, almost all of them fall into these seven drawers:
+
+| | Mistake | What it looks like |
+|---|---|---|
+| 1 | **The key is in the wrong place** | In the code, in the repository, in an email |
+| 2 | **Something repeats** | The same nonce, ECB, the same key on every device |
+| 3 | **Random is not random** | Keys made from the time, or from a weak generator |
+| 4 | **Nobody checks the partner** | `verify=False`, warnings clicked away |
+| 5 | **Changes are not noticed** | Encrypted, but without a tag |
+| 6 | **The wrong tool** | Passwords encrypted, or hashed with something fast |
+| 7 | **Home-made or outdated** | “Our own method”, MD5, TLS 1.0 |
+
+<Scene id="fish-in-the-noise" />
+
+## Number 2, in detail
+
+With GCM, and with many other modern methods, AES does not lock the text itself. It makes an endless stream of noise out of the key and the <Term id="nonce">nonce</Term>, and lays it over the text. Same key and same nonce: the same noise.
+
+Now lay two such messages over each other. The noise is in both of them, and it cancels itself out. What is left are the two texts, mixed with each other, **without any key**. If you know a piece of one, you can read the same piece of the other:
+
+```python
+def mix(a, b):
+    return bytes(x ^ y for x, y in zip(a, b))
+
+noise = bytes([147, 21, 88, 204, 9, 63, 170, 31])   # nobody but the printer knows this
+first = mix(b"GATE 3  ", noise)
+second = mix(b"CODE 447", noise)                     # the same noise again
+
+print(mix(mix(first, second), b"GATE 3  "))          # and out comes the second text
+```
+
+The `^` is called *XOR*. It compares two bits and says whether they are different. Do it twice with the same value, and you are back where you began.
+
+Why does a nonce repeat? Nobody does it on purpose. A device forgets its counter after a **restart**. Two servers count **at the same time**. Somebody restores a **backup**, also of the counter. In 2017, researchers showed that they could make the Wi-Fi protection WPA2 use the same nonce again, by repeating one message of the greeting. Almost every device in the world needed an update.
+
+<Lab id="one-nonce-two-letters" />
+
+<Predict ask="Adobe lost 153 million accounts in 2013. The passwords were not hashed but encrypted, each block by itself and all with the same key, and beside them stood the password hints in plain text. What could strangers do with it, without ever finding the key?">
+
+Put the same results together. Whoever had the same password had the same encrypted value. So for the most common one, there were thousands of hints side by side: “one to six”, “numbers”, “the usual”. It was the world’s largest crossword puzzle. Three mistakes at once: encrypted instead of hashed, without a salt, and with patterns.
+
+</Predict>
+
+## Number 3: who throws the dice?
+
+A key is only as good as the way in which it was made. Look at these two:
+
+```python
+import random
+import secrets
+
+random.seed(1804492800)                  # the time at which the program was started
+weak = "%032x" % random.getrandbits(128)
+strong = secrets.token_hex(16)
+
+random.seed(1804492800)                  # somebody tries the same time
+print(weak == "%032x" % random.getrandbits(128))
+```
+
+Both look equally random. But `random` is a calculation: same start, same result. Whoever knows the day on which the key was made tries 86,400 seconds and has it. `secrets` asks the operating system, which collects real chance. The rule is short: **`random` for games, `secrets` for secrets.**
+
+How serious this is, you read on Thursday: the keys of an authority were made with too little chance in October 2026, and for a few hours, anybody could have signed for any name.
+
+## Number 1: where keys are found
+
+You find them where people work quickly: in program code, in settings files, in a ticket (“here is the key for the test system”), in a photo of a whiteboard. In module 5, you had to take one out of a repository. So you know the right order when you find one:
+
+1. **Replace** the key. It is known.
+2. **Look** whether somebody has used it.
+3. Only then **clean up,** and put the new one where it belongs, for example into a key service.
+
+## How you write it down
+
+“The cryptography is insecure” helps nobody. A good finding has four parts, and a developer can begin at once:
+
+```text
+Finding:  Label printers use a nonce twice after a restart
+Proof:    Messages of 06:41 and 07:16 on 9 March, both with the nonce ending in 8f
+Effect:   Anybody on the gate network can read both. One contained the code of a safe
+Repair:   Move the printers to TLS 1.3. Until then, put them into a network of their own,
+          and change the code of the safe today
+```
+
+Notice the last line. A safe is open until somebody acts, no matter how good the plan for next month is.
+
+<Callout kind="tip" title="Do not build it yourself">
+
+Everybody who starts with cryptography wants to build something. Do it, at home, and learn from it. For work, take a well-known library, in the simplest form that it offers. Good ones have functions that leave you nothing to do wrong: they make the nonce themselves, and add the tag themselves. The more settings you have to choose, the more mistakes you can make.
+
+</Callout>
+
+<CheckTheAI
+  asked="Write a Python function that encrypts a text with AES."
+  claims={[
+    { text: 'The key is read from the environment, and not written into the code.', why: 'Right, and better still from a key service.' },
+    { text: 'The function uses AES.MODE_ECB, because then no nonce has to be stored.', wrong: true, why: 'Convenient and bad. Everything that repeats stays visible. The nonce may simply be stored in front of the encrypted text.' },
+    { text: 'A fresh nonce is made with secrets.token_bytes(12) for each message.', why: 'Right, 12 bytes are the usual length for GCM.' },
+    { text: 'If opening fails, the function raises an error, and does not return the damaged text.', why: 'Right. Nobody should work with something that was changed.' },
+  ]}
+/>
+
+## What to remember
+
+At noon, somebody from the building team changes the code of the safe. Nobody had opened it. You write “no sign of use” into the ticket, and not “nothing happened”, because you only know the first.
+
+- The mathematics holds. The use of it breaks.
+- Ask for the key first, and for the algorithm last.
+- What must not repeat must also not repeat after a restart.
+- Chance comes from the operating system.
+- A finding has a proof, an effect, and a repair.

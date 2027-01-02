@@ -3,6 +3,7 @@ import { basics } from './basics.ts';
 import { type Shell, newShell, onPath, runTop, shellWords } from './bash.ts';
 import { bad, ok } from './common.ts';
 import { gitCommands } from './git.ts';
+import { opensslCommand } from './openssl.ts';
 import { textTools } from './text.ts';
 import type { Cmd, Run, World } from './types.ts';
 
@@ -19,7 +20,7 @@ export const commands: Record<string, Cmd> = {
     },
   },
   man: { group: 'system', help: 'Say what a command does', run: ([name], w) => (name && Object.hasOwn(commands, name) ? ok(`${name}: ${commands[name]!.help}`) : name && onPath(w, name) ? ok(`${name}: a script on this computer. Read it with cat ${onPath(w, name)}`) : bad(name ? `No manual entry for ${name}` : 'What manual page do you want?')) },
-  ...basics, ...textTools, ...adminTools, ...gitCommands, ...shellWords,
+  ...basics, ...textTools, ...adminTools, ...gitCommands, ...opensslCommand, ...shellWords,
 };
 
 /** Variables and functions stay alive between two lines, one shell for each practice computer. */
