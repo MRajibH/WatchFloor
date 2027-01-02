@@ -1,8 +1,8 @@
 import { aliases } from './aliases.ts';
 import { cell, columns, list, render, table, views } from './format.ts';
 import type { Cmd } from './run.ts';
-import { Block, Obj, PsError, Table, type Value } from './types.ts';
-import { at, isDate, listOf, member, num, operate, order, span, text, toDate, truthy, wildcard } from './values.ts';
+import { Block, Obj, PsError, Table, type Value, choice } from './types.ts';
+import { at, callMethod, entriesOf, isDate, listOf, member, num, operate, order, span, text, toDate, truthy, wildcard } from './values.ts';
 
 /** Commands that work with whatever comes down the pipe. */
 const formatted = (t: string) => new Obj('Format', { ClassId2e4f51ef21dd47e99d3c952918aff9cd: '033ecb2bc07a4d43b5ef94ed5a35d280', pageHeaderEntry: null, pageFooterEntry: null, autosizeInfo: null, shapeInfo: 'Microsoft.PowerShell.Commands.Internal.Format.TableHeaderInfo', groupingEntry: null }, undefined, `\n${t}\n`);
@@ -29,6 +29,7 @@ export const toJson = (v: Value, pad = '', deep = 0): string => {
   const more = `${pad}    `;
   if (v === null) return 'null';
   if (typeof v === 'number' || typeof v === 'boolean') return String(v);
+  if (v instanceof Obj && v.type === 'Enum') return String(v.from);
   if (isDate(v)) return `"\\/Date(${v.getTime()})\\/"`;
   if (Array.isArray(v)) return v.length ? `[\n${v.map((x) => more + toJson(x, more, deep + 1)).join(',\n')}\n${pad}]` : '[]';
   const rows = v instanceof Table ? [...v.entries.values()] : v instanceof Obj && deep < 3 ? keysOf(v).map((k): [string, Value] => [k, v.props[k]!]) : null;
@@ -37,13 +38,13 @@ export const toJson = (v: Value, pad = '', deep = 0): string => {
 
 export const objectCommands: Record<string, Cmd> = {
   'Where-Object': {
-    params: `Property:0 Value:1 ${tests.map((t) => `${t}`).join(' ')} Not?`, help: 'Lets only those objects through that pass a test', example: 'Get-Process | Where-Object { $_.CPU -gt 100 }',
+    params: `Property:0 Value:1 ${tests.map((t) => `${t}?`).join(' ')} Not?`, help: 'Lets only those objects through that pass a test', example: 'Get-Process | Where-Object { $_.CPU -gt 100 }',
     run: (c) => {
       const p = c.raw('Property');
       if (p instanceof Block) return c.input.filter((v) => { const r = c.call(p, v); return truthy(r.length === 1 ? r[0] : r); });
       const op = tests.find((t) => c.has(t));
       if (!p) throw new PsError('A test is missing. Write it in braces, for example { $_.Status -eq \'Running\' }.');
-      return c.input.filter((v) => { const x = member(v, text(p)); return op ? truthy(operate(op.toLowerCase(), x, c.raw(op), () => {})) : c.has('Not') !== truthy(x); });
+      return c.input.filter((v) => { const x = member(v, text(p)); return op ? truthy(operate(op.toLowerCase(), x, c.raw('Value'), () => {})) : c.has('Not') !== truthy(x); });
     },
   },
   'ForEach-Object': {
@@ -51,7 +52,9 @@ export const objectCommands: Record<string, Cmd> = {
     run: (c) => {
       const p = c.raw('Process');
       const out = c.has('Begin') ? c.call(c.raw('Begin')) : [];
-      for (const v of c.input) out.push(...(p instanceof Block ? c.call(p, v) : listOf(member(v, text(p) || c.str('MemberName')))));
+      const name = text(p) || c.str('MemberName');
+      // A plain name is a property, or a method if there is no such property.
+      for (const v of c.input) out.push(...(p instanceof Block ? c.call(p, v) : listOf(member(v, name) ?? (typeof v === 'string' || isDate(v) ? callMethod(v, name, []) : null))));
       if (c.has('End')) out.push(...c.call(c.raw('End')));
       return out;
     },
@@ -112,20 +115,21 @@ export const objectCommands: Record<string, Cmd> = {
     },
   },
   'Get-Member': {
-    params: 'Name:0 MemberType', help: 'Shows which properties an object has', example: 'Get-Process | Get-Member',
+    params: 'Name:0 MemberType InputObject', help: 'Shows which properties an object has', example: 'Get-Process | Get-Member',
     run: (c) => {
-      if (!c.input.length) throw new PsError('You must specify an object for the Get-Member cmdlet. Send one through the pipe.');
+      const given = c.has('InputObject') ? [c.raw('InputObject')] : c.input;
+      if (!given.length) throw new PsError('You must specify an object for the Get-Member cmdlet. Send one through the pipe.');
       const want = c.strs('Name').map(wildcard);
       const kind = c.str('MemberType').toLowerCase();
       const seen = new Set<string>();
       const out: Value[] = [];
-      for (const v of c.input) {
+      for (const v of given) {
         const type = long(v);
         if (seen.has(type)) continue;
         seen.add(type);
         const rows = [...(methods[type] ?? ['Equals', 'GetHashCode', 'GetType', 'ToString']).map((m) => ({ Name: m, MemberType: 'Method', Definition: `${m}()` })), ...(typeof v === 'string' ? [{ Name: 'Length', MemberType: 'Property', Definition: 'int Length {get;}' }] : isDate(v) ? ['Date', 'Day', 'DayOfWeek', 'Hour', 'Minute', 'Month', 'Second', 'Year'].map((n) => ({ Name: n, MemberType: 'Property', Definition: `${kinds(member(v, n))} ${n} {get;}` })) : keysOf(v).sort((a, b) => a.localeCompare(b)).map((n) => ({ Name: n, MemberType: v instanceof Obj && v.type === 'PSCustomObject' ? 'NoteProperty' : 'Property', Definition: `${kinds((v as Obj).props[n]!)} ${n} {get;}` })))]
           .filter((r) => (!want.length || want.some((w) => w.test(r.Name))) && (!kind || kind.split(',').some((k) => (k.endsWith('s') ? r.MemberType.toLowerCase().includes(k.replace(/ies$/, 'y').replace(/s$/, '')) : r.MemberType.toLowerCase() === k || (k === 'property' && r.MemberType === 'NoteProperty')))));
-        out.push(formatted(`   TypeName: ${type}\n\n${table(rows.map((r) => new Obj('Member', r)), [{ head: 'Name', get: 'Name' }, { head: 'MemberType', get: 'MemberType' }, { head: 'Definition', get: 'Definition' }])}`));
+        out.push(...rows.map((r) => new Obj('Microsoft.PowerShell.Commands.MemberDefinition', { TypeName: type, Name: r.Name, MemberType: choice(r.MemberType, r.MemberType === 'Method' ? 64 : r.MemberType === 'Property' ? 4 : 8), Definition: r.Definition }, r.Name)));
       }
       return out;
     },
@@ -133,12 +137,12 @@ export const objectCommands: Record<string, Cmd> = {
   'Format-Table': {
     params: 'Property:0 AutoSize? Wrap? HideTableHeaders? GroupBy', help: 'Shows objects as a table. Always the last step', example: 'Get-Process | Format-Table Name, Id, Path',
     run: (c) => {
-      const rows = c.input.filter((v) => v !== null);
-      if (!rows.length) return [];
+      const rows = c.input.flatMap((v): Value[] => (v === null ? [] : v instanceof Table ? entriesOf(v) : [v]));
+      if (!(rows[0] instanceof Obj)) return rows;
       const asked = c.raw('Property');
-      const first = rows[0]!;
-      const cols = asked === null ? (first instanceof Obj ? (views[first.type]?.cols ?? keysOf(first).slice(0, 10).map((n) => ({ head: n, get: n }))) : [{ head: 'Value', get: (v: Value) => v }]) : columns(asked, first, (b, v) => c.call(b, v)[0] ?? null);
-      return formatted(table(rows, cols, c.has('Wrap')));
+      const first = rows[0];
+      const cols = asked === null ? (views[first.type]?.cols ?? keysOf(first).slice(0, 10).map((n) => ({ head: n, get: n }))) : columns(asked, first, (b, v) => c.call(b, v)[0] ?? null);
+      return formatted(table(rows, cols, { wrap: c.has('Wrap'), heads: !c.has('HideTableHeaders') }));
     },
   },
   'Format-List': {
@@ -147,14 +151,16 @@ export const objectCommands: Record<string, Cmd> = {
       const rows = c.input.filter((v): v is Obj => v instanceof Obj);
       if (!rows.length) return c.input;
       const asked = c.raw('Property');
-      const cols = columns(asked ?? ['*'], rows[0], (b, v) => c.call(b, v)[0] ?? null);
+      // A name that does not exist is left out without a word.
+      const cols = columns(asked ?? ['*'], rows[0], (b, v) => c.call(b, v)[0] ?? null).filter((k) => typeof k.get !== 'string' || rows.some((v) => keysOf(v).some((n) => n.toLowerCase() === (k.get as string).toLowerCase())));
+      if (!cols.length) return [];
       return formatted(list(rows, cols.map((k) => ({ head: k.head, get: k.get, ...(k.f ? { f: k.f } : {}) }))));
     },
   },
   'Out-Null': { params: '', help: 'Throws the output away', run: () => undefined },
   'Out-Host': { params: 'Paging?', help: 'Shows the output', run: (c) => c.input },
   'Out-String': { params: 'Width Stream?', help: 'Turns objects into text', run: (c) => { const t = `${render(c.input)}\n`; return c.has('Stream') ? t.split('\n') : t; } },
-  'Write-Output': { params: 'InputObject:0', help: 'Sends a value down the pipe', run: (c) => (c.has('InputObject') || !c.piped ? c.raw('InputObject') : c.input) },
+  'Write-Output': { params: 'InputObject:0', help: 'Sends a value down the pipe', run: (c) => (c.has('InputObject') || !c.piped ? [...listOf(c.raw('InputObject')), ...listOf(c.raw('rest'))] : c.input) },
   'Write-Host': { params: 'Object:0 ForegroundColor BackgroundColor NoNewline? Separator', help: 'Shows text on the screen, and nowhere else', run: (c) => c.print(c.raw('Object') === null ? c.input.map(text).join('\n') : text(c.raw('Object'))) },
   'Write-Warning': { params: 'Message:0', help: 'Shows a warning', run: (c) => c.print(`WARNING: ${c.str('Message')}`) },
   'Write-Error': { params: 'Message:0', help: 'Reports a mistake', run: (c) => c.error(c.str('Message')) },
@@ -184,6 +190,11 @@ export const objectCommands: Record<string, Cmd> = {
   },
   'New-TimeSpan': { params: 'Start:0 End:1 Days Hours Minutes Seconds', help: 'Gives the time between two moments', run: (c) => (c.has('Start') || c.has('End') ? span((c.has('End') ? toDate(c.raw('End')) : at(c.w.now)).getTime() - (c.has('Start') ? toDate(c.raw('Start')) : at(c.w.now)).getTime()) : span(c.num('Days') * 864e5 + c.num('Hours') * 36e5 + c.num('Minutes') * 6e4 + c.num('Seconds') * 1000)) },
   'New-Object': { params: 'TypeName:0 ArgumentList:1 Property', help: 'Makes a new object', run: (c) => { if (!/^(ps(custom)?object|system\.management\.automation\.pscustomobject)$/i.test(c.str('TypeName'))) throw new PsError(`This practice computer can only make PSObject, not ${c.str('TypeName')}.`); const p = c.raw('Property'); return new Obj('PSCustomObject', p instanceof Table ? Object.fromEntries(p.entries.values()) : {}); } },
+  'Get-Variable': { params: 'Name:0 ValueOnly?', help: 'Shows what you have stored', run: (c) => { const re = wildcard(c.str('Name', '*')); const hits = [...c.sh.root.vars].filter(([k]) => re.test(k) && !['_', 'psitem', 'matches'].includes(k)); if (!hits.length && c.has('Name')) throw new PsError(`Cannot find a variable with the name '${c.str('Name')}'.`); return hits.map(([k, v]) => (c.has('ValueOnly') ? v : new Obj('PSCustomObject', { Name: k, Value: v }))); } },
+  'Set-Variable': { params: 'Name:0 Value:1', help: 'Stores a value under a name. $name = value does the same', run: (c) => void c.sh.scope.vars.set(c.str('Name').toLowerCase(), c.raw('Value')) },
+  'New-Variable': { params: 'Name:0 Value:1', help: 'Makes a new variable', run: (c) => { const n = c.str('Name').toLowerCase(); if (c.sh.scope.vars.has(n)) throw new PsError(`A variable with name '${c.str('Name')}' already exists.`); c.sh.scope.vars.set(n, c.raw('Value')); } },
+  'Measure-Command': { params: 'Expression:0', help: 'Says how long something takes. Here, everything takes no time', run: (c) => { c.call(c.raw('Expression')); return span(0); } },
+  'Add-Member': { params: 'NotePropertyName:0 NotePropertyValue:1 PassThru?', help: 'Gives an object one more property', run: (c) => { for (const v of c.input) if (v instanceof Obj) v.props[c.str('NotePropertyName')] = c.raw('NotePropertyValue'); return c.has('PassThru') ? c.input : undefined; } },
   'Start-Sleep': { params: 'Seconds:0 Milliseconds', help: 'Waits. Here it does not take any time', run: () => undefined },
   'Clear-Host': { params: '', help: 'Empties the screen', run: (c) => c.clear() },
   'Get-History': { params: '', help: 'Lists what you typed before', run: (c) => c.w.history.slice(0, -1).map((l, i) => new Obj('Microsoft.PowerShell.Commands.HistoryInfo', { Id: i + 1, CommandLine: l })) },
@@ -194,7 +205,7 @@ export const objectCommands: Record<string, Cmd> = {
       const parts = (n: string) => n.split('-');
       const hits = Object.entries(c.commands).filter(([n, d]) => (!want.length || want.some((w) => w.test(n))) && (!c.has('Noun') || (n.includes('-') && wildcard(c.str('Noun')).test(parts(n)[1]!))) && (!c.has('Verb') || (n.includes('-') && wildcard(c.str('Verb')).test(parts(n)[0]!))) && (!c.has('Module') || wildcard(c.str('Module')).test(d.module ?? 'Microsoft.PowerShell.Utility')) && (d.module !== 'ActiveDirectory' || c.w.ad));
       if (!hits.length) throw new PsError(`The term '${c.str('Name')}' is not recognized as the name of a cmdlet, function, script file, or operable program.`);
-      return hits.sort(([a], [b]) => a.localeCompare(b)).map(([n, d]) => new Obj('System.Management.Automation.CmdletInfo', { CommandType: n.includes('-') ? 'Cmdlet' : 'Application', Name: n, About: d.help }, n));
+      return hits.sort(([a], [b]) => a.localeCompare(b)).map(([n, d]) => new Obj('System.Management.Automation.CmdletInfo', { CommandType: n.includes('-') ? choice('Cmdlet', 8) : choice('Application', 32), Name: n, About: d.help }, n));
     },
   },
   'Get-Help': {

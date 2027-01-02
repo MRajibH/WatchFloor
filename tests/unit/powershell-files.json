@@ -1,0 +1,5 @@
+{
+  "people.csv": "Name,Team,Age\nNoor,HR,40\nAmara,Finance,31\nDaniel,Warehouse,27\nFarhan,IT,29\nQuan,IT,35\n",
+  "log.txt": "10:41 noor ok\n10:42 noor fail\n10:43 amara ok\n10:44 noor fail\n",
+  "sub/c.log": "deep\n"
+}

@@ -1,0 +1,2788 @@
+{
+ "version": "7.6.6",
+ "answers": [
+  {
+   "line": "1 + 2 * 3",
+   "out": "7\n",
+   "errors": []
+  },
+  {
+   "line": "(1 + 2) * 3",
+   "out": "9\n",
+   "errors": []
+  },
+  {
+   "line": "10 / 4",
+   "out": "2.5\n",
+   "errors": []
+  },
+  {
+   "line": "10 / 5",
+   "out": "2\n",
+   "errors": []
+  },
+  {
+   "line": "7 % 3",
+   "out": "1\n",
+   "errors": []
+  },
+  {
+   "line": "-7 % 3",
+   "out": "-1\n",
+   "errors": []
+  },
+  {
+   "line": "2kb",
+   "out": "2048\n",
+   "errors": []
+  },
+  {
+   "line": "1.5mb",
+   "out": "1572864\n",
+   "errors": []
+  },
+  {
+   "line": "0x1F",
+   "out": "31\n",
+   "errors": []
+  },
+  {
+   "line": "1 / 3",
+   "out": "0.333333333333333\n",
+   "errors": []
+  },
+  {
+   "line": "10 * 1.5",
+   "out": "15\n",
+   "errors": []
+  },
+  {
+   "line": "-5 + 2",
+   "out": "-3\n",
+   "errors": []
+  },
+  {
+   "line": "1e3",
+   "out": "1000\n",
+   "errors": []
+  },
+  {
+   "line": "[int]2.5; [int]3.5; [int]-2.5",
+   "out": "2\n4\n-2\n",
+   "errors": []
+  },
+  {
+   "line": "[int]'42' + 1",
+   "out": "43\n",
+   "errors": []
+  },
+  {
+   "line": "'5' + 3",
+   "out": "53\n",
+   "errors": []
+  },
+  {
+   "line": "5 + '3'",
+   "out": "8\n",
+   "errors": []
+  },
+  {
+   "line": "'5' * 3",
+   "out": "555\n",
+   "errors": []
+  },
+  {
+   "line": "[math]::Round(3.14159, 2); [math]::Floor(2.7); [math]::Max(3, 9); [math]::Abs(-4)",
+   "out": "3.14\n2\n9\n4\n",
+   "errors": []
+  },
+  {
+   "line": "[math]::Round(2.5)",
+   "out": "2\n",
+   "errors": []
+  },
+  {
+   "line": "0.1 + 0.2",
+   "out": "0.3\n",
+   "errors": []
+  },
+  {
+   "line": "100000000 * 100",
+   "out": "10000000000\n",
+   "errors": []
+  },
+  {
+   "line": "7/2; 8/2",
+   "out": "3.5\n4\n",
+   "errors": []
+  },
+  {
+   "line": "'a' + 1",
+   "out": "a1\n",
+   "errors": []
+  },
+  {
+   "line": "'ab' * 3",
+   "out": "ababab\n",
+   "errors": []
+  },
+  {
+   "line": "'it''s'",
+   "out": "it's\n",
+   "errors": []
+  },
+  {
+   "line": "\"say \"\"hi\"\"\"",
+   "out": "say \"hi\"\n",
+   "errors": []
+  },
+  {
+   "line": "\"tab`tend\"",
+   "out": "tab\tend\n",
+   "errors": []
+  },
+  {
+   "line": "\"cost: `$5\"",
+   "out": "cost: $5\n",
+   "errors": []
+  },
+  {
+   "line": "$x = 5; \"x is $x\"",
+   "out": "x is 5\n",
+   "errors": []
+  },
+  {
+   "line": "$x = 5; 'x is $x'",
+   "out": "x is $x\n",
+   "errors": []
+  },
+  {
+   "line": "$x = 5; \"sum $($x + 1)\"",
+   "out": "sum 6\n",
+   "errors": []
+  },
+  {
+   "line": "$n = 'web'; \"${n}server\"",
+   "out": "webserver\n",
+   "errors": []
+  },
+  {
+   "line": "$a = 1,2,3; \"list: $a\"",
+   "out": "list: 1 2 3\n",
+   "errors": []
+  },
+  {
+   "line": "$h = @{ k = 'v' }; \"value $($h.k) $($h['k'])\"",
+   "out": "value v v\n",
+   "errors": []
+  },
+  {
+   "line": "$p = [pscustomobject]@{ Name = 'Noor'; Age = 40 }; \"$p.Name and $($p.Name)\"",
+   "out": "@{Name=Noor; Age=40}.Name and Noor\n",
+   "errors": []
+  },
+  {
+   "line": "\"$undefined|\"",
+   "out": "|\n",
+   "errors": []
+  },
+  {
+   "line": "@\"\nline $(1+1)\nsecond \"quoted\"\n\"@",
+   "out": "line 2\nsecond \"quoted\"\n",
+   "errors": []
+  },
+  {
+   "line": "@'\nno $expansion\n'@",
+   "out": "no $expansion\n",
+   "errors": []
+  },
+  {
+   "line": "'Hello'.Length",
+   "out": "5\n",
+   "errors": []
+  },
+  {
+   "line": "'Hello'.ToUpper(); 'Hello'.ToLower()",
+   "out": "HELLO\nhello\n",
+   "errors": []
+  },
+  {
+   "line": "'  x '.Trim() + '|'",
+   "out": "x|\n",
+   "errors": []
+  },
+  {
+   "line": "'lf-ws-019'.Split('-')",
+   "out": "lf\nws\n019\n",
+   "errors": []
+  },
+  {
+   "line": "'lf-ws-019'.Split('-')[2]",
+   "out": "019\n",
+   "errors": []
+  },
+  {
+   "line": "'a,b;c'.Split(',;')",
+   "out": "a,b;c\n",
+   "errors": []
+  },
+  {
+   "line": "'abcdef'.Substring(2, 3)",
+   "out": "cde\n",
+   "errors": []
+  },
+  {
+   "line": "'abc'.Substring(1)",
+   "out": "bc\n",
+   "errors": []
+  },
+  {
+   "line": "'a-b-c'.Replace('-', '+')",
+   "out": "a+b+c\n",
+   "errors": []
+  },
+  {
+   "line": "'hello'.Contains('ell'); 'hello'.StartsWith('he'); 'hello'.EndsWith('x')",
+   "out": "True\nTrue\nFalse\n",
+   "errors": []
+  },
+  {
+   "line": "'hello'.IndexOf('l')",
+   "out": "2\n",
+   "errors": []
+  },
+  {
+   "line": "'7'.PadLeft(3, '0'); 'ab'.PadRight(4) + '|'",
+   "out": "007\nab  |\n",
+   "errors": []
+  },
+  {
+   "line": "'abc'[0]; 'abc'[-1]",
+   "out": "a\nc\n",
+   "errors": []
+  },
+  {
+   "line": "'xxabcxx'.Trim('x')",
+   "out": "abc\n",
+   "errors": []
+  },
+  {
+   "line": "[string]::IsNullOrEmpty(''); [string]::Join('-', @('a','b'))",
+   "out": "True\na-b\n",
+   "errors": []
+  },
+  {
+   "line": "'Abc' -eq 'aBC'",
+   "out": "True\n",
+   "errors": []
+  },
+  {
+   "line": "'Abc' -ceq 'aBC'",
+   "out": "False\n",
+   "errors": []
+  },
+  {
+   "line": "'server01' -like 'server*'; 'server01' -like 'SERVER??'; 'server01' -like 'web*'",
+   "out": "True\nTrue\nFalse\n",
+   "errors": []
+  },
+  {
+   "line": "'server01' -notlike 'web*'",
+   "out": "True\n",
+   "errors": []
+  },
+  {
+   "line": "'server01' -match '\\d+'; $Matches[0]",
+   "out": "True\n01\n",
+   "errors": []
+  },
+  {
+   "line": "'user=noor ip=10.0.0.1' -match 'user=(?<who>\\w+)'; $Matches.who; $Matches[1]",
+   "out": "True\nnoor\n",
+   "errors": []
+  },
+  {
+   "line": "'abc' -notmatch 'x'",
+   "out": "True\n",
+   "errors": []
+  },
+  {
+   "line": "5 -gt 3; 5 -lt 3; 5 -ge 5; 5 -le 4; 5 -ne 5",
+   "out": "True\nFalse\nTrue\nFalse\nFalse\n",
+   "errors": []
+  },
+  {
+   "line": "'10' -gt 9; 10 -gt '9'",
+   "out": "False\nTrue\n",
+   "errors": []
+  },
+  {
+   "line": "'b' -gt 'a'",
+   "out": "True\n",
+   "errors": []
+  },
+  {
+   "line": "5 -gt 3 -and 2 -gt 3",
+   "out": "False\n",
+   "errors": []
+  },
+  {
+   "line": "5 -gt 3 -or 2 -gt 3",
+   "out": "True\n",
+   "errors": []
+  },
+  {
+   "line": "$true -xor $true",
+   "out": "False\n",
+   "errors": []
+  },
+  {
+   "line": "-not $true; !$false",
+   "out": "False\nTrue\n",
+   "errors": []
+  },
+  {
+   "line": "1,2,3,4 -gt 2",
+   "out": "3\n4\n",
+   "errors": []
+  },
+  {
+   "line": "1,2,3,2 -eq 2",
+   "out": "2\n2\n",
+   "errors": []
+  },
+  {
+   "line": "'a','b','ab' -like 'a*'",
+   "out": "a\nab\n",
+   "errors": []
+  },
+  {
+   "line": "'x1','y','x2' -match 'x\\d'",
+   "out": "x1\nx2\n",
+   "errors": []
+  },
+  {
+   "line": "1,2,3 -contains 2; 1,2,3 -notcontains 2",
+   "out": "True\nFalse\n",
+   "errors": []
+  },
+  {
+   "line": "'B' -in 'a','b'; 'c' -notin 'a','b'",
+   "out": "True\nTrue\n",
+   "errors": []
+  },
+  {
+   "line": "$null -eq $nothing",
+   "out": "True\n",
+   "errors": []
+  },
+  {
+   "line": "$null -lt 5; $null -gt 5",
+   "out": "True\nFalse\n",
+   "errors": []
+  },
+  {
+   "line": "@() -eq 1",
+   "out": "",
+   "errors": []
+  },
+  {
+   "line": "(1,2,3) -eq 5",
+   "out": "",
+   "errors": []
+  },
+  {
+   "line": "'a' -is [string]; 5 -is [int]; 5 -is [string]",
+   "out": "True\nTrue\nFalse\n",
+   "errors": []
+  },
+  {
+   "line": "$null -eq @()",
+   "out": "False\n",
+   "errors": []
+  },
+  {
+   "line": "if ($null -eq 0) { 'same' } else { 'different' }",
+   "out": "different\n",
+   "errors": []
+  },
+  {
+   "line": "'a-b-c' -split '-'",
+   "out": "a\nb\nc\n",
+   "errors": []
+  },
+  {
+   "line": "'a1b22c' -split '\\d+'",
+   "out": "a\nb\nc\n",
+   "errors": []
+  },
+  {
+   "line": "'one two  three' -split '\\s+'",
+   "out": "one\ntwo\nthree\n",
+   "errors": []
+  },
+  {
+   "line": "'a,b,c' -split ',', 2",
+   "out": "a\nb,c\n",
+   "errors": []
+  },
+  {
+   "line": "'a','b' -join '+'",
+   "out": "a+b\n",
+   "errors": []
+  },
+  {
+   "line": "-join ('a','b','c')",
+   "out": "abc\n",
+   "errors": []
+  },
+  {
+   "line": "'cat' -replace 'c', 'b'",
+   "out": "bat\n",
+   "errors": []
+  },
+  {
+   "line": "'2027-01-26' -replace '(\\d+)-(\\d+)-(\\d+)', '$3.$2.$1'",
+   "out": "26.01.2027\n",
+   "errors": []
+  },
+  {
+   "line": "'CAT' -creplace 'c', 'b'",
+   "out": "CAT\n",
+   "errors": []
+  },
+  {
+   "line": "'aaa' -replace 'a'",
+   "out": "\n",
+   "errors": []
+  },
+  {
+   "line": "'a','ba' -replace 'a', 'x'",
+   "out": "x\nbx\n",
+   "errors": []
+  },
+  {
+   "line": "'{0} and {1}' -f 'a', 'b'",
+   "out": "a and b\n",
+   "errors": []
+  },
+  {
+   "line": "'{0:N1} MB, {1:D3}, {2,5}|' -f 1234.56, 7, 'ab'",
+   "out": "1,234.6 MB, 007,    ab|\n",
+   "errors": []
+  },
+  {
+   "line": "'{0,-10}|{1,10}|' -f 'left', 'right'",
+   "out": "left      |     right|\n",
+   "errors": []
+  },
+  {
+   "line": "'{0:P0} {0:P1}' -f 0.256",
+   "out": "26% 25.6%\n",
+   "errors": []
+  },
+  {
+   "line": "'{0:N0}' -f 1234567",
+   "out": "1,234,567\n",
+   "errors": []
+  },
+  {
+   "line": "'{0:X} {0:x4}' -f 255",
+   "out": "FF 00ff\n",
+   "errors": []
+  },
+  {
+   "line": "'{0:yyyy-MM-dd HH:mm}' -f [datetime]'2027-01-26 10:42:07'",
+   "out": "2027-01-26 10:42\n",
+   "errors": []
+  },
+  {
+   "line": "'{0:F2} {0:0.0}' -f 3.14159",
+   "out": "3.14 3.1\n",
+   "errors": []
+  },
+  {
+   "line": "'{{literal}} {0}' -f 1",
+   "out": "{literal} 1\n",
+   "errors": []
+  },
+  {
+   "line": "$a = 1,2,3; $a[0]; $a[-1]; $a[0,2]",
+   "out": "1\n3\n1\n3\n",
+   "errors": []
+  },
+  {
+   "line": "$a = 1,2,3; $a[5]; 'end'",
+   "out": "end\n",
+   "errors": []
+  },
+  {
+   "line": "$a = @(); $a.Count; $a += 1; $a += 2; $a.Count",
+   "out": "0\n2\n",
+   "errors": []
+  },
+  {
+   "line": "@(5).Count; @(5).Length",
+   "out": "1\n1\n",
+   "errors": []
+  },
+  {
+   "line": "@(1,2,3)[1..2]",
+   "out": "2\n3\n",
+   "errors": []
+  },
+  {
+   "line": "1..4",
+   "out": "1\n2\n3\n4\n",
+   "errors": []
+  },
+  {
+   "line": "4..1",
+   "out": "4\n3\n2\n1\n",
+   "errors": []
+  },
+  {
+   "line": "(1..10).Count",
+   "out": "10\n",
+   "errors": []
+  },
+  {
+   "line": "$a = 1,2; $b = $a + 3,4; $b.Count",
+   "out": "4\n",
+   "errors": []
+  },
+  {
+   "line": "$a = 'x'; $a += 'y'; $a",
+   "out": "xy\n",
+   "errors": []
+  },
+  {
+   "line": ",(1,2) | ForEach-Object { $_.Count }",
+   "out": "2\n",
+   "errors": []
+  },
+  {
+   "line": "$null.Count; 'text'.Count; (5).Count",
+   "out": "0\n1\n1\n",
+   "errors": []
+  },
+  {
+   "line": "$h = @{ a = 1; b = 2 }; $h.b; $h['a']; $h.Count",
+   "out": "2\n1\n2\n",
+   "errors": []
+  },
+  {
+   "line": "$h = @{}; $h['x'] = 5; $h.y = 6; $h.x + $h.y",
+   "out": "11\n",
+   "errors": []
+  },
+  {
+   "line": "$h = @{ a = 1 }; $h.ContainsKey('a'); $h.ContainsKey('z')",
+   "out": "True\nFalse\n",
+   "errors": []
+  },
+  {
+   "line": "$h = [ordered]@{ one = 1; two = 2 }; $h.Keys",
+   "out": "one\ntwo\n",
+   "errors": []
+  },
+  {
+   "line": "$h = [ordered]@{ one = 1; two = 2 }; $h",
+   "out": "\nName                           Value\n----                           -----\none                            1\ntwo                            2\n\n",
+   "errors": []
+  },
+  {
+   "line": "$h = [ordered]@{ one = 1; two = 2 }; $h.Values",
+   "out": "1\n2\n",
+   "errors": []
+  },
+  {
+   "line": "$o = [pscustomobject]@{ Name = 'a'; Size = 3 }; $o.Size; $o.Size = 9; $o.Size",
+   "out": "3\n9\n",
+   "errors": []
+  },
+  {
+   "line": "$o = [pscustomobject]@{ Name = 'a' }; $o.Missing; 'after'",
+   "out": "after\n",
+   "errors": []
+  },
+  {
+   "line": "(@{ A = 1 }, @{ A = 2 }).A",
+   "out": "1\n2\n",
+   "errors": []
+  },
+  {
+   "line": "if (2 -gt 1) { 'yes' } else { 'no' }",
+   "out": "yes\n",
+   "errors": []
+  },
+  {
+   "line": "if (0) { 'yes' } elseif ('') { 'maybe' } else { 'no' }",
+   "out": "no\n",
+   "errors": []
+  },
+  {
+   "line": "if (@()) { 'list' } else { 'empty' }",
+   "out": "empty\n",
+   "errors": []
+  },
+  {
+   "line": "if ('False') { 'text is true' }",
+   "out": "text is true\n",
+   "errors": []
+  },
+  {
+   "line": "foreach ($n in 1..3) { if ($n -eq 2) { continue }; $n }",
+   "out": "1\n3\n",
+   "errors": []
+  },
+  {
+   "line": "foreach ($n in 1..9) { if ($n -eq 3) { break }; $n }",
+   "out": "1\n2\n",
+   "errors": []
+  },
+  {
+   "line": "$i = 0; while ($true) { $i += 1; if ($i -eq 4) { break } }; $i",
+   "out": "4\n",
+   "errors": []
+  },
+  {
+   "line": "$i = 5; $i -= 2; $i",
+   "out": "3\n",
+   "errors": []
+  },
+  {
+   "line": "$r = foreach ($n in 1..3) { $n * 2 }; $r.Count; $r[1]",
+   "out": "3\n4\n",
+   "errors": []
+  },
+  {
+   "line": "$r = if ($true) { 'chosen' }; $r",
+   "out": "chosen\n",
+   "errors": []
+  },
+  {
+   "line": "$x = 1; if ($x) { $x = 2 }; $x",
+   "out": "2\n",
+   "errors": []
+  },
+  {
+   "line": "function Twice($n) { $n * 2 }; Twice 21",
+   "out": "42\n",
+   "errors": []
+  },
+  {
+   "line": "function Add($a, $b) { return $a + $b }; Add 2 3; Add -b 5 -a 1",
+   "out": "5\n6\n",
+   "errors": []
+  },
+  {
+   "line": "function Hi { param($Name = 'you', [switch]$Loud) if ($Loud) { \"HI $Name\".ToUpper() } else { \"hi $Name\" } }; Hi; Hi -Name Noor -Loud",
+   "out": "hi you\nHI NOOR\n",
+   "errors": []
+  },
+  {
+   "line": "function Get-Two { 1; 2 }; (Get-Two).Count",
+   "out": "2\n",
+   "errors": []
+  },
+  {
+   "line": "function Early { 'a'; return 'b'; 'c' }; Early",
+   "out": "a\nb\n",
+   "errors": []
+  },
+  {
+   "line": "function Args2 { $args.Count; $args[1] }; Args2 a b c",
+   "out": "3\nb\n",
+   "errors": []
+  },
+  {
+   "line": "function Scope { $v = 'inner' }; $v = 'outer'; Scope; $v",
+   "out": "outer\n",
+   "errors": []
+  },
+  {
+   "line": "function Glob { $script:v = 'inner' }; $v = 'outer'; Glob; $v",
+   "out": "inner\n",
+   "errors": []
+  },
+  {
+   "line": "& { 'in a block' }",
+   "out": "in a block\n",
+   "errors": []
+  },
+  {
+   "line": "& { param($x) $x * 2 } 4",
+   "out": "8\n",
+   "errors": []
+  },
+  {
+   "line": "$b = { $_ * 2 }; 1..2 | ForEach-Object $b",
+   "out": "2\n4\n",
+   "errors": []
+  },
+  {
+   "line": "$b = { 'hello' }; & $b; $b",
+   "out": "hello\n 'hello' \n",
+   "errors": []
+  },
+  {
+   "line": "1..5 | Where-Object { $_ % 2 }",
+   "out": "1\n3\n5\n",
+   "errors": []
+  },
+  {
+   "line": "1..3 | ForEach-Object { $_ * $_ }",
+   "out": "1\n4\n9\n",
+   "errors": []
+  },
+  {
+   "line": "1..3 | ForEach-Object { \"n$_\" }",
+   "out": "n1\nn2\nn3\n",
+   "errors": []
+  },
+  {
+   "line": "'b','a','C' | Sort-Object",
+   "out": "a\nb\nC\n",
+   "errors": []
+  },
+  {
+   "line": "3,1,2 | Sort-Object -Descending",
+   "out": "3\n2\n1\n",
+   "errors": []
+  },
+  {
+   "line": "3,1,2 | Sort-Object -Descending | Select-Object -First 1",
+   "out": "3\n",
+   "errors": []
+  },
+  {
+   "line": "'10','9','100' | Sort-Object",
+   "out": "10\n100\n9\n",
+   "errors": []
+  },
+  {
+   "line": "10,9,100 | Sort-Object",
+   "out": "9\n10\n100\n",
+   "errors": []
+  },
+  {
+   "line": "'10','9','100' | Sort-Object { [int]$_ }",
+   "out": "9\n10\n100\n",
+   "errors": []
+  },
+  {
+   "line": "1,1,2,1 | Select-Object -Unique",
+   "out": "1\n2\n",
+   "errors": []
+  },
+  {
+   "line": "3,1,3,2 | Sort-Object -Unique",
+   "out": "1\n2\n3\n",
+   "errors": []
+  },
+  {
+   "line": "1..10 | Select-Object -Last 2",
+   "out": "9\n10\n",
+   "errors": []
+  },
+  {
+   "line": "1..10 | Select-Object -Skip 7",
+   "out": "8\n9\n10\n",
+   "errors": []
+  },
+  {
+   "line": "1..10 | Select-Object -First 2 -Skip 3",
+   "out": "4\n5\n",
+   "errors": []
+  },
+  {
+   "line": "1..4 | Measure-Object",
+   "out": "\nCount             : 4\nAverage           : \nSum               : \nMaximum           : \nMinimum           : \nStandardDeviation : \nProperty          : \n\n",
+   "errors": []
+  },
+  {
+   "line": "(1..10 | Measure-Object -Sum).Sum",
+   "out": "55\n",
+   "errors": []
+  },
+  {
+   "line": "1..4 | Measure-Object -Sum -Average -Maximum -Minimum",
+   "out": "\nCount             : 4\nAverage           : 2.5\nSum               : 10\nMaximum           : 4\nMinimum           : 1\nStandardDeviation : \nProperty          : \n\n",
+   "errors": []
+  },
+  {
+   "line": "'one two','three' | Measure-Object -Word -Line -Character",
+   "out": "\nLines Words Characters Property\n----- ----- ---------- --------\n    2     3         12 \n\n",
+   "errors": []
+  },
+  {
+   "line": "(1,2,3 | Measure-Object).Count",
+   "out": "3\n",
+   "errors": []
+  },
+  {
+   "line": "1..20 | Group-Object { $_ % 2 } | ForEach-Object { \"$($_.Count) $($_.Name)\" }",
+   "out": "10 0\n10 1\n",
+   "errors": []
+  },
+  {
+   "line": "10,9,10 | Group-Object | Select-Object -ExpandProperty Name",
+   "out": "9\n10\n",
+   "errors": []
+  },
+  {
+   "line": "'b','a','b' | Group-Object",
+   "out": "\nCount Name                      Group\n----- ----                      -----\n    1 a                         {a}\n    2 b                         {b, b}\n\n",
+   "errors": []
+  },
+  {
+   "line": "'b','a','b' | Group-Object -NoElement",
+   "out": "\nCount Name\n----- ----\n    1 a\n    2 b\n\n",
+   "errors": []
+  },
+  {
+   "line": "1..3 | Out-Null; 'done'",
+   "out": "done\n",
+   "errors": []
+  },
+  {
+   "line": "'x' | Write-Output",
+   "out": "x\n",
+   "errors": []
+  },
+  {
+   "line": "Write-Output 1 2 3",
+   "out": "1\n2\n3\n",
+   "errors": []
+  },
+  {
+   "line": "Write-Output 'a','b'",
+   "out": "a\nb\n",
+   "errors": []
+  },
+  {
+   "line": "1..3 | ForEach-Object -Begin { 'start' } -Process { $_ } -End { 'end' }",
+   "out": "start\n1\n2\n3\nend\n",
+   "errors": []
+  },
+  {
+   "line": "'noor','amara' | ForEach-Object ToUpper",
+   "out": "NOOR\nAMARA\n",
+   "errors": []
+  },
+  {
+   "line": "'noor','amara' | ForEach-Object Length",
+   "out": "4\n5\n",
+   "errors": []
+  },
+  {
+   "line": "Import-Csv people.csv",
+   "out": "\nName   Team      Age\n----   ----      ---\nNoor   HR        40\nAmara  Finance   31\nDaniel Warehouse 27\nFarhan IT        29\nQuan   IT        35\n\n",
+   "errors": []
+  },
+  {
+   "line": "Import-Csv people.csv | Where-Object Team -eq 'HR'",
+   "out": "\nName Team Age\n---- ---- ---\nNoor HR   40\n\n",
+   "errors": []
+  },
+  {
+   "line": "Import-Csv people.csv | Where-Object { [int]$_.Age -gt 30 } | Select-Object Name",
+   "out": "\nName\n----\nNoor\nAmara\nQuan\n\n",
+   "errors": []
+  },
+  {
+   "line": "Import-Csv people.csv | Where-Object Name -like '*a*' | Select-Object Name, Team",
+   "out": "\nName   Team\n----   ----\nAmara  Finance\nDaniel Warehouse\nFarhan IT\nQuan   IT\n\n",
+   "errors": []
+  },
+  {
+   "line": "Import-Csv people.csv | Sort-Object { [int]$_.Age } -Descending | Select-Object -First 2 Name, Age",
+   "out": "\nName Age\n---- ---\nNoor 40\nQuan 35\n\n",
+   "errors": []
+  },
+  {
+   "line": "Import-Csv people.csv | Sort-Object Team, Name | Select-Object Team, Name",
+   "out": "\nTeam      Name\n----      ----\nFinance   Amara\nHR        Noor\nIT        Farhan\nIT        Quan\nWarehouse Daniel\n\n",
+   "errors": []
+  },
+  {
+   "line": "Import-Csv people.csv | Select-Object -ExpandProperty Name",
+   "out": "Noor\nAmara\nDaniel\nFarhan\nQuan\n",
+   "errors": []
+  },
+  {
+   "line": "(Import-Csv people.csv).Name",
+   "out": "Noor\nAmara\nDaniel\nFarhan\nQuan\n",
+   "errors": []
+  },
+  {
+   "line": "(Import-Csv people.csv).Count",
+   "out": "5\n",
+   "errors": []
+  },
+  {
+   "line": "(Import-Csv people.csv)[0]",
+   "out": "\nName Team Age\n---- ---- ---\nNoor HR   40\n\n",
+   "errors": []
+  },
+  {
+   "line": "Import-Csv people.csv | Group-Object Team",
+   "out": "\nCount Name                      Group\n----- ----                      -----\n    1 Finance                   {@{Name=Amara; Team=Finance; Age=31}}\n    1 HR                        {@{Name=Noor; Team=HR; Age=40}}\n    2 IT                        {@{Name=Farhan; Team=IT; Age=29}, @{Name=Quan; Team=IT; Age=35}}\n    1 Warehouse                 {@{Name=Daniel; Team=Warehouse; Age=27}}\n\n",
+   "errors": []
+  },
+  {
+   "line": "Import-Csv people.csv | Group-Object Team | Sort-Object Count -Descending | Select-Object Count, Name",
+   "out": "\nCount Name\n----- ----\n    2 IT\n    1 Finance\n    1 HR\n    1 Warehouse\n\n",
+   "errors": []
+  },
+  {
+   "line": "Import-Csv people.csv | Group-Object Team -NoElement",
+   "out": "\nCount Name\n----- ----\n    1 Finance\n    1 HR\n    2 IT\n    1 Warehouse\n\n",
+   "errors": []
+  },
+  {
+   "line": "Import-Csv people.csv | Measure-Object Age -Sum -Average",
+   "out": "\nCount             : 5\nAverage           : 32.4\nSum               : 162\nMaximum           : \nMinimum           : \nStandardDeviation : \nProperty          : Age\n\n",
+   "errors": []
+  },
+  {
+   "line": "Import-Csv people.csv | Select-Object Name, @{ Name = 'Next'; Expression = { [int]$_.Age + 1 } }",
+   "out": "\nName   Next\n----   ----\nNoor     41\nAmara    32\nDaniel   28\nFarhan   30\nQuan     36\n\n",
+   "errors": []
+  },
+  {
+   "line": "Import-Csv people.csv | Select-Object Name, @{ n = 'Short'; e = { $_.Team.Substring(0, 2) } } | Where-Object Short -eq 'IT'",
+   "out": "\nName   Short\n----   -----\nFarhan IT\nQuan   IT\n\n",
+   "errors": []
+  },
+  {
+   "line": "Import-Csv people.csv | Select-Object N*",
+   "out": "\nName\n----\nNoor\nAmara\nDaniel\nFarhan\nQuan\n\n",
+   "errors": []
+  },
+  {
+   "line": "Import-Csv people.csv | Select-Object * -ExcludeProperty Age",
+   "out": "\nName   Team\n----   ----\nNoor   HR\nAmara  Finance\nDaniel Warehouse\nFarhan IT\nQuan   IT\n\n",
+   "errors": []
+  },
+  {
+   "line": "Import-Csv people.csv | Select-Object Team -Unique",
+   "out": "\nTeam\n----\nHR\nFinance\nWarehouse\nIT\n\n",
+   "errors": []
+  },
+  {
+   "line": "Import-Csv people.csv | Select-Object Name, Nope -First 1",
+   "out": "\nName Nope\n---- ----\nNoor \n\n",
+   "errors": []
+  },
+  {
+   "line": "Import-Csv people.csv | ForEach-Object { \"$($_.Name) is in $($_.Team)\" }",
+   "out": "Noor is in HR\nAmara is in Finance\nDaniel is in Warehouse\nFarhan is in IT\nQuan is in IT\n",
+   "errors": []
+  },
+  {
+   "line": "Import-Csv people.csv | ForEach-Object Name",
+   "out": "Noor\nAmara\nDaniel\nFarhan\nQuan\n",
+   "errors": []
+  },
+  {
+   "line": "Import-Csv people.csv | Where-Object Name -match '^[AN]' | ForEach-Object { $_.Name }",
+   "out": "Noor\nAmara\n",
+   "errors": []
+  },
+  {
+   "line": "Import-Csv people.csv | Where-Object Team -in 'HR','Finance' | Select-Object Name",
+   "out": "\nName\n----\nNoor\nAmara\n\n",
+   "errors": []
+  },
+  {
+   "line": "Import-Csv people.csv | Get-Member -MemberType NoteProperty | Select-Object Name, MemberType",
+   "out": "\nName   MemberType\n----   ----------\nAge  NoteProperty\nName NoteProperty\nTeam NoteProperty\n\n",
+   "errors": []
+  },
+  {
+   "line": "Import-Csv people.csv | Format-Table",
+   "out": "\nName   Team      Age\n----   ----      ---\nNoor   HR        40\nAmara  Finance   31\nDaniel Warehouse 27\nFarhan IT        29\nQuan   IT        35\n\n",
+   "errors": []
+  },
+  {
+   "line": "Import-Csv people.csv | Format-Table Name, Age",
+   "out": "\nName   Age\n----   ---\nNoor   40\nAmara  31\nDaniel 27\nFarhan 29\nQuan   35\n\n",
+   "errors": []
+  },
+  {
+   "line": "Import-Csv people.csv | Format-Table Name, @{ Label = 'Years'; Expression = { [int]$_.Age } }",
+   "out": "\nName   Years\n----   -----\nNoor      40\nAmara     31\nDaniel    27\nFarhan    29\nQuan      35\n\n",
+   "errors": []
+  },
+  {
+   "line": "Import-Csv people.csv | Format-List",
+   "out": "\nName : Noor\nTeam : HR\nAge  : 40\n\nName : Amara\nTeam : Finance\nAge  : 31\n\nName : Daniel\nTeam : Warehouse\nAge  : 27\n\nName : Farhan\nTeam : IT\nAge  : 29\n\nName : Quan\nTeam : IT\nAge  : 35\n\n",
+   "errors": []
+  },
+  {
+   "line": "Import-Csv people.csv | Select-Object -First 1 | Format-List Name, Age",
+   "out": "\nName : Noor\nAge  : 40\n\n",
+   "errors": []
+  },
+  {
+   "line": "Import-Csv people.csv | Format-Table -HideTableHeaders",
+   "out": "\nNoor   HR        40\nAmara  Finance   31\nDaniel Warehouse 27\nFarhan IT        29\nQuan   IT        35\n\n",
+   "errors": []
+  },
+  {
+   "line": "[pscustomobject]@{ A = 1; B = 2; C = 3; D = 4 }",
+   "out": "\nA B C D\n- - - -\n1 2 3 4\n\n",
+   "errors": []
+  },
+  {
+   "line": "[pscustomobject]@{ A = 1; B = 2; C = 3; D = 4; E = 5 }",
+   "out": "\nA : 1\nB : 2\nC : 3\nD : 4\nE : 5\n\n",
+   "errors": []
+  },
+  {
+   "line": "[pscustomobject]@{ Number = 5; Word = 'x' }, [pscustomobject]@{ Number = 100; Word = 'long word' }",
+   "out": "\nNumber Word\n------ ----\n     5 x\n   100 long word\n\n",
+   "errors": []
+  },
+  {
+   "line": "[pscustomobject]@{ List = 1,2,3; Many = 1..9 }",
+   "out": "\nList      Many\n----      ----\n{1, 2, 3} {1, 2, 3, 4…}\n\n",
+   "errors": []
+  },
+  {
+   "line": "[pscustomobject]@{ List = 1,2,3; Many = 1..9 } | Format-List",
+   "out": "\nList : {1, 2, 3}\nMany : {1, 2, 3, 4…}\n\n",
+   "errors": []
+  },
+  {
+   "line": "[pscustomobject]@{ Yes = $true; No = $null; D = [datetime]'2027-01-26 10:42:07' }",
+   "out": "\n Yes No D\n --- -- -\nTrue    1/26/2027 10:42:07 AM\n\n",
+   "errors": []
+  },
+  {
+   "line": "[pscustomobject]@{ D = [datetime]'2027-01-26 10:42:07'; F = 1.5; G = 1/3 } | Format-List",
+   "out": "\nD : 1/26/2027 10:42:07 AM\nF : 1.5\nG : 0.333333333333333\n\n",
+   "errors": []
+  },
+  {
+   "line": "[pscustomobject]@{ Name = 'a' }; 'text'; [pscustomobject]@{ Name = 'b' }",
+   "out": "\nName\n----\na\ntext\nb\n\n",
+   "errors": []
+  },
+  {
+   "line": "'text'; [pscustomobject]@{ Name = 'a' }",
+   "out": "text\n\nName\n----\na\n\n",
+   "errors": []
+  },
+  {
+   "line": "$true; $null; 5; 'x'",
+   "out": "True\n5\nx\n",
+   "errors": []
+  },
+  {
+   "line": "[pscustomobject]@{ Name = 'a'; Size = 3 } | Out-String | ForEach-Object { $_.Trim() }",
+   "out": "Name Size\n---- ----\na       3\n",
+   "errors": []
+  },
+  {
+   "line": "Compare-Object 'a','b','c' 'b','c','d'",
+   "out": "\nInputObject SideIndicator\n----------- -------------\nd           =>\na           <=\n\n",
+   "errors": []
+  },
+  {
+   "line": "Compare-Object 'a','b' 'b','c' -IncludeEqual",
+   "out": "\nInputObject SideIndicator\n----------- -------------\nb           ==\nc           =>\na           <=\n\n",
+   "errors": []
+  },
+  {
+   "line": "Compare-Object (Import-Csv people.csv) (Import-Csv people.csv | Select-Object -Skip 1) -Property Name",
+   "out": "\nName SideIndicator\n---- -------------\nNoor <=\n\n",
+   "errors": []
+  },
+  {
+   "line": "Get-Content log.txt",
+   "out": "10:41 noor ok\n10:42 noor fail\n10:43 amara ok\n10:44 noor fail\n",
+   "errors": []
+  },
+  {
+   "line": "Get-Content log.txt -TotalCount 1",
+   "out": "10:41 noor ok\n",
+   "errors": []
+  },
+  {
+   "line": "Get-Content log.txt -Tail 1",
+   "out": "10:44 noor fail\n",
+   "errors": []
+  },
+  {
+   "line": "(Get-Content log.txt).Count",
+   "out": "4\n",
+   "errors": []
+  },
+  {
+   "line": "(Get-Content log.txt)[1]",
+   "out": "10:42 noor fail\n",
+   "errors": []
+  },
+  {
+   "line": "(Get-Content log.txt -Raw).Length",
+   "out": "61\n",
+   "errors": []
+  },
+  {
+   "line": "'one' > a.txt; 'two' >> a.txt; Get-Content a.txt",
+   "out": "one\ntwo\n",
+   "errors": []
+  },
+  {
+   "line": "'x' | Set-Content b.txt; Add-Content b.txt 'y'; Get-Content b.txt",
+   "out": "x\ny\n",
+   "errors": []
+  },
+  {
+   "line": "Set-Content c.txt 'one','two'; (Get-Content c.txt).Count",
+   "out": "2\n",
+   "errors": []
+  },
+  {
+   "line": "1..3 | Out-File n.txt; Get-Content n.txt",
+   "out": "1\n2\n3\n",
+   "errors": []
+  },
+  {
+   "line": "Test-Path log.txt; Test-Path nope.txt; Test-Path sub",
+   "out": "True\nFalse\nTrue\n",
+   "errors": []
+  },
+  {
+   "line": "(Get-ChildItem).Name",
+   "out": "sub\nlog.txt\npeople.csv\n",
+   "errors": []
+  },
+  {
+   "line": "(Get-ChildItem -File).Name",
+   "out": "log.txt\npeople.csv\n",
+   "errors": []
+  },
+  {
+   "line": "(Get-ChildItem -Directory).Name",
+   "out": "sub\n",
+   "errors": []
+  },
+  {
+   "line": "(Get-ChildItem -Recurse -Filter *.log).Name",
+   "out": "c.log\n",
+   "errors": []
+  },
+  {
+   "line": "(Get-ChildItem *.txt).Name",
+   "out": "log.txt\n",
+   "errors": []
+  },
+  {
+   "line": "(Get-Item log.txt).Length; (Get-Item log.txt).Extension; (Get-Item log.txt).BaseName",
+   "out": "61\n.txt\nlog\n",
+   "errors": []
+  },
+  {
+   "line": "Get-ChildItem | Sort-Object Name | Select-Object Name, Length",
+   "out": "\nName       Length\n----       ------\nlog.txt        61\npeople.csv     86\nsub              \n\n",
+   "errors": []
+  },
+  {
+   "line": "Get-ChildItem -Name",
+   "out": "sub\nlog.txt\npeople.csv\n",
+   "errors": []
+  },
+  {
+   "line": "Copy-Item log.txt copy.txt; Test-Path copy.txt; Remove-Item copy.txt; Test-Path copy.txt",
+   "out": "True\nFalse\n",
+   "errors": []
+  },
+  {
+   "line": "Rename-Item log.txt new.txt; (Get-ChildItem -File).Name",
+   "out": "new.txt\npeople.csv\n",
+   "errors": []
+  },
+  {
+   "line": "New-Item -ItemType Directory made | Out-Null; Test-Path made",
+   "out": "True\n",
+   "errors": []
+  },
+  {
+   "line": "New-Item note.txt -Value 'hello' | Out-Null; Get-Content note.txt",
+   "out": "hello\n",
+   "errors": []
+  },
+  {
+   "line": "Move-Item log.txt sub; (Get-ChildItem sub).Name",
+   "out": "c.log\nlog.txt\n",
+   "errors": []
+  },
+  {
+   "line": "(Get-FileHash log.txt).Hash; (Get-FileHash log.txt).Algorithm",
+   "out": "837C4A5023ADD5E7A5327E47D6549E43DB5F1F1147F9B3DE793FC2646ECDF79F\nSHA256\n",
+   "errors": []
+  },
+  {
+   "line": "Select-String 'fail' log.txt | ForEach-Object { $_.LineNumber }",
+   "out": "2\n4\n",
+   "errors": []
+  },
+  {
+   "line": "Select-String 'FAIL' log.txt -CaseSensitive; 'end'",
+   "out": "end\n",
+   "errors": []
+  },
+  {
+   "line": "(Select-String 'fail' log.txt).Line",
+   "out": "10:42 noor fail\n10:44 noor fail\n",
+   "errors": []
+  },
+  {
+   "line": "Select-String 'fail' log.txt",
+   "out": "\nlog.txt:2:10:42 noor fail\nlog.txt:4:10:44 noor fail\n\n",
+   "errors": []
+  },
+  {
+   "line": "Get-Content log.txt | Select-String 'ok'",
+   "out": "\n10:41 noor ok\n10:43 amara ok\n\n",
+   "errors": []
+  },
+  {
+   "line": "Get-Content log.txt | Where-Object { $_ -match 'fail' } | Measure-Object | Select-Object Count",
+   "out": "\nCount\n-----\n    2\n\n",
+   "errors": []
+  },
+  {
+   "line": "Get-Content log.txt | ForEach-Object { ($_ -split ' ')[1] } | Group-Object | Sort-Object Count -Descending | Select-Object -First 1 Count, Name",
+   "out": "\nCount Name\n----- ----\n    3 noor\n\n",
+   "errors": []
+  },
+  {
+   "line": "Join-Path a b | Split-Path -Leaf",
+   "out": "b\n",
+   "errors": []
+  },
+  {
+   "line": "Import-Csv people.csv | Select-Object -First 1 | ConvertTo-Csv -NoTypeInformation",
+   "out": "\"Name\",\"Team\",\"Age\"\n\"Noor\",\"HR\",\"40\"\n",
+   "errors": []
+  },
+  {
+   "line": "[pscustomobject]@{ A = 1; B = 'x \"y\"'; C = $null } | ConvertTo-Csv -NoTypeInformation",
+   "out": "\"A\",\"B\",\"C\"\n\"1\",\"x \"\"y\"\"\",\n",
+   "errors": []
+  },
+  {
+   "line": "Import-Csv people.csv | Export-Csv out.csv -NoTypeInformation; Get-Content out.csv -TotalCount 2",
+   "out": "\"Name\",\"Team\",\"Age\"\n\"Noor\",\"HR\",\"40\"\n",
+   "errors": []
+  },
+  {
+   "line": "Import-Csv people.csv | Export-Csv o.csv -NoTypeInformation; Import-Csv people.csv | Export-Csv o.csv -NoTypeInformation -Append; (Import-Csv o.csv).Count",
+   "out": "10\n",
+   "errors": []
+  },
+  {
+   "line": "'a,b','1,2' | ConvertFrom-Csv",
+   "out": "\na b\n- -\n1 2\n\n",
+   "errors": []
+  },
+  {
+   "line": "[pscustomobject]@{ A = 1; B = 'x' } | ConvertTo-Json -Compress",
+   "out": "{\"A\":1,\"B\":\"x\"}\n",
+   "errors": []
+  },
+  {
+   "line": "[pscustomobject]@{ A = 1; L = 1,2; T = $true; N = $null } | ConvertTo-Json -Compress",
+   "out": "{\"A\":1,\"L\":[1,2],\"T\":true,\"N\":null}\n",
+   "errors": []
+  },
+  {
+   "line": "1..2 | ForEach-Object { [pscustomobject]@{ Id = $_ } } | ConvertTo-Json -Compress",
+   "out": "[{\"Id\":1},{\"Id\":2}]\n",
+   "errors": []
+  },
+  {
+   "line": "@{ k = 'C:\\Users' } | ConvertTo-Json -Compress",
+   "out": "{\"k\":\"C:\\\\Users\"}\n",
+   "errors": []
+  },
+  {
+   "line": "([datetime]'2027-01-26 10:42:07').ToString('HH:mm')",
+   "out": "10:42\n",
+   "errors": []
+  },
+  {
+   "line": "([datetime]'2027-01-26').DayOfWeek; ([datetime]'2027-01-26').DayOfYear",
+   "out": "Tuesday\n26\n",
+   "errors": []
+  },
+  {
+   "line": "(([datetime]'2027-01-26') - ([datetime]'2027-01-20')).Days",
+   "out": "6\n",
+   "errors": []
+  },
+  {
+   "line": "([datetime]'2027-01-26 10:49:40') - ([datetime]'2027-01-26 10:42:07')",
+   "out": "\nDays              : 0\nHours             : 0\nMinutes           : 7\nSeconds           : 33\nMilliseconds      : 0\nTicks             : 4530000000\nTotalDays         : 0.00524305555555556\nTotalHours        : 0.125833333333333\nTotalMinutes      : 7.55\nTotalSeconds      : 453\nTotalMilliseconds : 453000\n\n",
+   "errors": []
+  },
+  {
+   "line": "\"$(([datetime]'2027-01-26 10:49:40') - ([datetime]'2027-01-26 10:42:07'))\"",
+   "out": "00:07:33\n",
+   "errors": []
+  },
+  {
+   "line": "([datetime]'2027-01-26').AddDays(-90)",
+   "out": "\nWednesday, October 28, 2026 12:00:00 AM\n\n",
+   "errors": []
+  },
+  {
+   "line": "[datetime]'2027-01-26 10:42:07'",
+   "out": "\nTuesday, January 26, 2027 10:42:07 AM\n\n",
+   "errors": []
+  },
+  {
+   "line": "\"$([datetime]'2027-01-26 10:42:07')\"",
+   "out": "01/26/2027 10:42:07\n",
+   "errors": []
+  },
+  {
+   "line": "[datetime]'2027-01-26' -lt [datetime]'2027-02-01'",
+   "out": "True\n",
+   "errors": []
+  },
+  {
+   "line": "[datetime]'2027-01-26' -gt '2027-01-01'",
+   "out": "True\n",
+   "errors": []
+  },
+  {
+   "line": "([datetime]'2027-01-26 10:42:07').Date",
+   "out": "\nTuesday, January 26, 2027 12:00:00 AM\n\n",
+   "errors": []
+  },
+  {
+   "line": "Get-Date '2027-01-26 10:42' -Format 'yyyy-MM-dd'",
+   "out": "2027-01-26\n",
+   "errors": []
+  },
+  {
+   "line": "(New-TimeSpan -Days 90).TotalHours; (New-TimeSpan '2027-01-01' '2027-01-03').Days",
+   "out": "2160\n2\n",
+   "errors": []
+  },
+  {
+   "line": "([datetime]'2027-01-26 10:42:07').ToShortDateString()",
+   "out": "1/26/2027\n",
+   "errors": []
+  },
+  {
+   "line": "[Text.Encoding]::Unicode.GetString([Convert]::FromBase64String('dwBoAG8AYQBtAGkA'))",
+   "out": "whoami\n",
+   "errors": []
+  },
+  {
+   "line": "[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('aGVsbG8='))",
+   "out": "hello\n",
+   "errors": []
+  },
+  {
+   "line": "[Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes('dir'))",
+   "out": "ZABpAHIA\n",
+   "errors": []
+  },
+  {
+   "line": "[Convert]::ToInt32('ff', 16); [Convert]::ToString(10, 2)",
+   "out": "255\n1010\n",
+   "errors": []
+  },
+  {
+   "line": "[char]65; [int][char]'A'",
+   "out": "A\n65\n",
+   "errors": []
+  },
+  {
+   "line": "(5).GetType().Name; 'a'.GetType().Name; (1,2).GetType().Name; @{}.GetType().Name; (1.5).GetType().Name; $true.GetType().Name",
+   "out": "Int32\nString\nObject[]\nHashtable\nDouble\nBoolean\n",
+   "errors": []
+  },
+  {
+   "line": "[bool]'False'; [bool]0; [bool]''; [bool]'x'; [bool]@()",
+   "out": "True\nFalse\nFalse\nTrue\nFalse\n",
+   "errors": []
+  },
+  {
+   "line": "[string]5 + 1",
+   "out": "51\n",
+   "errors": []
+  },
+  {
+   "line": "[string[]](1,2) | ForEach-Object { $_ + 'x' }",
+   "out": "1x\n2x\n",
+   "errors": []
+  },
+  {
+   "line": "[int]'abc'",
+   "out": "",
+   "errors": [
+    "Cannot convert value \"abc\" to type \"System.Int32\". Error: \"The input string 'abc' was not in a correct format.\""
+   ]
+  },
+  {
+   "line": "Get-Content missing.txt; 'next'",
+   "out": "next\n",
+   "errors": [
+    "Cannot find path '~/missing.txt' because it does not exist."
+   ]
+  },
+  {
+   "line": "Get-Content missing.txt 2>$null; 'next'",
+   "out": "next\n",
+   "errors": []
+  },
+  {
+   "line": "Get-Content missing.txt -ErrorAction SilentlyContinue; 'next'",
+   "out": "next\n",
+   "errors": []
+  },
+  {
+   "line": "1/0",
+   "out": "",
+   "errors": [
+    "Attempted to divide by zero."
+   ]
+  },
+  {
+   "line": "Nope-Command",
+   "out": "",
+   "errors": [
+    "The term 'Nope-Command' is not recognized as a name of a cmdlet, function, script file, or executable program.\nCheck the spelling of the name, or if a path was included, verify that the path is correct and try again."
+   ]
+  },
+  {
+   "line": "Get-ChildItem missing; 'next'",
+   "out": "next\n",
+   "errors": [
+    "Cannot find path '~/missing' because it does not exist."
+   ]
+  },
+  {
+   "line": "'abc'.Nope()",
+   "out": "",
+   "errors": [
+    "Method invocation failed because [System.String] does not contain a method named 'Nope'."
+   ]
+  },
+  {
+   "line": "$null.ToUpper()",
+   "out": "",
+   "errors": [
+    "You cannot call a method on a null-valued expression."
+   ]
+  },
+  {
+   "line": "Get-Content -Nope x",
+   "out": "",
+   "errors": [
+    "A parameter cannot be found that matches parameter name 'Nope'."
+   ]
+  },
+  {
+   "line": "Remove-Item missing.txt; 'next'",
+   "out": "next\n",
+   "errors": [
+    "Cannot find path '~/missing.txt' because it does not exist."
+   ]
+  },
+  {
+   "line": "'x' -match '('",
+   "out": "",
+   "errors": [
+    "Invalid pattern '(' at offset 1. Not enough )'s."
+   ]
+  },
+  {
+   "line": "'x' # a comment",
+   "out": "x\n",
+   "errors": []
+  },
+  {
+   "line": "<# a longer comment #> 'x'",
+   "out": "x\n",
+   "errors": []
+  },
+  {
+   "line": "\"a`\nb\"",
+   "out": "a\nb\n",
+   "errors": []
+  },
+  {
+   "line": "1..3 |\n  ForEach-Object { $_ }",
+   "out": "1\n2\n3\n",
+   "errors": []
+  },
+  {
+   "line": "$a = 'one',\n'two'; $a.Count",
+   "out": "2\n",
+   "errors": []
+  },
+  {
+   "line": "Write-Host 'seen'; 'value'",
+   "out": "value\n",
+   "errors": []
+  },
+  {
+   "line": "$v = Write-Output 'kept'; \"[$v]\"",
+   "out": "[kept]\n",
+   "errors": []
+  },
+  {
+   "line": "$x = $y = 3; $x + $y",
+   "out": "6\n",
+   "errors": []
+  },
+  {
+   "line": "$a, $b = 1, 2; $b",
+   "out": "2\n",
+   "errors": []
+  },
+  {
+   "line": "$i = 1; $i++; $i",
+   "out": "2\n",
+   "errors": []
+  },
+  {
+   "line": "1,2,3 | ForEach-Object { if ($_ -eq 2) { return }; $_ }",
+   "out": "1\n3\n",
+   "errors": []
+  },
+  {
+   "line": "('a','b')[0]; ('a','b').Length",
+   "out": "a\n2\n",
+   "errors": []
+  },
+  {
+   "line": "'a';'b'",
+   "out": "a\nb\n",
+   "errors": []
+  },
+  {
+   "line": "\"$(1,2,3)\"",
+   "out": "1 2 3\n",
+   "errors": []
+  },
+  {
+   "line": "\"$(Get-Content log.txt -TotalCount 1)\"",
+   "out": "10:41 noor ok\n",
+   "errors": []
+  },
+  {
+   "line": "$env:NOPE -eq $null",
+   "out": "True\n",
+   "errors": []
+  },
+  {
+   "line": "(1,2),(3,4) | ForEach-Object { $_.Count }",
+   "out": "2\n2\n",
+   "errors": []
+  },
+  {
+   "line": "'{0}' -f (1,2)",
+   "out": "1\n",
+   "errors": []
+  },
+  {
+   "line": "\"{0}\" -f $null",
+   "out": "\n",
+   "errors": []
+  },
+  {
+   "line": "switch (2) { 1 { 'one' } 2 { 'two' } default { 'other' } }",
+   "out": "two\n",
+   "errors": []
+  },
+  {
+   "line": "switch ('b') { 'a' { 1 } default { 9 } }",
+   "out": "9\n",
+   "errors": []
+  },
+  {
+   "line": "for ($i = 0; $i -lt 3; $i++) { $i }",
+   "out": "0\n1\n2\n",
+   "errors": []
+  },
+  {
+   "line": "do { $k += 1 } while ($k -lt 3); $k",
+   "out": "3\n",
+   "errors": []
+  },
+  {
+   "line": "try { 1/0 } catch { 'caught' } finally { 'always' }",
+   "out": "caught\nalways\n",
+   "errors": []
+  },
+  {
+   "line": "try { Get-Content missing.txt -ErrorAction Stop } catch { 'caught it' }",
+   "out": "caught it\n",
+   "errors": []
+  },
+  {
+   "line": "throw 'my error'",
+   "out": "",
+   "errors": [
+    "my error"
+   ]
+  },
+  {
+   "line": "1..3 -join ','",
+   "out": "1,2,3\n",
+   "errors": []
+  },
+  {
+   "line": "(1..3 | ForEach-Object { $_ }) -join ','",
+   "out": "1,2,3\n",
+   "errors": []
+  },
+  {
+   "line": "$list = 'a','b'; \"$($list[0])-$($list[1])\"",
+   "out": "a-b\n",
+   "errors": []
+  },
+  {
+   "line": "\"a\" -eq \"A\" -and \"b\" -ne \"c\"",
+   "out": "True\n",
+   "errors": []
+  },
+  {
+   "line": "@(1,2) + @(3) | Measure-Object | ForEach-Object Count",
+   "out": "3\n",
+   "errors": []
+  },
+  {
+   "line": "$p = @{ Path = 'log.txt'; Tail = 1 }; Get-Content @p",
+   "out": "10:44 noor fail\n",
+   "errors": []
+  },
+  {
+   "line": "$a = 5; $a.ToString() + '!'",
+   "out": "5!\n",
+   "errors": []
+  },
+  {
+   "line": "'a b' -split ' ' | ForEach-Object { \"<$_>\" }",
+   "out": "<a>\n<b>\n",
+   "errors": []
+  },
+  {
+   "line": "@(Get-ChildItem *.nope).Count",
+   "out": "0\n",
+   "errors": []
+  },
+  {
+   "line": "(Get-ChildItem *.nope).Count",
+   "out": "0\n",
+   "errors": []
+  },
+  {
+   "line": "'x' | ForEach-Object { $PSItem }",
+   "out": "x\n",
+   "errors": []
+  },
+  {
+   "line": "$true -and 'text'",
+   "out": "True\n",
+   "errors": []
+  },
+  {
+   "line": "\"Path: $pwd\" -like 'Path: *'",
+   "out": "True\n",
+   "errors": []
+  },
+  {
+   "line": "[math]::Pow(2, 10); [math]::Sqrt(16)",
+   "out": "1024\n4\n",
+   "errors": []
+  },
+  {
+   "line": "1 -eq 1.0; '1' -eq 1; 1 -eq '1.0'",
+   "out": "True\nTrue\nTrue\n",
+   "errors": []
+  },
+  {
+   "line": "$s = 'abc'; $s[0] + $s[1]",
+   "out": "ab\n",
+   "errors": []
+  },
+  {
+   "line": "'a'..'e'",
+   "out": "a\nb\nc\nd\ne\n",
+   "errors": []
+  },
+  {
+   "line": "Import-Csv people.csv | Where-Object { $_.Team -eq 'IT' -and [int]$_.Age -lt 32 } | ForEach-Object { '{0,-8}{1,3}' -f $_.Name, $_.Age }",
+   "out": "Farhan   29\n",
+   "errors": []
+  },
+  {
+   "line": "Import-Csv people.csv | Sort-Object @{ Expression = { [int]$_.Age }; Descending = $true } | Select-Object -First 1 -ExpandProperty Name",
+   "out": "Noor\n",
+   "errors": []
+  },
+  {
+   "line": "Import-Csv people.csv | Sort-Object Team, @{ Expression = 'Name'; Descending = $true } | ForEach-Object Name",
+   "out": "Amara\nNoor\nQuan\nFarhan\nDaniel\n",
+   "errors": []
+  },
+  {
+   "line": "Import-Csv people.csv | Group-Object Team | Where-Object Count -gt 1 | ForEach-Object { \"$($_.Name): $($_.Group.Name -join ', ')\" }",
+   "out": "IT: Farhan, Quan\n",
+   "errors": []
+  },
+  {
+   "line": "Import-Csv people.csv | Group-Object { $_.Name.Length } | Select-Object Name, Count",
+   "out": "\nName Count\n---- -----\n4        2\n5        1\n6        2\n\n",
+   "errors": []
+  },
+  {
+   "line": "Import-Csv people.csv | Select-Object Name, @{ N = 'Old'; E = { [int]$_.Age -ge 35 } }",
+   "out": "\nName     Old\n----     ---\nNoor    True\nAmara  False\nDaniel False\nFarhan False\nQuan    True\n\n",
+   "errors": []
+  },
+  {
+   "line": "Import-Csv people.csv | Select-Object @{ N = 'Who'; E = 'Name' }, Age | Format-List",
+   "out": "\nWho : Noor\nAge : 40\n\nWho : Amara\nAge : 31\n\nWho : Daniel\nAge : 27\n\nWho : Farhan\nAge : 29\n\nWho : Quan\nAge : 35\n\n",
+   "errors": []
+  },
+  {
+   "line": "$all = Import-Csv people.csv; $all | Where-Object Team -eq 'IT' | Measure-Object | Select-Object -ExpandProperty Count",
+   "out": "2\n",
+   "errors": []
+  },
+  {
+   "line": "$all = Import-Csv people.csv; $all[0].Name; $all[-1].Team; $all[1..2].Name",
+   "out": "Noor\nIT\nAmara\nDaniel\n",
+   "errors": []
+  },
+  {
+   "line": "$all = Import-Csv people.csv; $one = $all | Where-Object Name -eq 'Noor'; $one.Age; $one.GetType().Name",
+   "out": "40\nPSCustomObject\n",
+   "errors": []
+  },
+  {
+   "line": "$p = Import-Csv people.csv | Select-Object -First 1; \"$($p.Name) ($($p.Team))\"; \"$p\"",
+   "out": "Noor (HR)\n@{Name=Noor; Team=HR; Age=40}\n",
+   "errors": []
+  },
+  {
+   "line": "$p = Import-Csv people.csv | Select-Object -First 1; $p.Age = 41; $p.Age",
+   "out": "41\n",
+   "errors": []
+  },
+  {
+   "line": "$p = Import-Csv people.csv | Where-Object Name -eq 'Nobody'; $null -eq $p; $p.Name",
+   "out": "True\n",
+   "errors": []
+  },
+  {
+   "line": "foreach ($p in Import-Csv people.csv) { if ($p.Team -eq 'HR') { continue }; $p.Name }",
+   "out": "Amara\nDaniel\nFarhan\nQuan\n",
+   "errors": []
+  },
+  {
+   "line": "$count = @{}; Get-Content log.txt | ForEach-Object { $u = ($_ -split ' ')[1]; $count[$u] += 1 }; $count['noor']; $count['amara']",
+   "out": "3\n1\n",
+   "errors": []
+  },
+  {
+   "line": "$count = @{}; 'a','b','a' | ForEach-Object { $count[$_]++ }; $count.a",
+   "out": "2\n",
+   "errors": []
+  },
+  {
+   "line": "$h = @{ noor = 3; amara = 1 }; $h.GetEnumerator() | Sort-Object Value -Descending | ForEach-Object { \"$($_.Key)=$($_.Value)\" }",
+   "out": "noor=3\namara=1\n",
+   "errors": []
+  },
+  {
+   "line": "$h = @{ noor = 3; amara = 1 }; $h.GetEnumerator() | Sort-Object Name | Select-Object -First 1 | ForEach-Object Name",
+   "out": "amara\n",
+   "errors": []
+  },
+  {
+   "line": "$h = [ordered]@{ b = 1; a = 2 }; foreach ($k in $h.Keys) { \"$k $($h[$k])\" }",
+   "out": "b 1\na 2\n",
+   "errors": []
+  },
+  {
+   "line": "$h = @{ a = 1 }; $h.Add('b', 2); $h.Remove('a'); $h.Count; $h.b",
+   "out": "1\n2\n",
+   "errors": []
+  },
+  {
+   "line": "$h = @{ list = 1,2,3 }; $h.list.Count; $h.list[1]",
+   "out": "3\n2\n",
+   "errors": []
+  },
+  {
+   "line": "$o = @{ in = @{ deep = 'x' } }; $o.in.deep",
+   "out": "x\n",
+   "errors": []
+  },
+  {
+   "line": "Get-Content log.txt | Where-Object { $_ -like '*fail*' } | ForEach-Object { $_.Split(' ')[0] }",
+   "out": "10:42\n10:44\n",
+   "errors": []
+  },
+  {
+   "line": "Get-Content log.txt | ForEach-Object { if ($_ -match '^(\\d\\d):(\\d\\d) (\\w+) fail') { \"$($Matches[3]) at $($Matches[2])\" } }",
+   "out": "noor at 42\nnoor at 44\n",
+   "errors": []
+  },
+  {
+   "line": "(Get-Content log.txt | Where-Object { $_ -match 'fail' }).Count",
+   "out": "2\n",
+   "errors": []
+  },
+  {
+   "line": "(Get-Content log.txt) -match 'fail'",
+   "out": "10:42 noor fail\n10:44 noor fail\n",
+   "errors": []
+  },
+  {
+   "line": "(Get-Content log.txt) -replace 'noor', 'n.haddad' | Select-Object -First 1",
+   "out": "10:41 n.haddad ok\n",
+   "errors": []
+  },
+  {
+   "line": "Get-Content log.txt | Select-Object -Skip 1 -First 2",
+   "out": "10:42 noor fail\n10:43 amara ok\n",
+   "errors": []
+  },
+  {
+   "line": "Get-Content log.txt | Select-Object -Last 1",
+   "out": "10:44 noor fail\n",
+   "errors": []
+  },
+  {
+   "line": "Get-Content log.txt | Sort-Object -Descending | Select-Object -First 1",
+   "out": "10:44 noor fail\n",
+   "errors": []
+  },
+  {
+   "line": "Get-Content log.txt | Measure-Object -Line | Select-Object Lines",
+   "out": "\nLines\n-----\n    4\n\n",
+   "errors": []
+  },
+  {
+   "line": "[pscustomobject]@{ Name = 'x'; Text = 'a' * 200 } | Format-Table",
+   "out": "\nName Text\n---- ----\nx    aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa…\n\n",
+   "errors": []
+  },
+  {
+   "line": "[pscustomobject]@{ A = 'a' * 70; B = 'b' * 70; C = 1 } | Format-Table",
+   "out": "\nA                                                                      B\n-                                                                      -                                              \naaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb…\n\n",
+   "errors": []
+  },
+  {
+   "line": "[pscustomobject]@{ A = 1 }; [pscustomobject]@{ B = 2 }",
+   "out": "\nA\n-\n1\n \n\n",
+   "errors": []
+  },
+  {
+   "line": "[pscustomobject]@{ A = 1 }, [pscustomobject]@{ A = 1000 }, [pscustomobject]@{ A = 'text' }",
+   "out": "\n   A\n   -\n   1\n1000\ntext\n\n",
+   "errors": []
+  },
+  {
+   "line": "[pscustomobject]@{ A = 'text' }, [pscustomobject]@{ A = 1000 }",
+   "out": "\nA\n-\ntext\n1000\n\n",
+   "errors": []
+  },
+  {
+   "line": "[pscustomobject]@{ A = 1; B = 2; C = 3; D = 4; E = 5 }, [pscustomobject]@{ A = 6; B = 7; C = 8; D = 9; E = 10 }",
+   "out": "\nA : 1\nB : 2\nC : 3\nD : 4\nE : 5\n\nA : 6\nB : 7\nC : 8\nD : 9\nE : 10\n\n",
+   "errors": []
+  },
+  {
+   "line": "[pscustomobject]@{ A = 1.5; B = -3; C = 1234567 }",
+   "out": "\n    A  B       C\n    -  -       -\n1.500 -3 1234567\n\n",
+   "errors": []
+  },
+  {
+   "line": "[pscustomobject]@{ A = '' ; B = ' x' }",
+   "out": "\nA B\n- -\n   x\n\n",
+   "errors": []
+  },
+  {
+   "line": "1, [pscustomobject]@{ A = 1 }, 'x'",
+   "out": "1\n\nA\n-\n1\nx\n\n",
+   "errors": []
+  },
+  {
+   "line": "@{ a = 1 }; 'x'",
+   "out": "\nName                           Value\n----                           -----\na                              1\nx\n\n",
+   "errors": []
+  },
+  {
+   "line": "@{ text = 'long ' * 40 }",
+   "out": "\nName                           Value\n----                           -----\ntext                           long long long long long long long long long long long long long long long long long l…\n\n",
+   "errors": []
+  },
+  {
+   "line": "@{}",
+   "out": "",
+   "errors": []
+  },
+  {
+   "line": "'x' | Format-Table",
+   "out": "x\n",
+   "errors": []
+  },
+  {
+   "line": "5 | Format-List",
+   "out": "5\n",
+   "errors": []
+  },
+  {
+   "line": "$null | Format-Table",
+   "out": "",
+   "errors": []
+  },
+  {
+   "line": "[pscustomobject]@{ A = 1; B = $null } | Format-List",
+   "out": "\nA : 1\nB : \n\n",
+   "errors": []
+  },
+  {
+   "line": "[pscustomobject]@{ Name = 'a'; Sub = [pscustomobject]@{ X = 1; Y = 'z' } }",
+   "out": "\nName Sub\n---- ---\na    @{X=1; Y=z}\n\n",
+   "errors": []
+  },
+  {
+   "line": "[pscustomobject]@{ Name = 'a'; Sub = @{ X = 1 } }",
+   "out": "\nName Sub\n---- ---\na    {[X, 1]}\n\n",
+   "errors": []
+  },
+  {
+   "line": "[pscustomobject]@{ A = 1; B = 2 } | Format-Table B, A",
+   "out": "\nB A\n- -\n2 1\n\n",
+   "errors": []
+  },
+  {
+   "line": "[pscustomobject]@{ A = 1; B = 2 } | Format-Table Nope",
+   "out": "\nNope\n----\n\n\n",
+   "errors": []
+  },
+  {
+   "line": "[pscustomobject]@{ A = 1; B = 2 } | Format-List Nope",
+   "out": "\n\n",
+   "errors": []
+  },
+  {
+   "line": "[pscustomobject]@{ A = 1; B = 2 } | Select-Object Nope",
+   "out": "\nNope\n----\n\n\n",
+   "errors": []
+  },
+  {
+   "line": "[pscustomobject]@{ S = [System.DayOfWeek]'Monday'; N = 'x' }",
+   "out": "\n     S N\n     - -\nMonday x\n\n",
+   "errors": []
+  },
+  {
+   "line": "[System.DayOfWeek]'Monday' -eq 'Monday'",
+   "out": "True\n",
+   "errors": []
+  },
+  {
+   "line": "function Check($ok, $text) { if ($ok) { \"PASS  $text\" } else { \"FAIL  $text\" } }; Check (1 -eq 1) 'one'; Check (1 -eq 2) 'two'",
+   "out": "PASS  one\nFAIL  two\n",
+   "errors": []
+  },
+  {
+   "line": "function Count-It { param([string]$Name, [int]$Times = 2) 1..$Times | ForEach-Object { \"$Name $_\" } }; Count-It x; Count-It -Times 1 -Name y",
+   "out": "x 1\nx 2\ny 1\n",
+   "errors": []
+  },
+  {
+   "line": "function Pipe { process { \"<$_>\" } }; 1..2 | Pipe",
+   "out": "<1>\n<2>\n",
+   "errors": []
+  },
+  {
+   "line": "function Sum { $t = 0; foreach ($n in $args) { $t += $n }; $t }; Sum 1 2 3",
+   "out": "6\n",
+   "errors": []
+  },
+  {
+   "line": "function Outer { function Inner { 'in' }; Inner }; Outer",
+   "out": "in\n",
+   "errors": []
+  },
+  {
+   "line": "function NoOut { $x = 5 }; $null -eq (NoOut)",
+   "out": "True\n",
+   "errors": []
+  },
+  {
+   "line": "function Ret { return }; $null -eq (Ret)",
+   "out": "True\n",
+   "errors": []
+  },
+  {
+   "line": "function Many { 1..3 }; (Many)[1]; (Many) -join '-'",
+   "out": "2\n1-2-3\n",
+   "errors": []
+  },
+  {
+   "line": "function F([switch]$On) { $On.IsPresent }; F; F -On",
+   "out": "False\nTrue\n",
+   "errors": []
+  },
+  {
+   "line": "function P { param([Parameter(Mandatory)][string]$Name) \"hi $Name\" }; P -Name z",
+   "out": "hi z\n",
+   "errors": []
+  },
+  {
+   "line": "$f = { param($a, $b = 2) $a * $b }; & $f 5; & $f 5 3",
+   "out": "10\n15\n",
+   "errors": []
+  },
+  {
+   "line": "$s = 'one'; $s += ' two'; $s",
+   "out": "one two\n",
+   "errors": []
+  },
+  {
+   "line": "$n = 10; $n *= 3; $n /= 5; $n",
+   "out": "6\n",
+   "errors": []
+  },
+  {
+   "line": "$a = 1,2,3; $a[1] = 9; $a",
+   "out": "1\n9\n3\n",
+   "errors": []
+  },
+  {
+   "line": "$a = 1..5; $a | Where-Object { $_ -ne 3 } | ForEach-Object { $_ * 10 } | Measure-Object -Sum | ForEach-Object Sum",
+   "out": "120\n",
+   "errors": []
+  },
+  {
+   "line": "$a = 'b','c'; $a = @('a') + $a; $a -join ''",
+   "out": "abc\n",
+   "errors": []
+  },
+  {
+   "line": "$a = @(1,2,3); $a -contains 2; $a.Contains(5); $a.IndexOf(3)",
+   "out": "True\nFalse\n2\n",
+   "errors": []
+  },
+  {
+   "line": "$x = 'a','b'; $x.Length; $x.GetType().Name",
+   "out": "2\nObject[]\n",
+   "errors": []
+  },
+  {
+   "line": "$y = @('only'); $y.GetType().Name; $y.Count",
+   "out": "Object[]\n1\n",
+   "errors": []
+  },
+  {
+   "line": "$z = 1..3 | Where-Object { $_ -gt 5 }; $z.Count; $null -eq $z",
+   "out": "0\nTrue\n",
+   "errors": []
+  },
+  {
+   "line": "if ('a','b' -contains 'A') { 'in' }",
+   "out": "in\n",
+   "errors": []
+  },
+  {
+   "line": "if (Test-Path log.txt) { 'there' } else { 'not there' }",
+   "out": "there\n",
+   "errors": []
+  },
+  {
+   "line": "if (-not (Test-Path nope)) { 'missing' }",
+   "out": "missing\n",
+   "errors": []
+  },
+  {
+   "line": "if ($x = 5) { \"set to $x\" }",
+   "out": "set to 5\n",
+   "errors": []
+  },
+  {
+   "line": "if ((Get-Content log.txt).Count -gt 3) { 'long' }",
+   "out": "long\n",
+   "errors": []
+  },
+  {
+   "line": "while ($i -lt 3) { $i++; if ($i -eq 2) { continue }; $i }",
+   "out": "1\n3\n",
+   "errors": []
+  },
+  {
+   "line": "for ($i = 3; $i -gt 0; $i--) { $i }",
+   "out": "3\n2\n1\n",
+   "errors": []
+  },
+  {
+   "line": "for ($i = 0; $i -lt 10; $i += 4) { $i }",
+   "out": "0\n4\n8\n",
+   "errors": []
+  },
+  {
+   "line": "do { $i++; $i } until ($i -ge 2)",
+   "out": "1\n2\n",
+   "errors": []
+  },
+  {
+   "line": "switch (1, 2, 3) { 1 { 'one' } 3 { 'three' } }",
+   "out": "one\nthree\n",
+   "errors": []
+  },
+  {
+   "line": "switch -Wildcard ('server01') { 'web*' { 'web' } 'ser*' { 'server' } }",
+   "out": "server\n",
+   "errors": []
+  },
+  {
+   "line": "switch -Regex ('a1') { '^\\d' { 'digit' } '^[a-z]' { 'letter' } }",
+   "out": "letter\n",
+   "errors": []
+  },
+  {
+   "line": "switch (5) { { $_ -gt 3 } { 'big' } { $_ -gt 4 } { 'bigger' } }",
+   "out": "big\nbigger\n",
+   "errors": []
+  },
+  {
+   "line": "switch ('x') { 'x' { 'first'; break } 'x' { 'second' } }",
+   "out": "first\n",
+   "errors": []
+  },
+  {
+   "line": "try { Nope-Command } catch { \"failed: $($_.Exception.GetType().Name)\" }",
+   "out": "failed: CommandNotFoundException\n",
+   "errors": []
+  },
+  {
+   "line": "try { throw 'mine' } catch { \"got $($_.Exception.Message)\" }",
+   "out": "got mine\n",
+   "errors": []
+  },
+  {
+   "line": "try { throw 'mine' } catch { \"got $_\" }",
+   "out": "got mine\n",
+   "errors": []
+  },
+  {
+   "line": "try { 'fine' } catch { 'no' }",
+   "out": "fine\n",
+   "errors": []
+  },
+  {
+   "line": "try { [int]'x' } catch { 'not a number' }",
+   "out": "not a number\n",
+   "errors": []
+  },
+  {
+   "line": "try { Get-Content missing.txt } catch { 'never here' }; 'next'",
+   "out": "next\n",
+   "errors": [
+    "Cannot find path '~/missing.txt' because it does not exist."
+   ]
+  },
+  {
+   "line": "$ErrorActionPreference = 'Stop'; try { Get-Content missing.txt } catch { 'now it stops' }",
+   "out": "now it stops\n",
+   "errors": []
+  },
+  {
+   "line": "Get-Content missing.txt -ErrorAction SilentlyContinue; $?",
+   "out": "False\n",
+   "errors": []
+  },
+  {
+   "line": "Get-Content log.txt | Out-Null; $?",
+   "out": "True\n",
+   "errors": []
+  },
+  {
+   "line": "1 | ForEach-Object { $_ } | ForEach-Object { $_ + 1 } | ForEach-Object { \"v$_\" }",
+   "out": "v2\n",
+   "errors": []
+  },
+  {
+   "line": "1..3 | ForEach-Object { $_; 'x' } | Measure-Object | ForEach-Object Count",
+   "out": "6\n",
+   "errors": []
+  },
+  {
+   "line": "1..3 | Where-Object { $_ -ge 2 } | Select-Object -First 1",
+   "out": "2\n",
+   "errors": []
+  },
+  {
+   "line": "@(1..3 | Where-Object { $_ -ge 2 })[0]",
+   "out": "2\n",
+   "errors": []
+  },
+  {
+   "line": "'a','b' | ForEach-Object { $i++; \"$i $_\" }",
+   "out": "1 a\n2 b\n",
+   "errors": []
+  },
+  {
+   "line": "'b2','a10','a9' | Sort-Object",
+   "out": "a10\na9\nb2\n",
+   "errors": []
+  },
+  {
+   "line": "'B','a','b','A' | Sort-Object",
+   "out": "a\nA\nB\nb\n",
+   "errors": []
+  },
+  {
+   "line": "'B','a','b','A' | Sort-Object -Unique",
+   "out": "a\nB\n",
+   "errors": []
+  },
+  {
+   "line": "'a b','c' | ForEach-Object { $_.Split(' ') } | Measure-Object | ForEach-Object Count",
+   "out": "3\n",
+   "errors": []
+  },
+  {
+   "line": "'x','y' -join \"`n\"",
+   "out": "x\ny\n",
+   "errors": []
+  },
+  {
+   "line": "\"line1`nline2\" -split \"`n\"",
+   "out": "line1\nline2\n",
+   "errors": []
+  },
+  {
+   "line": "\"one`ttwo\" -split \"`t\"",
+   "out": "one\ntwo\n",
+   "errors": []
+  },
+  {
+   "line": "'2027-01-26T10:42:07' -split '[T:-]'",
+   "out": "2027\n01\n26\n10\n42\n07\n",
+   "errors": []
+  },
+  {
+   "line": "'C:\\Users\\noor\\file.exe' -split '\\\\' | Select-Object -Last 1",
+   "out": "file.exe\n",
+   "errors": []
+  },
+  {
+   "line": "'C:\\Users\\noor\\file.exe'.Split('\\')[-1]",
+   "out": "file.exe\n",
+   "errors": []
+  },
+  {
+   "line": "'C:\\Users\\noor' -like 'C:\\Users\\*'",
+   "out": "True\n",
+   "errors": []
+  },
+  {
+   "line": "'C:\\Users\\noor' -match 'C:\\\\Users'",
+   "out": "True\n",
+   "errors": []
+  },
+  {
+   "line": "'C:\\Users\\noor' -replace '\\\\', '/'",
+   "out": "C:/Users/noor\n",
+   "errors": []
+  },
+  {
+   "line": "'a.b' -match 'a\\.b'; 'axb' -match 'a\\.b'",
+   "out": "True\nFalse\n",
+   "errors": []
+  },
+  {
+   "line": "'AudioHelper' -match '^audio'; 'AudioHelper' -cmatch '^audio'",
+   "out": "True\nFalse\n",
+   "errors": []
+  },
+  {
+   "line": "'10.20.10.19' -match '^10\\.20\\.'; '10.20.10.19'.Split('.')[2]",
+   "out": "True\n10\n",
+   "errors": []
+  },
+  {
+   "line": "[version]'1.10' -gt [version]'1.9'",
+   "out": "True\n",
+   "errors": []
+  },
+  {
+   "line": "'x=1;y=2'.Split(';') | ForEach-Object { $_.Split('=')[1] }",
+   "out": "1\n2\n",
+   "errors": []
+  },
+  {
+   "line": "\"{0} has {1}\" -f 'Noor', (Get-Content log.txt | Where-Object { $_ -match 'noor' }).Count",
+   "out": "Noor has 3\n",
+   "errors": []
+  },
+  {
+   "line": "\"$('a','b')\"; \"$(@())|\"",
+   "out": "a b\n|\n",
+   "errors": []
+  },
+  {
+   "line": "\"`\"quoted`\"\"; 'a''b'; \"a'b\"; 'a\"b'",
+   "out": "\"quoted\"\na'b\na'b\na\"b\n",
+   "errors": []
+  },
+  {
+   "line": "\"a$(if ($true) { 'b' })c\"",
+   "out": "abc\n",
+   "errors": []
+  },
+  {
+   "line": "\"$((1,2,3).Count) items\"",
+   "out": "3 items\n",
+   "errors": []
+  },
+  {
+   "line": "\"$(1 + 1)$('x')\"",
+   "out": "2x\n",
+   "errors": []
+  },
+  {
+   "line": "\"1 + 1\"; '$(1 + 1)'",
+   "out": "1 + 1\n$(1 + 1)\n",
+   "errors": []
+  },
+  {
+   "line": "\"$x[0]\"",
+   "out": "[0]\n",
+   "errors": []
+  },
+  {
+   "line": "$x = 'a','b'; \"$x[0]\"; \"$($x[0])\"",
+   "out": "a b[0]\na\n",
+   "errors": []
+  },
+  {
+   "line": "\"percent: 50%\"; \"hash # inside\"",
+   "out": "percent: 50%\nhash # inside\n",
+   "errors": []
+  },
+  {
+   "line": "\"a\" + 1 + 2; 1 + 2 + \"3\"",
+   "out": "a12\n6\n",
+   "errors": []
+  },
+  {
+   "line": "1 + '2' * 2",
+   "out": "23\n",
+   "errors": []
+  },
+  {
+   "line": "-2 * -3; 2 - -3",
+   "out": "6\n5\n",
+   "errors": []
+  },
+  {
+   "line": "5,3 | ForEach-Object { -$_ }",
+   "out": "-5\n-3\n",
+   "errors": []
+  },
+  {
+   "line": "(5 - 3) -eq 2 -and -not (1 -eq 2)",
+   "out": "True\n",
+   "errors": []
+  },
+  {
+   "line": "!(1 -eq 2); -not 0",
+   "out": "True\nTrue\n",
+   "errors": []
+  },
+  {
+   "line": "[bool](1 -eq 1); [string]$true",
+   "out": "True\nTrue\n",
+   "errors": []
+  },
+  {
+   "line": "[int]$true + 1",
+   "out": "2\n",
+   "errors": []
+  },
+  {
+   "line": "$true + 1",
+   "out": "2\n",
+   "errors": []
+  },
+  {
+   "line": "10 -band 6; 10 -bor 5",
+   "out": "2\n15\n",
+   "errors": []
+  },
+  {
+   "line": "7 -is [int] -and 'x' -isnot [int]",
+   "out": "True\n",
+   "errors": []
+  },
+  {
+   "line": "'5' -as [int]; 'x' -as [int]; 'end'",
+   "out": "5\nend\n",
+   "errors": []
+  },
+  {
+   "line": "[datetime]::Parse('2027-01-26').Year",
+   "out": "2027\n",
+   "errors": []
+  },
+  {
+   "line": "(Get-Date '2027-01-26').AddDays(1).ToString('yyyy-MM-dd')",
+   "out": "2027-01-27\n",
+   "errors": []
+  },
+  {
+   "line": "Get-Date -Date '2027-01-26 08:05' -Format 'HH:mm'",
+   "out": "08:05\n",
+   "errors": []
+  },
+  {
+   "line": "'{0:dd MMM yyyy}' -f [datetime]'2027-01-26'",
+   "out": "26 Jan 2027\n",
+   "errors": []
+  },
+  {
+   "line": "[datetime]'2027-01-26' - [timespan]'1.00:00:00'",
+   "out": "\nMonday, January 25, 2027 12:00:00 AM\n\n",
+   "errors": []
+  },
+  {
+   "line": "([datetime]'2027-01-26 10:42:07').AddMinutes(15).ToString('T')",
+   "out": "10:57:07 AM\n",
+   "errors": []
+  },
+  {
+   "line": "[timespan]'00:07:33' | Select-Object Minutes, Seconds",
+   "out": "\nMinutes Seconds\n------- -------\n      7      33\n\n",
+   "errors": []
+  },
+  {
+   "line": "[math]::PI -gt 3.14; [int]::MaxValue",
+   "out": "True\n2147483647\n",
+   "errors": []
+  },
+  {
+   "line": "[guid]::Empty.ToString()",
+   "out": "00000000-0000-0000-0000-000000000000\n",
+   "errors": []
+  },
+  {
+   "line": "[environment]::NewLine.Length -gt 0",
+   "out": "True\n",
+   "errors": []
+  },
+  {
+   "line": "Write-Output 'a' | ForEach-Object { \"$_!\" }",
+   "out": "a!\n",
+   "errors": []
+  },
+  {
+   "line": "Write-Host 'x' -ForegroundColor Green; 'after'",
+   "out": "after\n",
+   "errors": []
+  },
+  {
+   "line": "Write-Warning 'careful'; 'after'",
+   "out": "after\n",
+   "errors": []
+  },
+  {
+   "line": "Write-Error 'bad'; 'after'",
+   "out": "after\n",
+   "errors": [
+    "bad"
+   ]
+  },
+  {
+   "line": "'a' | Tee-Object t.txt; Get-Content t.txt",
+   "out": "a\na\n",
+   "errors": []
+  },
+  {
+   "line": "'a','b' | Tee-Object -Variable v | Out-Null; $v.Count",
+   "out": "2\n",
+   "errors": []
+  },
+  {
+   "line": "Set-Content x.txt 'a'; (Get-Content x.txt).GetType().Name",
+   "out": "String\n",
+   "errors": []
+  },
+  {
+   "line": "Set-Content x.txt 'a b c'; (Get-Content x.txt).Split(' ').Count",
+   "out": "3\n",
+   "errors": []
+  },
+  {
+   "line": "Set-Content x.txt ''; (Get-Item x.txt).Length -gt 0",
+   "out": "True\n",
+   "errors": []
+  },
+  {
+   "line": "Add-Content new.txt 'first'; Get-Content new.txt",
+   "out": "first\n",
+   "errors": []
+  },
+  {
+   "line": "'one' | Out-File y.txt; 'two' | Out-File y.txt -Append; (Get-Content y.txt).Count",
+   "out": "2\n",
+   "errors": []
+  },
+  {
+   "line": "[pscustomobject]@{ A = 1 } > z.txt; (Get-Content z.txt).Count -gt 2",
+   "out": "True\n",
+   "errors": []
+  },
+  {
+   "line": "Get-ChildItem nope*; 'quiet'",
+   "out": "quiet\n",
+   "errors": []
+  },
+  {
+   "line": "Get-ChildItem nope; 'loud'",
+   "out": "loud\n",
+   "errors": [
+    "Cannot find path '~/nope' because it does not exist."
+   ]
+  },
+  {
+   "line": "Get-ChildItem -Recurse -File | Measure-Object Length -Sum | Select-Object Count, Sum",
+   "out": "\nCount     Sum\n-----     ---\n    3 152.000\n\n",
+   "errors": []
+  },
+  {
+   "line": "Get-ChildItem -Recurse | Where-Object { -not $_.PSIsContainer } | Sort-Object Length | Select-Object Name, Length",
+   "out": "\nName       Length\n----       ------\nc.log           5\nlog.txt        61\npeople.csv     86\n\n",
+   "errors": []
+  },
+  {
+   "line": "(Get-ChildItem sub).FullName -like '*c.log'",
+   "out": "True\n",
+   "errors": []
+  },
+  {
+   "line": "Get-ChildItem | Where-Object Extension -eq '.txt' | ForEach-Object BaseName",
+   "out": "log\n",
+   "errors": []
+  },
+  {
+   "line": "New-Item d1 -ItemType Directory | Select-Object Name",
+   "out": "\nName\n----\nd1\n\n",
+   "errors": []
+  },
+  {
+   "line": "New-Item log.txt; 'next'",
+   "out": "next\n",
+   "errors": [
+    "The file '~/log.txt' already exists."
+   ]
+  },
+  {
+   "line": "Remove-Item sub; Test-Path sub",
+   "out": "True\n",
+   "errors": [
+    "A command that prompts the user failed because the host program or the command type does not support user interaction. The host was attempting to request confirmation with the following message: The item at ~/sub has children and the Recurse parameter was not specified. If you continue, all children will be removed with the item. Are you sure you want to continue?"
+   ]
+  },
+  {
+   "line": "Remove-Item sub -Recurse; Test-Path sub",
+   "out": "False\n",
+   "errors": []
+  },
+  {
+   "line": "Set-Location sub; (Get-ChildItem).Name; Set-Location ..; Test-Path log.txt",
+   "out": "c.log\nTrue\n",
+   "errors": []
+  },
+  {
+   "line": "Set-Location nope; 'still here'",
+   "out": "still here\n",
+   "errors": [
+    "Cannot find path '~/nope' because it does not exist."
+   ]
+  },
+  {
+   "line": "cd sub; Test-Path ../log.txt",
+   "out": "True\n",
+   "errors": []
+  },
+  {
+   "line": "Get-Content ./log.txt | Select-Object -First 1",
+   "out": "10:41 noor ok\n",
+   "errors": []
+  },
+  {
+   "line": "Get-Content *.txt | Measure-Object | ForEach-Object Count",
+   "out": "4\n",
+   "errors": []
+  },
+  {
+   "line": "Get-Command Get-Process | Select-Object Name, CommandType",
+   "out": "\nName        CommandType\n----        -----------\nGet-Process      Cmdlet\n\n",
+   "errors": []
+  },
+  {
+   "line": "Get-Member -InputObject 'x' -Name Length | Select-Object Name",
+   "out": "\nName\n----\nLength\n\n",
+   "errors": []
+  },
+  {
+   "line": "'x' | Get-Member -Name ToUpper | ForEach-Object { \"$($_.Name) $($_.MemberType)\" }",
+   "out": "ToUpper Method\n",
+   "errors": []
+  },
+  {
+   "line": "Get-Alias gps | Select-Object Name, Definition",
+   "out": "\nName Definition\n---- ----------\ngps  Get-Process\n\n",
+   "errors": []
+  },
+  {
+   "line": "Get-Variable nope -ErrorAction SilentlyContinue; 'end'",
+   "out": "end\n",
+   "errors": []
+  },
+  {
+   "line": "New-Variable k 5; $k",
+   "out": "5\n",
+   "errors": []
+  },
+  {
+   "line": "Set-Variable k 6; $k",
+   "out": "6\n",
+   "errors": []
+  },
+  {
+   "line": "Invoke-Expression '1 + 1'",
+   "out": "2\n",
+   "errors": []
+  },
+  {
+   "line": "Get-Process -Id 999999; 'next'",
+   "out": "next\n",
+   "errors": [
+    "Cannot find a process with the process identifier 999999."
+   ]
+  },
+  {
+   "line": "Get-Process -Name nope-nope; 'next'",
+   "out": "next\n",
+   "errors": [
+    "Cannot find a process with the name \"nope-nope\". Verify the process name and call the cmdlet again."
+   ]
+  },
+  {
+   "line": "Start-Sleep -Milliseconds 1; 'awake'",
+   "out": "awake\n",
+   "errors": []
+  },
+  {
+   "line": "Measure-Command { 1 } | ForEach-Object { $_.GetType().Name }",
+   "out": "TimeSpan\n",
+   "errors": []
+  },
+  {
+   "line": ",@(1,2) | ForEach-Object { $_.Count }",
+   "out": "2\n",
+   "errors": []
+  },
+  {
+   "line": "@(,@(1,2)).Count",
+   "out": "1\n",
+   "errors": []
+  },
+  {
+   "line": "$a = @(@(1,2),@(3,4)); $a.Count; $a[1][0]",
+   "out": "2\n3\n",
+   "errors": []
+  },
+  {
+   "line": "$a, $b, $rest = 1, 2, 3, 4; $rest",
+   "out": "3\n4\n",
+   "errors": []
+  },
+  {
+   "line": "$a, $b = 'x', 'y'; $a, $b = $b, $a; \"$a$b\"",
+   "out": "yx\n",
+   "errors": []
+  },
+  {
+   "line": "[pscustomobject]@{ A = 1 } | Add-Member -NotePropertyName B -NotePropertyValue 2 -PassThru",
+   "out": "\nA B\n- -\n1 2\n\n",
+   "errors": []
+  },
+  {
+   "line": "[pscustomobject]@{ A = 1; B = 2 } | ForEach-Object { $_.PSObject.Properties.Name }",
+   "out": "A\nB\n",
+   "errors": []
+  },
+  {
+   "line": "[string]::Format('{0}-{1}', 1, 2); [string]::Concat('a', 'b')",
+   "out": "1-2\nab\n",
+   "errors": []
+  },
+  {
+   "line": "'abc' | ForEach-Object { $_.ToCharArray() } | Select-Object -First 1",
+   "out": "a\n",
+   "errors": []
+  },
+  {
+   "line": "'hello world'.Substring(0, 5).ToUpper()",
+   "out": "HELLO\n",
+   "errors": []
+  },
+  {
+   "line": "'a,b,,c'.Split(',').Count",
+   "out": "4\n",
+   "errors": []
+  },
+  {
+   "line": "'a,b' -split ','  | ForEach-Object { $_.Trim() }",
+   "out": "a\nb\n",
+   "errors": []
+  },
+  {
+   "line": "' a , b ' -split ',' | ForEach-Object { \"[$($_.Trim())]\" }",
+   "out": "[a]\n[b]\n",
+   "errors": []
+  },
+  {
+   "line": "'File.TXT'.ToLower().EndsWith('.txt')",
+   "out": "True\n",
+   "errors": []
+  },
+  {
+   "line": "'abcabc'.LastIndexOf('b'); 'abc'.Insert(1, 'X'); 'abc'.Remove(1)",
+   "out": "4\naXbc\na\n",
+   "errors": []
+  },
+  {
+   "line": "'abc' -in 'ABC'; 'abc' -cin 'ABC'",
+   "out": "True\nFalse\n",
+   "errors": []
+  },
+  {
+   "line": "1..10 | Where-Object { $_ % 2 -eq 0 } | Sort-Object -Descending | Select-Object -First 2",
+   "out": "10\n8\n",
+   "errors": []
+  }
+ ]
+}

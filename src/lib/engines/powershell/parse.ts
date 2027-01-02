@@ -6,7 +6,7 @@ import { type Arg, type Node, type Param, PsError } from './types.ts';
  * expression. Both live in this one parser, which works letter by letter.
  */
 const word = /[A-Za-z0-9_]/;
-const compare = ['eq', 'ne', 'gt', 'ge', 'lt', 'le', 'like', 'notlike', 'match', 'notmatch', 'contains', 'notcontains', 'in', 'notin', 'replace', 'split', 'join', 'is', 'isnot'];
+const compare = ['eq', 'ne', 'gt', 'ge', 'lt', 'le', 'like', 'notlike', 'match', 'notmatch', 'contains', 'notcontains', 'in', 'notin', 'replace', 'split', 'join', 'is', 'isnot', 'as', 'band', 'bor', 'bxor'];
 const unit: Record<string, number> = { kb: 1024, mb: 1024 ** 2, gb: 1024 ** 3, tb: 1024 ** 4 };
 const escapes: Record<string, string> = { n: '\n', t: '\t', r: '\r', 0: '\0', a: '', b: '\b' };
 
@@ -90,10 +90,11 @@ export function parse(source: string): { body: Node[]; params: Param[] } {
     for (;;) {
       skip(true);
       if (eat(')')) return out;
-      while (s[i] === '[') { let deep = 0; do { if (s[i] === '[') deep++; if (s[i] === ']') deep--; i++; } while (deep && i < s.length); skip(true); }
+      let type = '';
+      while (s[i] === '[') { type = /^\[([\w.]+(?:\[\])?)\]/.exec(s.slice(i, i + 60))?.[1]?.toLowerCase() ?? type; let deep = 0; do { if (s[i] === '[') deep++; if (s[i] === ']') deep--; i++; } while (deep && i < s.length); skip(true); }
       if (s[i] !== '$') fail("Missing ')' in the list of parameters.");
       i++;
-      const p: Param = { name: name() };
+      const p: Param = { name: name(), ...(type ? { type } : {}) };
       skip(true);
       if (eat('=')) { skip(true); p.value = noComma(); }
       out.push(p);
@@ -122,9 +123,13 @@ export function parse(source: string): { body: Node[]; params: Param[] } {
       i += m[0].length;
       const type = m[1]!.toLowerCase().replace(/^system\./, '');
       if (eat('::')) { const n = name(); return { t: 'static', type, name: n, args: s[i] === '(' ? list() : null }; }
+      const before = i;
+      skip();
+      // [int] alone names the type, as in: 5 -is [int]
+      if (i >= s.length || /[\n;)|},]/.test(s[i]!) || /^-(?:and|or|xor)\b/i.test(rest(5))) { i = before; return { t: 'cast', to: type + (m[2] ?? ''), of: null }; }
       return { t: 'cast', to: type + (m[2] ?? ''), of: unary() };
     }
-    const num = /^(0x[0-9a-f]+|\d+(?:\.\d+)?|\.\d+)(kb|mb|gb|tb)?(?!\w)/i.exec(s.slice(i, i + 30));
+    const num = /^(0x[0-9a-f]+|(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?)(kb|mb|gb|tb)?(?!\w)/i.exec(s.slice(i, i + 30));
     if (num) { i += num[0].length; return { t: 'lit', v: Number(num[1]) * (num[2] ? unit[num[2].toLowerCase()]! : 1) }; }
     return fail(`Unexpected token '${/^\S+/.exec(s.slice(i))![0]}' in expression or statement.`);
   }
@@ -173,7 +178,9 @@ export function parse(source: string): { body: Node[]; params: Param[] } {
     return after(primary());
   }
   function comma(): Node {
-    if (s[i] === ',') i++;
+    skip();
+    // A comma in front makes a list with one thing in it.
+    if (s[i] === ',') { i++; return { t: 'array', items: [unary()] }; }
     const first = unary();
     const items = [first];
     for (;;) { const back = i; skip(); if (s[i] !== ',') { i = back; break; } i++; skip(true); items.push(unary()); }
@@ -192,7 +199,7 @@ export function parse(source: string): { body: Node[]; params: Param[] } {
     }
   };
   const minus = (names: string[]) => () => { const m = /^-(c|i)?([a-z]+)\b/i.exec(s.slice(i, i + 16)); const all = m && names.includes((m[1] ?? '').toLowerCase() + m[2]!.toLowerCase()) ? (m[1] ?? '').toLowerCase() + m[2]!.toLowerCase() : m && names.includes(m[2]!.toLowerCase()) ? (m[1]?.toLowerCase() === 'c' ? 'c' : '') + m[2]!.toLowerCase() : null; if (all) i += m![0].length; return all; };
-  const signs = (chars: string) => () => (chars.includes(s[i] ?? '\0') && s[i + 1] !== '=' && !(s[i] === '-' && /[A-Za-z]/.test(s[i + 1] ?? '')) ? s[i++]! : null);
+  const signs = (chars: string) => () => (chars.includes(s[i] ?? '\0') && s[i + 1] !== '=' && !(s[i] === s[i + 1] && '+-'.includes(s[i]!) && /^(?:\+\+|--)\s*(?:[;)}|\n]|$)/.test(rest(12))) && !(s[i] === '-' && /[A-Za-z]/.test(s[i + 1] ?? '')) ? s[i++]! : null);
   const tower = (base: () => Node) => {
     const range = level(base, () => (rest(2) === '..' ? (i += 2, '..') : null));
     const format = level(range, minus(['f']));
@@ -248,6 +255,8 @@ export function parse(source: string): { body: Node[]; params: Param[] } {
       if (c === undefined || '\n;|)}'.includes(c)) break;
       if (/^(\d?>|\*>)/.test(rest(2))) break;
       if (c === '&') fail("The ampersand (&) is not allowed here. To run two commands, use a semicolon.");
+      const splat = /^@([A-Za-z_]\w*)/.exec(s.slice(i, i + 40));
+      if (splat) { i += splat[0].length; args.push({ splat: splat[1]! }); continue; }
       const flag = /^-([A-Za-z_][\w]*)(:)?/.exec(s.slice(i, i + 60));
       if (flag) { i += flag[0].length; if (flag[2]) { skip(); args.push({ flag: flag[1]!, value: argument() }); } else args.push({ flag: flag[1]! }); } else args.push({ value: argument() });
       if (i === here) fail(`Unexpected token '${c}' in expression or statement.`);
@@ -255,7 +264,7 @@ export function parse(source: string): { body: Node[]; params: Param[] } {
     return { t: 'cmd', name: called, args, at: s.slice(from, i).trim() };
   }
 
-  const startsExpression = () => /^(?:[$"'([{!@]|-?\d|-not\b|-join\b|,)/i.test(s.slice(i, i + 8)) && !/^\d+[A-Za-z]/.test(s.slice(i, i + 8).replace(/^\d+(kb|mb|gb)\b/i, '0'));
+  const startsExpression = () => /^(?:[$"'([{!@]|-?\d|-[$(]|-not\b|-join\b|,)/i.test(s.slice(i, i + 8)) && !/^\d+[A-Za-z]/.test(s.slice(i, i + 24).replace(/^(?:0x[0-9a-f]+|\d+(?:\.\d+)?(?:kb|mb|gb|tb|e\d+))(?!\w)/i, '0'));
   function pipeline(): Node {
     skip();
     const steps: Node[] = [startsExpression() ? expression() : command()];
@@ -274,7 +283,7 @@ export function parse(source: string): { body: Node[]; params: Param[] } {
   }
 
   const body = (): Node[] => { need('{', 'to open the block'); const b = statements('}'); need('}', 'at the end of the block'); return b; };
-  const inBrackets = (): Node => { need('(', 'after the keyword'); skip(true); const n = pipeline(); need(')', 'in the expression'); return n; };
+  const inBrackets = (): Node => { need('(', 'after the keyword'); skip(true); const n = statement(); need(')', 'in the expression'); return n; };
 
   function statement(): Node {
     const w = peekWord();
@@ -302,6 +311,58 @@ export function parse(source: string): { body: Node[]; params: Param[] } {
       need(')', 'after the foreach list');
       return { t: 'each', name: n, of, body: body() };
     }
+    if (w === 'for' && /^for\s*\(/i.test(rest(12))) {
+      i = s.indexOf('(', i) + 1;
+      const part = (end: string): Node | null => { skip(); const n = s[i] === end ? null : statement(); skip(true); return n; };
+      const start = s[i] === ';' ? null : part(';');
+      eat(';'); skip();
+      const test = s[i] === ';' ? null : part(';');
+      eat(';'); skip();
+      const step = part(')');
+      need(')', 'after the for loop');
+      return { t: 'for', start, test, step, body: body() };
+    }
+    if (w === 'do' && /[\s{]/.test(key)) {
+      i += 2;
+      const b = body();
+      skip(true);
+      const how = peekWord();
+      if (how !== 'while' && how !== 'until') fail('The while or until keyword was not found after the do block.');
+      i += 5;
+      return { t: 'do', body: b, test: inBrackets(), until: how === 'until' };
+    }
+    if (w === 'switch' && /[\s(]/.test(key)) {
+      i += 6;
+      let how = '';
+      for (;;) { skip(); const f = /^-(wildcard|regex|exact|casesensitive)\b/i.exec(s.slice(i, i + 16)); if (!f) break; i += f[0].length; how = f[1]!.toLowerCase(); }
+      const on = inBrackets();
+      need('{', 'to open the switch');
+      const arms: [Node | null, Node[]][] = [];
+      for (;;) {
+        skip(true);
+        if (eat('}')) return { t: 'switch', how, on, arms };
+        if (i >= s.length) fail("Missing closing '}' in the switch statement.");
+        if (/^default\b/i.test(rest(8))) { i += 7; arms.push([null, body()]); } else { const c = s[i]!; const test = '$"\'({'.includes(c) ? unary() : bare(); arms.push([test, body()]); }
+      }
+    }
+    if ((w === 'begin' || w === 'process' || w === 'end') && /^\s*\{/.test(s.slice(i + w.length, i + w.length + 20))) { i += w.length; return { t: 'named', when: w, body: body() }; }
+    if (w === 'try' && /[\s{]/.test(key)) {
+      i += 3;
+      const b = body();
+      let fix: Node[] | null = null;
+      let last: Node[] | null = null;
+      for (;;) {
+        const back = i;
+        skip(true);
+        const next = peekWord();
+        if (next === 'catch' && !fix) { i += 5; skip(true); while (s[i] === '[') { i = s.indexOf(']', i) + 1; if (!i) fail('Missing ] after the type name.'); skip(true); } fix = body(); continue; }
+        if (next === 'finally' && !last) { i += 7; last = body(); continue; }
+        i = back;
+        if (!fix && !last) fail('The Try statement is missing its Catch or Finally block.');
+        return { t: 'try', body: b, fix, last };
+      }
+    }
+    if (w === 'throw' && !/[\w-]/.test(key)) { i += 5; skip(); return { t: 'throw', value: i >= s.length || '\n;}'.includes(s[i]!) ? null : pipeline() }; }
     if (w === 'while' && /[\s(]/.test(key)) { i += 5; const test = inBrackets(); return { t: 'while', test, body: body() }; }
     if (w === 'function' && /\s/.test(key)) {
       i += 8; skip();
@@ -319,8 +380,10 @@ export function parse(source: string): { body: Node[]; params: Param[] } {
     if ((w === 'break' || w === 'continue') && !/[\w-]/.test(key)) { i += w.length; return { t: 'jump', how: w }; }
     const first = pipeline();
     skip();
-    const op = /^(\+=|-=|=)(?!=)/.exec(rest(3))?.[1];
-    if (op && ['var', 'prop', 'index', 'cast'].includes(first.t)) { i += op.length; skip(true); return { t: 'set', to: first.t === 'cast' ? first.of! : first, op, value: statement() }; }
+    const bump = /^(\+\+|--)/.exec(rest(2));
+    if (bump && (first.t === 'var' || first.t === 'prop' || first.t === 'index')) { i += 2; return { t: 'bump', to: first, by: bump[1] === '++' ? 1 : -1 }; }
+    const op = /^(\+=|-=|\*=|\/=|=)(?!=)/.exec(rest(3))?.[1];
+    if (op && (['var', 'prop', 'index', 'cast'].includes(first.t) || (op === '=' && first.t === 'array' && first.items.every((x) => x.t === 'var')))) { i += op.length; skip(true); return { t: 'set', to: first.t === 'cast' ? first.of! : first, op, value: statement() }; }
     return first;
   }
 
@@ -332,7 +395,7 @@ export function parse(source: string): { body: Node[]; params: Param[] } {
       if (s[i] === '}' || s[i] === ')') fail(`Unexpected token '${s[i]}' in expression or statement.`);
       out.push(statement());
       skip();
-      if (i < s.length && !'\n;'.includes(s[i]!) && s[i] !== until && out.at(-1)!.t !== 'if' && out.at(-1)!.t !== 'each' && out.at(-1)!.t !== 'while' && out.at(-1)!.t !== 'function') fail(`Unexpected token '${/^\S+/.exec(s.slice(i))![0]}' in expression or statement.`);
+      if (i < s.length && !'\n;'.includes(s[i]!) && s[i] !== until && !['if', 'each', 'while', 'function', 'for', 'do', 'switch', 'try', 'named'].includes(out.at(-1)!.t)) fail(`Unexpected token '${/^\S+/.exec(s.slice(i))![0]}' in expression or statement.`);
     }
   }
 

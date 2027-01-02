@@ -12,7 +12,7 @@ import { at, callMethod, cast, listOf, member, num, operate, own, statics, text,
 type Scope = { vars: Map<string, Value>; up: Scope | null };
 type Screen = { value: Value } | { text: string };
 type Fn = { name: string; params: Param[]; body: Node[] };
-type Shell = { scope: Scope; root: Scope; functions: Map<string, Fn>; screen: Screen[]; used: string[]; steps: number; quiet: number; stop: boolean; clear: boolean; failed: boolean };
+type Shell = { scope: Scope; root: Scope; functions: Map<string, Fn>; screen: Screen[]; used: string[]; steps: number; quiet: number; stop: boolean; clear: boolean; failed: boolean; /** For $?: did the last command work? */ good: boolean };
 
 /** What a command gets: its parameters, what came down the pipe, and the computer. */
 export type Ctx = {
@@ -31,6 +31,8 @@ export type Ctx = {
 };
 export type Cmd = { /** "Name:0 Id Force?" : a number is a position, and ? marks a switch. */ params: string; help: string; example?: string; module?: string; run: (c: Ctx) => Value | Value[] | void };
 
+const kindOf = (m: string) => (/is not recognized/.test(m) ? 'CommandNotFoundException' : /Cannot find path/.test(m) ? 'ItemNotFoundException' : 'RuntimeException');
+
 class Leave extends Error { how: 'return' | 'break' | 'continue' | 'exit'; constructor(how: Leave['how']) { super(how); this.how = how; } }
 
 export const commands: Record<string, Cmd> = { ...objectCommands, ...fileCommands, ...computerCommands, ...directoryCommands };
@@ -45,7 +47,7 @@ function lookupVar(sh: Shell, w: PsWorld, raw: string): Value {
   const short = n.replace(/^(global|script|local|using):/, '');
   for (let s: Scope | null = sh.scope; s; s = s.up) if (s.vars.has(short)) return s.vars.get(short)!;
   const fixed: Record<string, () => Value> = {
-    true: () => true, false: () => false, null: () => null, home: () => w.home, pwd: () => new Obj('System.Management.Automation.PathInfo', { Path: w.cwd }, w.cwd), '?': () => !sh.failed, pid: () => 6120,
+    true: () => true, false: () => false, null: () => null, home: () => w.home, pwd: () => new Obj('System.Management.Automation.PathInfo', { Path: w.cwd }, w.cwd), '?': () => sh.good, pid: () => 6120,
     psversiontable: () => { const t = new Table(); for (const [k, v] of [['PSVersion', '5.1.26200.7462'], ['PSEdition', 'Desktop'], ['CLRVersion', '4.0.30319.42000'], ['WSManStackVersion', '3.0']] as const) t.set(k, v); return t; },
     errorview: () => 'NormalView', erroractionpreference: () => 'Continue',
   };
@@ -58,7 +60,7 @@ export const environment = (w: PsWorld): Record<string, string> => {
 
 function evaluator(sh: Shell, w: PsWorld) {
   const step = () => { if (++sh.steps > 60_000) throw new PsError('This has run for a very long time, so the practice computer stopped it. Does a loop never end?'); };
-  const error = (message: string) => { if (sh.quiet && !sh.stop) return; sh.failed = true; if (sh.stop) throw new PsError(message); sh.screen.push({ text: message }); };
+  const error = (message: string) => { sh.good = false; if (sh.quiet && !sh.stop) return; sh.failed = true; if (sh.stop) throw new PsError(message); sh.screen.push({ text: message }); };
   const setVar = (raw: string, v: Value) => {
     const n = raw.toLowerCase();
     if (['true', 'false', 'null', 'home', 'pid', 'psversiontable'].includes(n)) throw new PsError(`Cannot overwrite variable ${raw} because it is read-only or constant.`);
@@ -78,7 +80,9 @@ function evaluator(sh: Shell, w: PsWorld) {
       case 'sub': return unwrap(gather(n.body));
       case 'hash': { const t = new Table(); for (const [k, v] of n.pairs) t.set(text(value(k)), value(v)); return t; }
       case 'block': return new Block(n.body, n.params, n.source);
-      case 'cast': if (!n.of) return n.to; if (n.to === 'datetime') return toDate(value(n.of)); return cast(n.to, value(n.of));
+      case 'cast': if (!n.of) return n.to;
+        // [int][char]'A' asks for the number of a letter.
+        if (/^int/.test(n.to) && n.of.t === 'cast' && n.of.to === 'char') return text(value(n.of)).charCodeAt(0); if (n.to === 'datetime') return toDate(value(n.of)); return cast(n.to, value(n.of));
       case 'not': return !truthy(value(n.of));
       case 'neg': return -num(value(n.of));
       case 'join': return listOf(value(n.of)).map(text).join('');
@@ -101,6 +105,8 @@ function evaluator(sh: Shell, w: PsWorld) {
         const from = (i: number): Value => { const l = typeof v === 'string' ? [...v] : listOf(v); return l.at(i) ?? null; };
         return Array.isArray(k) ? k.map((x) => from(num(x))) : from(num(k));
       }
+      // ($x = 5) gives the value it has just stored.
+      case 'set': statement(n, () => {}); return n.to.t === 'array' ? n.to.items.map(value) : value(n.to);
       default: return unwrap(gather([n]));
     }
   };
@@ -112,11 +118,13 @@ function evaluator(sh: Shell, w: PsWorld) {
     step();
     switch (n.t) {
       case 'set': {
-        const right = unwrap(gather([n.value]));
+        if (n.value.t === 'set') statement(n.value, emit); // $a = $b = 3
+        const right = n.value.t === 'set' ? value(n.value.to) : unwrap(gather([n.value]));
         // @( ) stays a list, even with one thing in it or none.
         const keep = n.value.t === 'list' || n.value.t === 'array' ? listOf(right) : right;
         const before = n.op === '=' ? null : value(n.to);
         const v = n.op === '=' ? keep : operate(n.op[0]!, before, right, () => {});
+        if (n.to.t === 'array') { const all = listOf(v); const last = n.to.items.length - 1; n.to.items.forEach((x, k) => x.t === 'var' && setVar(x.name, k < last ? (all[k] ?? null) : unwrap(all.slice(k)))); return; }
         if (n.to.t === 'var') setVar(n.to.name, v);
         else if (n.to.t === 'prop' || n.to.t === 'index') {
           const on = value(n.to.of);
@@ -131,6 +139,34 @@ function evaluator(sh: Shell, w: PsWorld) {
       case 'if': for (const [test, then] of n.arms) if (truthy(value(test))) return exec(then, emit); if (n.other) exec(n.other, emit); return;
       case 'each': for (const v of listOf(value(n.of))) { sh.scope.vars.set(n.name.toLowerCase(), v); if (!looped(() => exec(n.body, emit))) break; } return;
       case 'while': while (truthy(value(n.test))) { step(); if (!looped(() => exec(n.body, emit))) break; } return;
+      case 'for': if (n.start) statement(n.start, () => {}); while (!n.test || truthy(value(n.test))) { step(); if (!looped(() => exec(n.body, emit))) break; if (n.step) statement(n.step, () => {}); } return;
+      case 'do': do { step(); if (!looped(() => exec(n.body, emit))) break; } while (truthy(value(n.test)) !== n.until); return;
+      case 'bump': return statement({ t: 'set', to: n.to, op: n.by > 0 ? '+=' : '-=', value: { t: 'lit', v: 1 } }, emit);
+      case 'named': return exec(n.body, emit);
+      case 'switch': {
+        for (const v of listOf(value(n.on))) {
+          const had = sh.scope.vars.get('_');
+          sh.scope.vars.set('_', v);
+          let hit = false;
+          const go = looped(() => { for (const [test, then] of n.arms) { const t = test && value(test); if (test ? (t instanceof Block ? truthy(unwrap(gather(t.body))) : truthy(operate({ wildcard: 'like', regex: 'match', casesensitive: 'ceq' }[n.how] ?? 'eq', v, t, () => {}))) : !hit) { hit = true; exec(then, emit); } } });
+          if (had === undefined) sh.scope.vars.delete('_'); else sh.scope.vars.set('_', had);
+          if (!go) break;
+        }
+        return;
+      }
+      case 'try': {
+        const stopped = sh.stop;
+        const scope = sh.scope;
+        try { exec(n.body, emit); } catch (e) {
+          if (!(e instanceof PsError) || !n.fix) throw e;
+          sh.stop = stopped; sh.scope = scope; sh.failed = false;
+          const had = sh.scope.vars.get('_');
+          sh.scope.vars.set('_', new Obj('System.Management.Automation.ErrorRecord', { Exception: new Obj(`System.Management.Automation.${kindOf(e.message)}`, { Message: e.message }, e.message) }, e.message));
+          try { exec(n.fix, emit); } finally { if (had === undefined) sh.scope.vars.delete('_'); else sh.scope.vars.set('_', had); }
+        } finally { if (n.last) exec(n.last, emit); }
+        return;
+      }
+      case 'throw': throw new PsError(n.value ? text(value(n.value)) : 'ScriptHalted');
       case 'function': sh.functions.set(n.name.toLowerCase(), { name: n.name, params: n.params, body: n.body }); return;
       case 'return': if (n.value) statement(n.value, emit); throw new Leave('return');
       case 'jump': throw new Leave(n.how);
@@ -156,7 +192,14 @@ function evaluator(sh: Shell, w: PsWorld) {
     commands[n.to.add ? 'Add-Content' : 'Out-File']!.run(context(n.to.add ? 'Add-Content' : 'Out-File', [{ value: { t: 'lit', v: file } }], n.to.add ? [render(flow)] : flow, true));
   };
 
-  const command = (n: Extract<Node, { t: 'cmd' }>, input: Value[], piped: boolean, emit: (v: Value) => void): void => {
+  /** @name spreads a table into parameters. */
+  const spreadOut = (args: Arg[]): Arg[] => args.flatMap((a): Arg[] => {
+    if (!('splat' in a)) return [a];
+    const v = lookupVar(sh, w, a.splat);
+    return v instanceof Table ? [...v.entries.values()].map(([flag, x]) => ({ flag, value: { t: 'lit', v: x } })) : listOf(v).map((x) => ({ value: { t: 'lit', v: x } }));
+  });
+  const command = (given: Extract<Node, { t: 'cmd' }>, input: Value[], piped: boolean, emit: (v: Value) => void): void => {
+    const n = given.args.some((a) => 'splat' in a) ? { ...given, args: spreadOut(given.args) } : given;
     const called = value(n.name);
     if (called instanceof Block) { call(called.params, called.body, n.args, input, emit, null); return; }
     const name = text(called);
@@ -168,8 +211,10 @@ function evaluator(sh: Shell, w: PsWorld) {
     if (real) {
       const c = context(real, n.args, input, piped);
       sh.used.push(real);
-      const quiet = /^(silentlycontinue|ignore|0)$/i.test(c.str('ErrorAction'));
-      const stop = /^stop$/i.test(c.str('ErrorAction'));
+      const wish = c.str('ErrorAction') || text(lookupVar(sh, w, 'ErrorActionPreference'));
+      const quiet = /^(silentlycontinue|ignore|0)$/i.test(wish);
+      const stop = /^stop$/i.test(wish);
+      sh.good = true;
       sh.quiet += quiet ? 1 : 0;
       const before = sh.stop;
       if (stop) sh.stop = true;
@@ -200,19 +245,22 @@ function evaluator(sh: Shell, w: PsWorld) {
         const p = params.find((x) => x.name.toLowerCase() === a.flag.toLowerCase()) ?? params.find((x) => x.name.toLowerCase().startsWith(a.flag.toLowerCase()));
         if (!p) { free.push(`-${a.flag}`); continue; }
         const next = args[k + 1];
-        const v = a.value ? value(a.value) : next && !('flag' in next) ? (k++, value(next.value)) : true;
+        const v = a.value ? value(a.value) : p.type === 'switch' ? true : next && 'value' in next && !('flag' in next) ? (k++, value(next.value)) : true;
         scope.vars.set(p.name.toLowerCase(), v);
         given.add(p.name);
-      } else free.push(value(a.value));
+      } else if ('value' in a) free.push(value(a.value));
     }
-    for (const p of params) if (!given.has(p.name)) { const v = free.length ? free.shift()! : undefined; if (v !== undefined) { scope.vars.set(p.name.toLowerCase(), v); given.add(p.name); } }
+    for (const p of params) if (!given.has(p.name) && p.type !== 'switch') { const v = free.length ? free.shift()! : undefined; if (v !== undefined) { scope.vars.set(p.name.toLowerCase(), v); given.add(p.name); } }
     scope.vars.set('args', free);
     scope.vars.set('input', input);
     sh.scope = scope;
     depth++;
     try {
       if (depth > 60) throw new PsError('The script failed due to call depth overflow.');
-      for (const p of params) if (!given.has(p.name)) scope.vars.set(p.name.toLowerCase(), p.value ? value(p.value) : null); exec(body, emit); } catch (e) { if (!(e instanceof Leave) || !(e.how === 'return' || (e.how === 'exit' && kind === 'script'))) throw e; } finally { sh.scope = up; depth--; }
+      for (const p of params) if (!given.has(p.name)) scope.vars.set(p.name.toLowerCase(), p.value ? value(p.value) : p.type === 'switch' ? false : null);
+      for (const p of params) if (p.type && p.type !== 'switch' && scope.vars.get(p.name.toLowerCase()) !== null) scope.vars.set(p.name.toLowerCase(), cast(p.type.replace(/^system\./, ''), scope.vars.get(p.name.toLowerCase())!));
+      if (!body.some((x) => x.t === 'named')) exec(body, emit);
+      else for (const when of ['begin', 'process', 'end'] as const) for (const part of body) if (part.t === 'named' && part.when === when) { if (when !== 'process') exec(part.body, emit); else for (const v of input.length ? input : [null]) { scope.vars.set('_', v); looped(() => exec(part.body, emit)); } } } catch (e) { if (!(e instanceof Leave) || !(e.how === 'return' || (e.how === 'exit' && kind === 'script'))) throw e; } finally { sh.scope = up; depth--; }
   };
   let depth = 0;
 
@@ -222,7 +270,7 @@ function evaluator(sh: Shell, w: PsWorld) {
     const free: Value[] = [];
     for (let k = 0; k < args.length; k++) {
       const a = args[k]!;
-      if (!('flag' in a)) { free.push(value(a.value)); continue; }
+      if (!('flag' in a)) { if ('value' in a) free.push(value(a.value)); continue; }
       const f = a.flag.toLowerCase();
       const hits = known.filter((p) => p.name.toLowerCase() === f);
       const p = hits[0] ?? (() => { const some = known.filter((x) => x.name.toLowerCase().startsWith(f)); if (some.length > 1) throw new PsError(`Parameter cannot be processed because the parameter name '${a.flag}' is ambiguous. Possible matches include: ${some.map((x) => `-${x.name}`).join(' ')}.`); return some[0]; })() ?? (f === 'ea' ? known.find((x) => x.name === 'ErrorAction') : undefined);
@@ -230,10 +278,10 @@ function evaluator(sh: Shell, w: PsWorld) {
       const next = args[k + 1];
       if (p.flag) got.set(p.name, a.value ? truthy(value(a.value)) : true);
       else if (a.value) got.set(p.name, value(a.value));
-      else if (next && !('flag' in next)) { k++; got.set(p.name, value(next.value)); } else throw new PsError(`${name} : Missing an argument for parameter '${p.name}'. Specify a parameter of type 'System.String' and try again.`);
+      else if (next && 'value' in next && !('flag' in next)) { k++; got.set(p.name, value(next.value)); } else throw new PsError(`${name} : Missing an argument for parameter '${p.name}'. Specify a parameter of type 'System.String' and try again.`);
     }
     const places = known.filter((p) => p.place >= 0 && !got.has(p.name)).sort((a, b) => a.place - b.place);
-    for (const v of free) { const p = places.shift(); if (!p) { if (!/^[A-Z]/.test(name)) { got.set('rest', [...listOf(got.get('rest')), v]); continue; } throw new PsError(`${name} : A positional parameter cannot be found that accepts argument '${text(v)}'.`); } got.set(p.name, v); }
+    for (const v of free) { const p = places.shift(); if (!p) { if (!/^[A-Z]/.test(name) || name === 'Write-Output') { got.set('rest', [...listOf(got.get('rest')), v]); continue; } throw new PsError(`${name} : A positional parameter cannot be found that accepts argument '${text(v)}'.`); } got.set(p.name, v); }
     return {
       w, name, input, piped, sh, commands,
       has: (n) => got.has(n) && got.get(n) !== false, raw: (n) => got.get(n) ?? null, str: (n, other = '') => (got.has(n) ? text(got.get(n)) : other), strs: (n) => listOf(got.get(n)).map(text), num: (n, other = 0) => (got.has(n) ? num(got.get(n)) : other),
@@ -265,7 +313,7 @@ const shells = new WeakMap<PsWorld, Shell>();
 /** Runs what was typed. The computer changes in place, and variables stay for the next line. */
 export function runPs(line: string, w: PsWorld): Run {
   let sh = shells.get(w);
-  if (!sh) { const root: Scope = { vars: new Map(), up: null }; sh = { scope: root, root, functions: new Map(), screen: [], used: [], steps: 0, quiet: 0, stop: false, clear: false, failed: false }; shells.set(w, sh); }
+  if (!sh) { const root: Scope = { vars: new Map(), up: null }; sh = { scope: root, root, functions: new Map(), screen: [], used: [], steps: 0, quiet: 0, stop: false, clear: false, failed: false, good: true }; shells.set(w, sh); }
   Object.assign(sh, { scope: sh.root, screen: [], used: [], steps: 0, quiet: 0, stop: false, clear: false });
   const typed = line.trim();
   if (typed) w.history.push(typed);

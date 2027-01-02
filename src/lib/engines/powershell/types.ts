@@ -17,7 +17,10 @@ export class Block { body: Node[]; params: Param[]; source: string; constructor(
 /** @{ Name = 'x' } */
 export class Table { entries: Map<string, [string, Value]> = new Map(); get(k: string) { return this.entries.get(k.toLowerCase())?.[1] ?? null; } set(k: string, v: Value) { this.entries.set(k.toLowerCase(), [this.entries.get(k.toLowerCase())?.[0] ?? k, v]); } }
 
-export type Param = { name: string; value?: Node };
+/** A name from a fixed list, such as Running or Stopped. Windows keeps a number behind it, and sorts by that number. */
+export const choice = (name: string, number: number) => new Obj('Enum', {}, name, number);
+
+export type Param = { name: string; type?: string; value?: Node };
 /** The parsed form of a line. */
 export type Node =
   | { t: 'lit'; v: Value } | { t: 'text'; parts: (string | Node)[] } | { t: 'var'; name: string }
@@ -26,8 +29,9 @@ export type Node =
   | { t: 'op'; op: string; a: Node; b: Node } | { t: 'prop'; of: Node; name: Node } | { t: 'call'; of: Node; name: string; args: Node[] } | { t: 'static'; type: string; name: string; args: Node[] | null } | { t: 'index'; of: Node; at: Node }
   | { t: 'cmd'; name: Node; args: Arg[]; at: string } | { t: 'pipe'; steps: Node[]; to?: { file: Node; add: boolean }; /** 2> sends the errors away. */ quiet?: boolean }
   | { t: 'set'; to: Node; op: string; value: Node } | { t: 'if'; arms: [Node, Node[]][]; other: Node[] | null } | { t: 'each'; name: string; of: Node; body: Node[] } | { t: 'while'; test: Node; body: Node[] }
+  | { t: 'for'; start: Node | null; test: Node | null; step: Node | null; body: Node[] } | { t: 'do'; body: Node[]; test: Node; until: boolean } | { t: 'switch'; how: string; on: Node; arms: [Node | null, Node[]][] } | { t: 'named'; when: 'begin' | 'process' | 'end'; body: Node[] } | { t: 'try'; body: Node[]; fix: Node[] | null; last: Node[] | null } | { t: 'throw'; value: Node | null } | { t: 'bump'; to: Node; by: number }
   | { t: 'function'; name: string; params: Param[]; body: Node[] } | { t: 'return'; value: Node | null } | { t: 'jump'; how: 'break' | 'continue' };
-export type Arg = { flag: string; value?: Node } | { value: Node };
+export type Arg = { flag: string; value?: Node } | { value: Node } | { splat: string };
 
 /** A folder, a file, or a registry key. All three sit in one tree, one drive for each top name. */
 export type Ace = { who: string; rights: 'F' | 'M' | 'RX' | 'R' | 'W'; deny?: boolean; inherited?: boolean };

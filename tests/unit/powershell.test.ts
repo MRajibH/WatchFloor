@@ -1,36 +1,48 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { lanternfishDomain } from '@content/datasets/directory.ts';
 import { adminDesk, windowsPc } from '@content/datasets/windows-pc.ts';
 import { controllerEvents, laptopEvents } from '@content/datasets/windows-events.ts';
 import { EventFilterError, filterEvents, idTest, message } from '@/lib/engines/events.ts';
+import { render } from '@/lib/engines/powershell/format.ts';
 import { commands, runPs } from '@/lib/engines/powershell/run.ts';
+import { file, folder } from '@/lib/engines/powershell/tree.ts';
+import type { Item } from '@/lib/engines/powershell/types.ts';
+import answers from './powershell-answers.json' with { type: 'json' };
+import files from './powershell-files.json' with { type: 'json' };
 
 const pc = () => windowsPc({ ad: lanternfishDomain(), events: laptopEvents });
 /** Runs lines on one fresh computer and gives the text of the last one. */
 const say = (...lines: string[]) => { const w = pc(); let out = ''; for (const l of lines) out = runPs(l, w).out.trim(); return out; };
 
 /**
- * What the language does, taken from Microsoft's "about_" help pages.
- * Each pair is a line and the text that Windows PowerShell 5.1 shows for it.
+ * 549 lines and what the real PowerShell 7.6 answered (scripts/record-powershell.ts).
+ * The practice computer plays Windows PowerShell 5.1, so a few answers are different on purpose.
  */
-const language: [string, string][] = [
-  ['1 + 2 * 3', '7'], ['10 / 4', '2.5'], ['7 % 3', '1'], ['2kb', '2048'], ["'a' + 1", 'a1'], ['1..4', '1\n2\n3\n4'], ['(1..4).Count', '4'], ['-5 + 2', '-3'], ["'ab' * 3", 'ababab'],
-  ["'Abc' -eq 'aBC'", 'True'], ["'Abc' -ceq 'aBC'", 'False'], ["'server01' -like 'server*'", 'True'], ["'server01' -match '\\d+'; $Matches[0]", 'True\n01'], ['5 -gt 3 -and 2 -gt 3', 'False'], ['-not $true', 'False'], ['!$false', 'True'],
-  ['1,2,3,4 -gt 2', '3\n4'], ['1,2,3 -contains 2', 'True'], ["'b' -in 'a','b'", 'True'], ["'a-b-c' -split '-'", 'a\nb\nc'], ["'a','b' -join '+'", 'a+b'], ["'cat' -replace 'c', 'b'", 'bat'], ["'2027-01-26' -replace '(\\d+)-(\\d+)-(\\d+)', '$3.$2.$1'", '26.01.2027'],
-  ['$x = 5; "x is $x"', 'x is 5'], ["$x = 5; 'x is $x'", 'x is $x'], ['$p = Get-Process lsass; "Id $($p.Id)"', 'Id 804'], ['"tab`tend"', 'tab\tend'], ['"say ""hi"""', 'say "hi"'], ["'it''s'", "it's"], ['"cost: `$5"', 'cost: $5'],
-  ['$a = @(); $a += 1; $a += 2; $a.Count', '2'], ['$a = 1,2,3; $a[0]; $a[-1]', '1\n3'], ['@(5).Count', '1'], ['$null -eq $nothing', 'True'], ['$h = @{ a = 1; b = 2 }; $h.b; $h["a"]; $h.Count', '2\n1\n2'],
-  ['if (2 -gt 1) { "yes" } else { "no" }', 'yes'], ['if (0) { "yes" } elseif ("") { "maybe" } else { "no" }', 'no'], ['foreach ($n in 1..3) { if ($n -eq 2) { continue }; $n }', '1\n3'], ['$i = 0; while ($true) { $i += 1; if ($i -eq 4) { break } }; $i', '4'],
-  ['1..5 | Where-Object { $_ % 2 }', '1\n3\n5'], ['1..3 | ForEach-Object { $_ * $_ }', '1\n4\n9'], ["'b','a','C' | Sort-Object", 'a\nb\nC'], ['3,1,2 | Sort-Object -Descending | Select-Object -First 1', '3'], ['1,1,2 | Select-Object -Unique', '1\n2'], ['(1..10 | Measure-Object -Sum).Sum', '55'],
-  ['1..20 | Group-Object { $_ % 2 } | ForEach-Object { "$($_.Count) $($_.Name)" }', '10 0\n10 1'], ['10,9,10 | Group-Object | Select-Object -ExpandProperty Name', '9\n10'],
-  ['function Twice($n) { $n * 2 }; Twice 21', '42'], ['function Hi { param($Name = "you", [switch]$Loud) if ($Loud) { "HI $Name".ToUpper() } else { "hi $Name" } }; Hi; Hi -Name Noor -Loud', 'hi you\nHI NOOR'], ['& { "in a block" }', 'in a block'],
-  ["'{0:N1} MB, {1:D3}, {2,5}|' -f 1234.56, 7, 'ab'", '1,234.6 MB, 007,    ab|'], ["[int]'42' + 1", '43'], ['[int]2.5; [int]3.5', '2\n4'], ['[math]::Round(3.14159, 2)', '3.14'], ["'lf-ws-019'.Split('-')[2]", '019'], ["('abc').Length", '3'], ["'abc'.Substring(1)", 'bc'],
-  ["([datetime]'2027-01-26 10:42:07').ToString('HH:mm')", '10:42'], ["(([datetime]'2027-01-26') - ([datetime]'2027-01-20')).Days", '6'], ["([datetime]'2027-01-26').DayOfWeek", 'Tuesday'], ['$null.Count', '0'], ["[bool]'False'", 'True'],
-  ["[Text.Encoding]::Unicode.GetString([Convert]::FromBase64String('dwBoAG8AYQBtAGkA'))", 'whoami'], ["$o = [pscustomobject]@{ Name = 'a'; Size = 3 }; $o.Size", '3'], ["Get-Process | Out-Null; 'done'", 'done'],
-  ["'one' > a.txt; 'two' >> a.txt; Get-Content a.txt", 'one\ntwo'], ['Get-Content missing.txt 2>$null; "next"', 'next'], ['@"\nline $(1+1)\n"@', 'line 2'], ["'x' # a comment", 'x'], ['"a`\nb"', 'ab'.replace('ab', 'a\nb')],
-];
+const onPurpose: Record<string, string> = {
+  "'a,b;c'.Split(',;')": 'a\nb\nc', // 5.1 splits at every one of these characters
+  "'a'..'e'": '', // letters came with version 6
+  '[pscustomobject]@{ A = 1.5; B = -3; C = 1234567 }': '  A  B       C\n  -  -       -\n1.5 -3 1234567', // fixed decimals in tables came with version 7.3
+  'Get-ChildItem -Recurse -File | Measure-Object Length -Sum | Select-Object Count, Sum': 'Count Sum\n----- ---\n    3 152',
+  "Invoke-Expression '1 + 1'": '', // switched off in the labs
+};
+const tidy = (t: string) => t.replace(/\r/g, '').replace(/^StandardDeviation +:.*\n/m, '').replace(/^(\w+) +:(.*)$/gm, '$1 :$2').replace(/\u202f/g, ' ').replace(/..\u2026$/gm, '...').replaceAll('\u2026', '...').split('\n').map((l) => l.trimEnd()).join('\n').replace(/^\n+|\n+$/g, '');
+const inFolder = () => {
+  const home: Item = folder({});
+  for (const [path, content] of Object.entries(files)) { const [dir, name] = path.includes('/') ? path.split('/') as [string, string] : ['', path]; if (dir) home.children![dir] ??= Object.assign(folder({}), { name: dir }); (dir ? home.children![dir]! : home).children![name] = Object.assign(file(content), { name }); }
+  const w = windowsPc();
+  w.drives.C!.children!.Users!.children!['n.haddad'] = Object.assign(home, { name: 'n.haddad' });
+  return w;
+};
 
-describe('the language', () => {
-  it.each(language)('%s', (line, out) => expect(say(line)).toBe(out));
+describe('answers like the real PowerShell', () => {
+  it('has an answer for every line in the list', () => expect(answers.answers.map((a) => a.line)).toEqual(readFileSync(new URL('./powershell-snippets.txt', import.meta.url), 'utf8').split('\n').filter((l) => l && !l.startsWith('# ')).map((l) => l.replaceAll('\u00b6', '\n'))));
+  it.each(answers.answers.map((a) => [a.line, a] as const))('%s', (line, real) => {
+    const run = runPs(line, inFolder());
+    const mine = tidy(render(run.values).replaceAll('C:\\Users\\n.haddad', '~').replaceAll('~\\', '~/'));
+    expect(mine).toBe(onPurpose[line] ?? tidy(real.out));
+    if (!(line in onPurpose)) expect(run.ok, run.out).toBe(real.errors.length === 0);
+  });
   it('keeps variables and functions from line to line', () => expect(say('$who = "Noor"', 'function Greet($n) { "Hello $n" }', 'Greet $who')).toBe('Hello Noor'));
 });
 

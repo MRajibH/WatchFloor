@@ -126,6 +126,8 @@ Get-Process | ForEach-Object { "$($_.Name) has the number $($_.Id)" }
 
 `Format-Table` has already turned the processes into pieces of a drawing. `Sort-Object` receives no processes any more, only drawing instructions. The order must be: filter, sort, select, and format last. If you want to save something, use `Export-Csv` or `Out-File`, and leave `Format-Table` out.
 
+There is one more trap. If a table is wider than the window, PowerShell drops the last columns **without a word**. So if a property seems to be missing, do not believe the screen. Ask for a list: `Get-Process lsass | Format-List Name, Id, Path`.
+
 </Predict>
 
 ## Questions for a suspicious computer

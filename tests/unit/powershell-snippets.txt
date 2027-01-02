@@ -1,0 +1,572 @@
+# One line of PowerShell for each test. ¶ stands for a new line. Lines that start with # are notes.
+# The real answers are in powershell-answers.json. scripts/record-powershell.ts writes that file.
+# Every line starts in a folder with people.csv, log.txt, and the folder sub with c.log in it.
+
+# Numbers
+1 + 2 * 3
+(1 + 2) * 3
+10 / 4
+10 / 5
+7 % 3
+-7 % 3
+2kb
+1.5mb
+0x1F
+1 / 3
+10 * 1.5
+-5 + 2
+1e3
+[int]2.5; [int]3.5; [int]-2.5
+[int]'42' + 1
+'5' + 3
+5 + '3'
+'5' * 3
+[math]::Round(3.14159, 2); [math]::Floor(2.7); [math]::Max(3, 9); [math]::Abs(-4)
+[math]::Round(2.5)
+0.1 + 0.2
+100000000 * 100
+7/2; 8/2
+# Text
+'a' + 1
+'ab' * 3
+'it''s'
+"say ""hi"""
+"tab`tend"
+"cost: `$5"
+$x = 5; "x is $x"
+$x = 5; 'x is $x'
+$x = 5; "sum $($x + 1)"
+$n = 'web'; "${n}server"
+$a = 1,2,3; "list: $a"
+$h = @{ k = 'v' }; "value $($h.k) $($h['k'])"
+$p = [pscustomobject]@{ Name = 'Noor'; Age = 40 }; "$p.Name and $($p.Name)"
+"$undefined|"
+@"¶line $(1+1)¶second "quoted"¶"@
+@'¶no $expansion¶'@
+'Hello'.Length
+'Hello'.ToUpper(); 'Hello'.ToLower()
+'  x '.Trim() + '|'
+'lf-ws-019'.Split('-')
+'lf-ws-019'.Split('-')[2]
+'a,b;c'.Split(',;')
+'abcdef'.Substring(2, 3)
+'abc'.Substring(1)
+'a-b-c'.Replace('-', '+')
+'hello'.Contains('ell'); 'hello'.StartsWith('he'); 'hello'.EndsWith('x')
+'hello'.IndexOf('l')
+'7'.PadLeft(3, '0'); 'ab'.PadRight(4) + '|'
+'abc'[0]; 'abc'[-1]
+'xxabcxx'.Trim('x')
+[string]::IsNullOrEmpty(''); [string]::Join('-', @('a','b'))
+# Comparing
+'Abc' -eq 'aBC'
+'Abc' -ceq 'aBC'
+'server01' -like 'server*'; 'server01' -like 'SERVER??'; 'server01' -like 'web*'
+'server01' -notlike 'web*'
+'server01' -match '\d+'; $Matches[0]
+'user=noor ip=10.0.0.1' -match 'user=(?<who>\w+)'; $Matches.who; $Matches[1]
+'abc' -notmatch 'x'
+5 -gt 3; 5 -lt 3; 5 -ge 5; 5 -le 4; 5 -ne 5
+'10' -gt 9; 10 -gt '9'
+'b' -gt 'a'
+5 -gt 3 -and 2 -gt 3
+5 -gt 3 -or 2 -gt 3
+$true -xor $true
+-not $true; !$false
+1,2,3,4 -gt 2
+1,2,3,2 -eq 2
+'a','b','ab' -like 'a*'
+'x1','y','x2' -match 'x\d'
+1,2,3 -contains 2; 1,2,3 -notcontains 2
+'B' -in 'a','b'; 'c' -notin 'a','b'
+$null -eq $nothing
+$null -lt 5; $null -gt 5
+@() -eq 1
+(1,2,3) -eq 5
+'a' -is [string]; 5 -is [int]; 5 -is [string]
+$null -eq @()
+if ($null -eq 0) { 'same' } else { 'different' }
+# Splitting, joining, replacing, formatting
+'a-b-c' -split '-'
+'a1b22c' -split '\d+'
+'one two  three' -split '\s+'
+'a,b,c' -split ',', 2
+'a','b' -join '+'
+-join ('a','b','c')
+'cat' -replace 'c', 'b'
+'2027-01-26' -replace '(\d+)-(\d+)-(\d+)', '$3.$2.$1'
+'CAT' -creplace 'c', 'b'
+'aaa' -replace 'a'
+'a','ba' -replace 'a', 'x'
+'{0} and {1}' -f 'a', 'b'
+'{0:N1} MB, {1:D3}, {2,5}|' -f 1234.56, 7, 'ab'
+'{0,-10}|{1,10}|' -f 'left', 'right'
+'{0:P0} {0:P1}' -f 0.256
+'{0:N0}' -f 1234567
+'{0:X} {0:x4}' -f 255
+'{0:yyyy-MM-dd HH:mm}' -f [datetime]'2027-01-26 10:42:07'
+'{0:F2} {0:0.0}' -f 3.14159
+'{{literal}} {0}' -f 1
+# Lists and tables
+$a = 1,2,3; $a[0]; $a[-1]; $a[0,2]
+$a = 1,2,3; $a[5]; 'end'
+$a = @(); $a.Count; $a += 1; $a += 2; $a.Count
+@(5).Count; @(5).Length
+@(1,2,3)[1..2]
+1..4
+4..1
+(1..10).Count
+$a = 1,2; $b = $a + 3,4; $b.Count
+$a = 'x'; $a += 'y'; $a
+,(1,2) | ForEach-Object { $_.Count }
+$null.Count; 'text'.Count; (5).Count
+$h = @{ a = 1; b = 2 }; $h.b; $h['a']; $h.Count
+$h = @{}; $h['x'] = 5; $h.y = 6; $h.x + $h.y
+$h = @{ a = 1 }; $h.ContainsKey('a'); $h.ContainsKey('z')
+$h = [ordered]@{ one = 1; two = 2 }; $h.Keys
+$h = [ordered]@{ one = 1; two = 2 }; $h
+$h = [ordered]@{ one = 1; two = 2 }; $h.Values
+$o = [pscustomobject]@{ Name = 'a'; Size = 3 }; $o.Size; $o.Size = 9; $o.Size
+$o = [pscustomobject]@{ Name = 'a' }; $o.Missing; 'after'
+(@{ A = 1 }, @{ A = 2 }).A
+# Control
+if (2 -gt 1) { 'yes' } else { 'no' }
+if (0) { 'yes' } elseif ('') { 'maybe' } else { 'no' }
+if (@()) { 'list' } else { 'empty' }
+if ('False') { 'text is true' }
+foreach ($n in 1..3) { if ($n -eq 2) { continue }; $n }
+foreach ($n in 1..9) { if ($n -eq 3) { break }; $n }
+$i = 0; while ($true) { $i += 1; if ($i -eq 4) { break } }; $i
+$i = 5; $i -= 2; $i
+$r = foreach ($n in 1..3) { $n * 2 }; $r.Count; $r[1]
+$r = if ($true) { 'chosen' }; $r
+$x = 1; if ($x) { $x = 2 }; $x
+# Functions and blocks
+function Twice($n) { $n * 2 }; Twice 21
+function Add($a, $b) { return $a + $b }; Add 2 3; Add -b 5 -a 1
+function Hi { param($Name = 'you', [switch]$Loud) if ($Loud) { "HI $Name".ToUpper() } else { "hi $Name" } }; Hi; Hi -Name Noor -Loud
+function Get-Two { 1; 2 }; (Get-Two).Count
+function Early { 'a'; return 'b'; 'c' }; Early
+function Args2 { $args.Count; $args[1] }; Args2 a b c
+function Scope { $v = 'inner' }; $v = 'outer'; Scope; $v
+function Glob { $script:v = 'inner' }; $v = 'outer'; Glob; $v
+& { 'in a block' }
+& { param($x) $x * 2 } 4
+$b = { $_ * 2 }; 1..2 | ForEach-Object $b
+$b = { 'hello' }; & $b; $b
+# The pipeline
+1..5 | Where-Object { $_ % 2 }
+1..3 | ForEach-Object { $_ * $_ }
+1..3 | ForEach-Object { "n$_" }
+'b','a','C' | Sort-Object
+3,1,2 | Sort-Object -Descending
+3,1,2 | Sort-Object -Descending | Select-Object -First 1
+'10','9','100' | Sort-Object
+10,9,100 | Sort-Object
+'10','9','100' | Sort-Object { [int]$_ }
+1,1,2,1 | Select-Object -Unique
+3,1,3,2 | Sort-Object -Unique
+1..10 | Select-Object -Last 2
+1..10 | Select-Object -Skip 7
+1..10 | Select-Object -First 2 -Skip 3
+1..4 | Measure-Object
+(1..10 | Measure-Object -Sum).Sum
+1..4 | Measure-Object -Sum -Average -Maximum -Minimum
+'one two','three' | Measure-Object -Word -Line -Character
+(1,2,3 | Measure-Object).Count
+1..20 | Group-Object { $_ % 2 } | ForEach-Object { "$($_.Count) $($_.Name)" }
+10,9,10 | Group-Object | Select-Object -ExpandProperty Name
+'b','a','b' | Group-Object
+'b','a','b' | Group-Object -NoElement
+1..3 | Out-Null; 'done'
+'x' | Write-Output
+Write-Output 1 2 3
+Write-Output 'a','b'
+1..3 | ForEach-Object -Begin { 'start' } -Process { $_ } -End { 'end' }
+'noor','amara' | ForEach-Object ToUpper
+'noor','amara' | ForEach-Object Length
+# Objects from a file
+Import-Csv people.csv
+Import-Csv people.csv | Where-Object Team -eq 'HR'
+Import-Csv people.csv | Where-Object { [int]$_.Age -gt 30 } | Select-Object Name
+Import-Csv people.csv | Where-Object Name -like '*a*' | Select-Object Name, Team
+Import-Csv people.csv | Sort-Object { [int]$_.Age } -Descending | Select-Object -First 2 Name, Age
+Import-Csv people.csv | Sort-Object Team, Name | Select-Object Team, Name
+Import-Csv people.csv | Select-Object -ExpandProperty Name
+(Import-Csv people.csv).Name
+(Import-Csv people.csv).Count
+(Import-Csv people.csv)[0]
+Import-Csv people.csv | Group-Object Team
+Import-Csv people.csv | Group-Object Team | Sort-Object Count -Descending | Select-Object Count, Name
+Import-Csv people.csv | Group-Object Team -NoElement
+Import-Csv people.csv | Measure-Object Age -Sum -Average
+Import-Csv people.csv | Select-Object Name, @{ Name = 'Next'; Expression = { [int]$_.Age + 1 } }
+Import-Csv people.csv | Select-Object Name, @{ n = 'Short'; e = { $_.Team.Substring(0, 2) } } | Where-Object Short -eq 'IT'
+Import-Csv people.csv | Select-Object N*
+Import-Csv people.csv | Select-Object * -ExcludeProperty Age
+Import-Csv people.csv | Select-Object Team -Unique
+Import-Csv people.csv | Select-Object Name, Nope -First 1
+Import-Csv people.csv | ForEach-Object { "$($_.Name) is in $($_.Team)" }
+Import-Csv people.csv | ForEach-Object Name
+Import-Csv people.csv | Where-Object Name -match '^[AN]' | ForEach-Object { $_.Name }
+Import-Csv people.csv | Where-Object Team -in 'HR','Finance' | Select-Object Name
+Import-Csv people.csv | Get-Member -MemberType NoteProperty | Select-Object Name, MemberType
+# What you see
+Import-Csv people.csv | Format-Table
+Import-Csv people.csv | Format-Table Name, Age
+Import-Csv people.csv | Format-Table Name, @{ Label = 'Years'; Expression = { [int]$_.Age } }
+Import-Csv people.csv | Format-List
+Import-Csv people.csv | Select-Object -First 1 | Format-List Name, Age
+Import-Csv people.csv | Format-Table -HideTableHeaders
+[pscustomobject]@{ A = 1; B = 2; C = 3; D = 4 }
+[pscustomobject]@{ A = 1; B = 2; C = 3; D = 4; E = 5 }
+[pscustomobject]@{ Number = 5; Word = 'x' }, [pscustomobject]@{ Number = 100; Word = 'long word' }
+[pscustomobject]@{ List = 1,2,3; Many = 1..9 }
+[pscustomobject]@{ List = 1,2,3; Many = 1..9 } | Format-List
+[pscustomobject]@{ Yes = $true; No = $null; D = [datetime]'2027-01-26 10:42:07' }
+[pscustomobject]@{ D = [datetime]'2027-01-26 10:42:07'; F = 1.5; G = 1/3 } | Format-List
+[pscustomobject]@{ Name = 'a' }; 'text'; [pscustomobject]@{ Name = 'b' }
+'text'; [pscustomobject]@{ Name = 'a' }
+$true; $null; 5; 'x'
+[pscustomobject]@{ Name = 'a'; Size = 3 } | Out-String | ForEach-Object { $_.Trim() }
+# Comparing two lists
+Compare-Object 'a','b','c' 'b','c','d'
+Compare-Object 'a','b' 'b','c' -IncludeEqual
+Compare-Object (Import-Csv people.csv) (Import-Csv people.csv | Select-Object -Skip 1) -Property Name
+# Files
+Get-Content log.txt
+Get-Content log.txt -TotalCount 1
+Get-Content log.txt -Tail 1
+(Get-Content log.txt).Count
+(Get-Content log.txt)[1]
+(Get-Content log.txt -Raw).Length
+'one' > a.txt; 'two' >> a.txt; Get-Content a.txt
+'x' | Set-Content b.txt; Add-Content b.txt 'y'; Get-Content b.txt
+Set-Content c.txt 'one','two'; (Get-Content c.txt).Count
+1..3 | Out-File n.txt; Get-Content n.txt
+Test-Path log.txt; Test-Path nope.txt; Test-Path sub
+(Get-ChildItem).Name
+(Get-ChildItem -File).Name
+(Get-ChildItem -Directory).Name
+(Get-ChildItem -Recurse -Filter *.log).Name
+(Get-ChildItem *.txt).Name
+(Get-Item log.txt).Length; (Get-Item log.txt).Extension; (Get-Item log.txt).BaseName
+Get-ChildItem | Sort-Object Name | Select-Object Name, Length
+Get-ChildItem -Name
+Copy-Item log.txt copy.txt; Test-Path copy.txt; Remove-Item copy.txt; Test-Path copy.txt
+Rename-Item log.txt new.txt; (Get-ChildItem -File).Name
+New-Item -ItemType Directory made | Out-Null; Test-Path made
+New-Item note.txt -Value 'hello' | Out-Null; Get-Content note.txt
+Move-Item log.txt sub; (Get-ChildItem sub).Name
+(Get-FileHash log.txt).Hash; (Get-FileHash log.txt).Algorithm
+Select-String 'fail' log.txt | ForEach-Object { $_.LineNumber }
+Select-String 'FAIL' log.txt -CaseSensitive; 'end'
+(Select-String 'fail' log.txt).Line
+Select-String 'fail' log.txt
+Get-Content log.txt | Select-String 'ok'
+Get-Content log.txt | Where-Object { $_ -match 'fail' } | Measure-Object | Select-Object Count
+Get-Content log.txt | ForEach-Object { ($_ -split ' ')[1] } | Group-Object | Sort-Object Count -Descending | Select-Object -First 1 Count, Name
+Join-Path a b | Split-Path -Leaf
+# CSV and JSON
+Import-Csv people.csv | Select-Object -First 1 | ConvertTo-Csv -NoTypeInformation
+[pscustomobject]@{ A = 1; B = 'x "y"'; C = $null } | ConvertTo-Csv -NoTypeInformation
+Import-Csv people.csv | Export-Csv out.csv -NoTypeInformation; Get-Content out.csv -TotalCount 2
+Import-Csv people.csv | Export-Csv o.csv -NoTypeInformation; Import-Csv people.csv | Export-Csv o.csv -NoTypeInformation -Append; (Import-Csv o.csv).Count
+'a,b','1,2' | ConvertFrom-Csv
+[pscustomobject]@{ A = 1; B = 'x' } | ConvertTo-Json -Compress
+[pscustomobject]@{ A = 1; L = 1,2; T = $true; N = $null } | ConvertTo-Json -Compress
+1..2 | ForEach-Object { [pscustomobject]@{ Id = $_ } } | ConvertTo-Json -Compress
+@{ k = 'C:\Users' } | ConvertTo-Json -Compress
+# Dates
+([datetime]'2027-01-26 10:42:07').ToString('HH:mm')
+([datetime]'2027-01-26').DayOfWeek; ([datetime]'2027-01-26').DayOfYear
+(([datetime]'2027-01-26') - ([datetime]'2027-01-20')).Days
+([datetime]'2027-01-26 10:49:40') - ([datetime]'2027-01-26 10:42:07')
+"$(([datetime]'2027-01-26 10:49:40') - ([datetime]'2027-01-26 10:42:07'))"
+([datetime]'2027-01-26').AddDays(-90)
+[datetime]'2027-01-26 10:42:07'
+"$([datetime]'2027-01-26 10:42:07')"
+[datetime]'2027-01-26' -lt [datetime]'2027-02-01'
+[datetime]'2027-01-26' -gt '2027-01-01'
+([datetime]'2027-01-26 10:42:07').Date
+Get-Date '2027-01-26 10:42' -Format 'yyyy-MM-dd'
+(New-TimeSpan -Days 90).TotalHours; (New-TimeSpan '2027-01-01' '2027-01-03').Days
+([datetime]'2027-01-26 10:42:07').ToShortDateString()
+# Decoding
+[Text.Encoding]::Unicode.GetString([Convert]::FromBase64String('dwBoAG8AYQBtAGkA'))
+[Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('aGVsbG8='))
+[Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes('dir'))
+[Convert]::ToInt32('ff', 16); [Convert]::ToString(10, 2)
+[char]65; [int][char]'A'
+# Types
+(5).GetType().Name; 'a'.GetType().Name; (1,2).GetType().Name; @{}.GetType().Name; (1.5).GetType().Name; $true.GetType().Name
+[bool]'False'; [bool]0; [bool]''; [bool]'x'; [bool]@()
+[string]5 + 1
+[string[]](1,2) | ForEach-Object { $_ + 'x' }
+[int]'abc'
+# Mistakes: both must report one, and go on in the same way
+Get-Content missing.txt; 'next'
+Get-Content missing.txt 2>$null; 'next'
+Get-Content missing.txt -ErrorAction SilentlyContinue; 'next'
+1/0
+Nope-Command
+Get-ChildItem missing; 'next'
+'abc'.Nope()
+$null.ToUpper()
+Get-Content -Nope x
+Remove-Item missing.txt; 'next'
+'x' -match '('
+# Small things that are easy to get wrong
+'x' # a comment
+<# a longer comment #> 'x'
+"a`¶b"
+1..3 |¶  ForEach-Object { $_ }
+$a = 'one',¶'two'; $a.Count
+Write-Host 'seen'; 'value'
+$v = Write-Output 'kept'; "[$v]"
+$x = $y = 3; $x + $y
+$a, $b = 1, 2; $b
+$i = 1; $i++; $i
+1,2,3 | ForEach-Object { if ($_ -eq 2) { return }; $_ }
+('a','b')[0]; ('a','b').Length
+'a';'b'
+"$(1,2,3)"
+"$(Get-Content log.txt -TotalCount 1)"
+$env:NOPE -eq $null
+(1,2),(3,4) | ForEach-Object { $_.Count }
+'{0}' -f (1,2)
+"{0}" -f $null
+switch (2) { 1 { 'one' } 2 { 'two' } default { 'other' } }
+switch ('b') { 'a' { 1 } default { 9 } }
+for ($i = 0; $i -lt 3; $i++) { $i }
+do { $k += 1 } while ($k -lt 3); $k
+try { 1/0 } catch { 'caught' } finally { 'always' }
+try { Get-Content missing.txt -ErrorAction Stop } catch { 'caught it' }
+throw 'my error'
+1..3 -join ','
+(1..3 | ForEach-Object { $_ }) -join ','
+$list = 'a','b'; "$($list[0])-$($list[1])"
+"a" -eq "A" -and "b" -ne "c"
+@(1,2) + @(3) | Measure-Object | ForEach-Object Count
+$p = @{ Path = 'log.txt'; Tail = 1 }; Get-Content @p
+$a = 5; $a.ToString() + '!'
+'a b' -split ' ' | ForEach-Object { "<$_>" }
+@(Get-ChildItem *.nope).Count
+(Get-ChildItem *.nope).Count
+'x' | ForEach-Object { $PSItem }
+$true -and 'text'
+"Path: $pwd" -like 'Path: *'
+[math]::Pow(2, 10); [math]::Sqrt(16)
+1 -eq 1.0; '1' -eq 1; 1 -eq '1.0'
+$s = 'abc'; $s[0] + $s[1]
+'a'..'e'
+# Second round: longer lines, as learners write them
+Import-Csv people.csv | Where-Object { $_.Team -eq 'IT' -and [int]$_.Age -lt 32 } | ForEach-Object { '{0,-8}{1,3}' -f $_.Name, $_.Age }
+Import-Csv people.csv | Sort-Object @{ Expression = { [int]$_.Age }; Descending = $true } | Select-Object -First 1 -ExpandProperty Name
+Import-Csv people.csv | Sort-Object Team, @{ Expression = 'Name'; Descending = $true } | ForEach-Object Name
+Import-Csv people.csv | Group-Object Team | Where-Object Count -gt 1 | ForEach-Object { "$($_.Name): $($_.Group.Name -join ', ')" }
+Import-Csv people.csv | Group-Object { $_.Name.Length } | Select-Object Name, Count
+Import-Csv people.csv | Select-Object Name, @{ N = 'Old'; E = { [int]$_.Age -ge 35 } }
+Import-Csv people.csv | Select-Object @{ N = 'Who'; E = 'Name' }, Age | Format-List
+$all = Import-Csv people.csv; $all | Where-Object Team -eq 'IT' | Measure-Object | Select-Object -ExpandProperty Count
+$all = Import-Csv people.csv; $all[0].Name; $all[-1].Team; $all[1..2].Name
+$all = Import-Csv people.csv; $one = $all | Where-Object Name -eq 'Noor'; $one.Age; $one.GetType().Name
+$p = Import-Csv people.csv | Select-Object -First 1; "$($p.Name) ($($p.Team))"; "$p"
+$p = Import-Csv people.csv | Select-Object -First 1; $p.Age = 41; $p.Age
+$p = Import-Csv people.csv | Where-Object Name -eq 'Nobody'; $null -eq $p; $p.Name
+foreach ($p in Import-Csv people.csv) { if ($p.Team -eq 'HR') { continue }; $p.Name }
+$count = @{}; Get-Content log.txt | ForEach-Object { $u = ($_ -split ' ')[1]; $count[$u] += 1 }; $count['noor']; $count['amara']
+$count = @{}; 'a','b','a' | ForEach-Object { $count[$_]++ }; $count.a
+$h = @{ noor = 3; amara = 1 }; $h.GetEnumerator() | Sort-Object Value -Descending | ForEach-Object { "$($_.Key)=$($_.Value)" }
+$h = @{ noor = 3; amara = 1 }; $h.GetEnumerator() | Sort-Object Name | Select-Object -First 1 | ForEach-Object Name
+$h = [ordered]@{ b = 1; a = 2 }; foreach ($k in $h.Keys) { "$k $($h[$k])" }
+$h = @{ a = 1 }; $h.Add('b', 2); $h.Remove('a'); $h.Count; $h.b
+$h = @{ list = 1,2,3 }; $h.list.Count; $h.list[1]
+$o = @{ in = @{ deep = 'x' } }; $o.in.deep
+Get-Content log.txt | Where-Object { $_ -like '*fail*' } | ForEach-Object { $_.Split(' ')[0] }
+Get-Content log.txt | ForEach-Object { if ($_ -match '^(\d\d):(\d\d) (\w+) fail') { "$($Matches[3]) at $($Matches[2])" } }
+(Get-Content log.txt | Where-Object { $_ -match 'fail' }).Count
+(Get-Content log.txt) -match 'fail'
+(Get-Content log.txt) -replace 'noor', 'n.haddad' | Select-Object -First 1
+Get-Content log.txt | Select-Object -Skip 1 -First 2
+Get-Content log.txt | Select-Object -Last 1
+Get-Content log.txt | Sort-Object -Descending | Select-Object -First 1
+Get-Content log.txt | Measure-Object -Line | Select-Object Lines
+[pscustomobject]@{ Name = 'x'; Text = 'a' * 200 } | Format-Table
+[pscustomobject]@{ A = 'a' * 70; B = 'b' * 70; C = 1 } | Format-Table
+[pscustomobject]@{ A = 1 }; [pscustomobject]@{ B = 2 }
+[pscustomobject]@{ A = 1 }, [pscustomobject]@{ A = 1000 }, [pscustomobject]@{ A = 'text' }
+[pscustomobject]@{ A = 'text' }, [pscustomobject]@{ A = 1000 }
+[pscustomobject]@{ A = 1; B = 2; C = 3; D = 4; E = 5 }, [pscustomobject]@{ A = 6; B = 7; C = 8; D = 9; E = 10 }
+[pscustomobject]@{ A = 1.5; B = -3; C = 1234567 }
+[pscustomobject]@{ A = '' ; B = ' x' }
+1, [pscustomobject]@{ A = 1 }, 'x'
+@{ a = 1 }; 'x'
+@{ text = 'long ' * 40 }
+@{}
+'x' | Format-Table
+5 | Format-List
+$null | Format-Table
+[pscustomobject]@{ A = 1; B = $null } | Format-List
+[pscustomobject]@{ Name = 'a'; Sub = [pscustomobject]@{ X = 1; Y = 'z' } }
+[pscustomobject]@{ Name = 'a'; Sub = @{ X = 1 } }
+[pscustomobject]@{ A = 1; B = 2 } | Format-Table B, A
+[pscustomobject]@{ A = 1; B = 2 } | Format-Table Nope
+[pscustomobject]@{ A = 1; B = 2 } | Format-List Nope
+[pscustomobject]@{ A = 1; B = 2 } | Select-Object Nope
+[pscustomobject]@{ S = [System.DayOfWeek]'Monday'; N = 'x' }
+[System.DayOfWeek]'Monday' -eq 'Monday'
+function Check($ok, $text) { if ($ok) { "PASS  $text" } else { "FAIL  $text" } }; Check (1 -eq 1) 'one'; Check (1 -eq 2) 'two'
+function Count-It { param([string]$Name, [int]$Times = 2) 1..$Times | ForEach-Object { "$Name $_" } }; Count-It x; Count-It -Times 1 -Name y
+function Pipe { process { "<$_>" } }; 1..2 | Pipe
+function Sum { $t = 0; foreach ($n in $args) { $t += $n }; $t }; Sum 1 2 3
+function Outer { function Inner { 'in' }; Inner }; Outer
+function NoOut { $x = 5 }; $null -eq (NoOut)
+function Ret { return }; $null -eq (Ret)
+function Many { 1..3 }; (Many)[1]; (Many) -join '-'
+function F([switch]$On) { $On.IsPresent }; F; F -On
+function P { param([Parameter(Mandatory)][string]$Name) "hi $Name" }; P -Name z
+$f = { param($a, $b = 2) $a * $b }; & $f 5; & $f 5 3
+$s = 'one'; $s += ' two'; $s
+$n = 10; $n *= 3; $n /= 5; $n
+$a = 1,2,3; $a[1] = 9; $a
+$a = 1..5; $a | Where-Object { $_ -ne 3 } | ForEach-Object { $_ * 10 } | Measure-Object -Sum | ForEach-Object Sum
+$a = 'b','c'; $a = @('a') + $a; $a -join ''
+$a = @(1,2,3); $a -contains 2; $a.Contains(5); $a.IndexOf(3)
+$x = 'a','b'; $x.Length; $x.GetType().Name
+$y = @('only'); $y.GetType().Name; $y.Count
+$z = 1..3 | Where-Object { $_ -gt 5 }; $z.Count; $null -eq $z
+if ('a','b' -contains 'A') { 'in' }
+if (Test-Path log.txt) { 'there' } else { 'not there' }
+if (-not (Test-Path nope)) { 'missing' }
+if ($x = 5) { "set to $x" }
+if ((Get-Content log.txt).Count -gt 3) { 'long' }
+while ($i -lt 3) { $i++; if ($i -eq 2) { continue }; $i }
+for ($i = 3; $i -gt 0; $i--) { $i }
+for ($i = 0; $i -lt 10; $i += 4) { $i }
+do { $i++; $i } until ($i -ge 2)
+switch (1, 2, 3) { 1 { 'one' } 3 { 'three' } }
+switch -Wildcard ('server01') { 'web*' { 'web' } 'ser*' { 'server' } }
+switch -Regex ('a1') { '^\d' { 'digit' } '^[a-z]' { 'letter' } }
+switch (5) { { $_ -gt 3 } { 'big' } { $_ -gt 4 } { 'bigger' } }
+switch ('x') { 'x' { 'first'; break } 'x' { 'second' } }
+try { Nope-Command } catch { "failed: $($_.Exception.GetType().Name)" }
+try { throw 'mine' } catch { "got $($_.Exception.Message)" }
+try { throw 'mine' } catch { "got $_" }
+try { 'fine' } catch { 'no' }
+try { [int]'x' } catch { 'not a number' }
+try { Get-Content missing.txt } catch { 'never here' }; 'next'
+$ErrorActionPreference = 'Stop'; try { Get-Content missing.txt } catch { 'now it stops' }
+Get-Content missing.txt -ErrorAction SilentlyContinue; $?
+Get-Content log.txt | Out-Null; $?
+1 | ForEach-Object { $_ } | ForEach-Object { $_ + 1 } | ForEach-Object { "v$_" }
+1..3 | ForEach-Object { $_; 'x' } | Measure-Object | ForEach-Object Count
+1..3 | Where-Object { $_ -ge 2 } | Select-Object -First 1
+@(1..3 | Where-Object { $_ -ge 2 })[0]
+'a','b' | ForEach-Object { $i++; "$i $_" }
+'b2','a10','a9' | Sort-Object
+'B','a','b','A' | Sort-Object
+'B','a','b','A' | Sort-Object -Unique
+'a b','c' | ForEach-Object { $_.Split(' ') } | Measure-Object | ForEach-Object Count
+'x','y' -join "`n"
+"line1`nline2" -split "`n"
+"one`ttwo" -split "`t"
+'2027-01-26T10:42:07' -split '[T:-]'
+'C:\Users\noor\file.exe' -split '\\' | Select-Object -Last 1
+'C:\Users\noor\file.exe'.Split('\')[-1]
+'C:\Users\noor' -like 'C:\Users\*'
+'C:\Users\noor' -match 'C:\\Users'
+'C:\Users\noor' -replace '\\', '/'
+'a.b' -match 'a\.b'; 'axb' -match 'a\.b'
+'AudioHelper' -match '^audio'; 'AudioHelper' -cmatch '^audio'
+'10.20.10.19' -match '^10\.20\.'; '10.20.10.19'.Split('.')[2]
+[version]'1.10' -gt [version]'1.9'
+'x=1;y=2'.Split(';') | ForEach-Object { $_.Split('=')[1] }
+"{0} has {1}" -f 'Noor', (Get-Content log.txt | Where-Object { $_ -match 'noor' }).Count
+"$('a','b')"; "$(@())|"
+"`"quoted`""; 'a''b'; "a'b"; 'a"b'
+"a$(if ($true) { 'b' })c"
+"$((1,2,3).Count) items"
+"$(1 + 1)$('x')"
+"1 + 1"; '$(1 + 1)'
+"$x[0]"
+$x = 'a','b'; "$x[0]"; "$($x[0])"
+"percent: 50%"; "hash # inside"
+"a" + 1 + 2; 1 + 2 + "3"
+1 + '2' * 2
+-2 * -3; 2 - -3
+5,3 | ForEach-Object { -$_ }
+(5 - 3) -eq 2 -and -not (1 -eq 2)
+!(1 -eq 2); -not 0
+[bool](1 -eq 1); [string]$true
+[int]$true + 1
+$true + 1
+10 -band 6; 10 -bor 5
+7 -is [int] -and 'x' -isnot [int]
+'5' -as [int]; 'x' -as [int]; 'end'
+[datetime]::Parse('2027-01-26').Year
+(Get-Date '2027-01-26').AddDays(1).ToString('yyyy-MM-dd')
+Get-Date -Date '2027-01-26 08:05' -Format 'HH:mm'
+'{0:dd MMM yyyy}' -f [datetime]'2027-01-26'
+[datetime]'2027-01-26' - [timespan]'1.00:00:00'
+([datetime]'2027-01-26 10:42:07').AddMinutes(15).ToString('T')
+[timespan]'00:07:33' | Select-Object Minutes, Seconds
+[math]::PI -gt 3.14; [int]::MaxValue
+[guid]::Empty.ToString()
+[environment]::NewLine.Length -gt 0
+Write-Output 'a' | ForEach-Object { "$_!" }
+Write-Host 'x' -ForegroundColor Green; 'after'
+Write-Warning 'careful'; 'after'
+Write-Error 'bad'; 'after'
+'a' | Tee-Object t.txt; Get-Content t.txt
+'a','b' | Tee-Object -Variable v | Out-Null; $v.Count
+Set-Content x.txt 'a'; (Get-Content x.txt).GetType().Name
+Set-Content x.txt 'a b c'; (Get-Content x.txt).Split(' ').Count
+Set-Content x.txt ''; (Get-Item x.txt).Length -gt 0
+Add-Content new.txt 'first'; Get-Content new.txt
+'one' | Out-File y.txt; 'two' | Out-File y.txt -Append; (Get-Content y.txt).Count
+[pscustomobject]@{ A = 1 } > z.txt; (Get-Content z.txt).Count -gt 2
+Get-ChildItem nope*; 'quiet'
+Get-ChildItem nope; 'loud'
+Get-ChildItem -Recurse -File | Measure-Object Length -Sum | Select-Object Count, Sum
+Get-ChildItem -Recurse | Where-Object { -not $_.PSIsContainer } | Sort-Object Length | Select-Object Name, Length
+(Get-ChildItem sub).FullName -like '*c.log'
+Get-ChildItem | Where-Object Extension -eq '.txt' | ForEach-Object BaseName
+New-Item d1 -ItemType Directory | Select-Object Name
+New-Item log.txt; 'next'
+Remove-Item sub; Test-Path sub
+Remove-Item sub -Recurse; Test-Path sub
+Set-Location sub; (Get-ChildItem).Name; Set-Location ..; Test-Path log.txt
+Set-Location nope; 'still here'
+cd sub; Test-Path ../log.txt
+Get-Content ./log.txt | Select-Object -First 1
+Get-Content *.txt | Measure-Object | ForEach-Object Count
+Get-Command Get-Process | Select-Object Name, CommandType
+Get-Member -InputObject 'x' -Name Length | Select-Object Name
+'x' | Get-Member -Name ToUpper | ForEach-Object { "$($_.Name) $($_.MemberType)" }
+Get-Alias gps | Select-Object Name, Definition
+Get-Variable nope -ErrorAction SilentlyContinue; 'end'
+New-Variable k 5; $k
+Set-Variable k 6; $k
+Invoke-Expression '1 + 1'
+Get-Process -Id 999999; 'next'
+Get-Process -Name nope-nope; 'next'
+Start-Sleep -Milliseconds 1; 'awake'
+Measure-Command { 1 } | ForEach-Object { $_.GetType().Name }
+,@(1,2) | ForEach-Object { $_.Count }
+@(,@(1,2)).Count
+$a = @(@(1,2),@(3,4)); $a.Count; $a[1][0]
+$a, $b, $rest = 1, 2, 3, 4; $rest
+$a, $b = 'x', 'y'; $a, $b = $b, $a; "$a$b"
+[pscustomobject]@{ A = 1 } | Add-Member -NotePropertyName B -NotePropertyValue 2 -PassThru
+[pscustomobject]@{ A = 1; B = 2 } | ForEach-Object { $_.PSObject.Properties.Name }
+[string]::Format('{0}-{1}', 1, 2); [string]::Concat('a', 'b')
+'abc' | ForEach-Object { $_.ToCharArray() } | Select-Object -First 1
+'hello world'.Substring(0, 5).ToUpper()
+'a,b,,c'.Split(',').Count
+'a,b' -split ','  | ForEach-Object { $_.Trim() }
+' a , b ' -split ',' | ForEach-Object { "[$($_.Trim())]" }
+'File.TXT'.ToLower().EndsWith('.txt')
+'abcabc'.LastIndexOf('b'); 'abc'.Insert(1, 'X'); 'abc'.Remove(1)
+'abc' -in 'ABC'; 'abc' -cin 'ABC'
+1..10 | Where-Object { $_ % 2 -eq 0 } | Sort-Object -Descending | Select-Object -First 2

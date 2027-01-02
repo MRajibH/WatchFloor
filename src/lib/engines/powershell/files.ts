@@ -2,7 +2,7 @@ import { sha256 } from '../sha256.ts';
 import { render } from './format.ts';
 import type { Cmd, Ctx } from './run.ts';
 import { access, drop, file, folder, glob, hiveOf, itemAt, join, key, leaf, ownerOf, parentOf, put, realPath, resolve, sizeOf } from './tree.ts';
-import { type Ace, type Item, Obj, PsError, type PsWorld, type Value } from './types.ts';
+import { type Ace, type Item, Obj, PsError, type PsWorld, type Value, choice } from './types.ts';
 import { at, listOf, member, text, wildcard } from './values.ts';
 
 const isKey = (abs: string) => /^HK(LM|CU):/.test(abs);
@@ -160,7 +160,7 @@ export const fileCommands: Record<string, Cmd> = {
       const rows = access(c.w, p);
       return new Obj('System.Security.AccessControl.DirectorySecurity', {
         Path: `Microsoft.PowerShell.Core\\FileSystem::${realPath(c.w, p)}`, Owner: ownerOf(c.w, p), DirectoryName: parentOf(p), AreAccessRulesProtected: Boolean(itemAt(c.w, p)!.closed),
-        Access: rows.map((a) => new Obj('System.Security.AccessControl.FileSystemAccessRule', { FileSystemRights: rightsText[a.rights], AccessControlType: a.deny ? 'Deny' : 'Allow', IdentityReference: a.who, IsInherited: a.inherited ?? false, InheritanceFlags: itemAt(c.w, p)!.kind === 'dir' ? 'ContainerInherit, ObjectInherit' : 'None', PropagationFlags: 'None' }, `${a.who} ${a.deny ? 'Deny' : 'Allow'}`)),
+        Access: rows.map((a) => new Obj('System.Security.AccessControl.FileSystemAccessRule', { FileSystemRights: choice(rightsText[a.rights], { F: 2032127, M: 1245631, RX: 1179817, R: 1179785, W: 1048854 }[a.rights]), AccessControlType: choice(a.deny ? 'Deny' : 'Allow', a.deny ? 1 : 0), IdentityReference: a.who, IsInherited: a.inherited ?? false, InheritanceFlags: itemAt(c.w, p)!.kind === 'dir' ? 'ContainerInherit, ObjectInherit' : 'None', PropagationFlags: 'None' }, `${a.who} ${a.deny ? 'Deny' : 'Allow'}`)),
         AccessToString: rows.map((a) => `${a.who} ${a.deny ? 'Deny' : 'Allow'}  ${rightsText[a.rights]}`).join('\n'),
       }, undefined, p);
     }),
